@@ -79,6 +79,18 @@
     --color-red: #ff6464;
     --color-lilac: #ab9dff;
 
+    /*
+     * Chart inks. Charts need slices anyone can tell apart, and the status
+     * inks are spoken for, so they get a family of their own: never used
+     * for a status, a state or an action, only for slices of a chart.
+     * Gold leads the ramp because the 100% ring is a gold thing.
+     */
+    --color-chart-1: #ffcf40;
+    --color-chart-2: #4fd98a;
+    --color-chart-3: #6f8cff;
+    --color-chart-4: #ff7ab8;
+    --color-chart-5: #857ea2;
+
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 

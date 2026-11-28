@@ -221,6 +221,16 @@ A violet-black cabinet with violet-tinted inks, lit by four status inks that eac
 - **Pale Red** (#ffb3b3): text of the error flash on a 10% red wash.
 - **Backlog Lilac** (#ab9dff): the "backlog" status only.
 
+### Chart
+
+Slices of a chart have to be told apart, and every status ink is spoken for, so charts have a family of their own (`--color-chart-1` … `--color-chart-5`). These never colour a status, a state or an action, and no status is ever drawn in them. Used in order, biggest slice first, with the name and the count always written beside the slice so colour never carries the data alone.
+
+- **Chart 1** (#ffcf40): gold leads the ramp; the 100% ring is a gold thing.
+- **Chart 2** (#4fd98a): green.
+- **Chart 3** (#6f8cff): blue, kept clear of Now-Playing Cyan.
+- **Chart 4** (#ff7ab8): pink, kept clear of Tilt Red so a slice is never read as "abandoned".
+- **Chart 5** (#857ea2): the violet grey the tail and "Otras" recede into.
+
 ### Neutral
 
 - **Cabinet** (#110f18): page ground, field background, text on gold.
@@ -238,7 +248,7 @@ A violet-black cabinet with violet-tinted inks, lit by four status inks that eac
 
 **The Cyan Is Playing Rule.** Cyan appears only where a game is currently being played. No links, info states, charts or highlights in cyan.
 
-**The No New Accents Rule.** The palette is closed. A new screen uses these tokens; a new hue needs a design decision, not a hex literal.
+**The No New Accents Rule.** The palette is closed. A new screen uses these tokens; a new hue needs a design decision, not a hex literal. The chart inks are the one family outside the status inks, added for the 100% ring when four shades of one gold proved impossible to tell apart; they are for chart slices only.
 
 ## Typography
 
@@ -415,6 +425,7 @@ Flash messages enter with `flash-in` (220ms, from 6px above). Success: 40% gold 
 ### Don't:
 
 - **Don't** add new accent colours or hex literals; use the theme tokens in `resources/css/app.css`.
+- **Don't** use a chart ink for anything but a chart slice, and don't draw a status in one.
 - **Don't** use cyan for anything except "Jugando" / "Jugando ahora".
 - **Don't** colour a status with any ink but its own, or use red for anything but abandoned and errors.
 - **Don't** wrap lists or stats in cards or stat tiles; this is a ruled table, not a dashboard.

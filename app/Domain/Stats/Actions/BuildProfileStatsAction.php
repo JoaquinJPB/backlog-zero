@@ -35,6 +35,8 @@ final class BuildProfileStatsAction
             playingCount: $counts[GameStatus::Playing->value],
             backlogCount: $counts[GameStatus::Backlog->value],
             abandonedCount: $counts[GameStatus::Abandoned->value],
+            completedCount: $this->library->completedCount($user),
+            completedPlatforms: $this->library->completedByPlatform($user),
             averageRating: $this->average($histogram),
             ratingHistogram: $histogram,
             finishedPerYear: $finishedPerYear,

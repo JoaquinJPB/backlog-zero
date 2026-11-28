@@ -7,6 +7,7 @@ import {
     LibraryIcon,
     LogOutIcon,
     SettingsIcon,
+    TrophyIcon,
 } from '@/components/icons';
 import PaginationNav from '@/components/pagination-nav';
 import type { Pagination } from '@/components/pagination-nav';
@@ -19,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { logout } from '@/routes';
 import { index as journalIndex, show as journalOf } from '@/routes/journal';
 import { show as libraryOf } from '@/routes/library';
+import { show as profileOf } from '@/routes/profile';
 import { profile as settingsProfile } from '@/routes/settings';
 import type { LibraryEntry } from '@/types/library';
 import type { RouteDefinition } from '@/wayfinder';
@@ -38,6 +40,7 @@ interface ProfileStats {
         playing: number;
         backlog: number;
         abandoned: number;
+        completed: number;
     };
     current_year: number;
     /** 1-10 scale (half stars), one decimal. */
@@ -45,6 +48,11 @@ interface ProfileStats {
     /** Ten counts: index 0 is rating 1 (half a star), index 9 is rating 10. */
     rating_histogram: number[];
     finished_per_year: { year: number; count: number }[];
+    completed_platforms: {
+        id: number | null;
+        name: string | null;
+        count: number;
+    }[];
     top_platforms: RankedItem[];
     top_genres: RankedItem[];
 }
@@ -56,6 +64,7 @@ interface ProfilePageProps {
         avatar_url: string | null;
     };
     stats: ProfileStats;
+    filters: { completed: boolean };
     games: LibraryEntry[];
     pagination: Pagination;
 }
@@ -67,6 +76,7 @@ const sectionTitleClass = 'font-label text-sm text-ink-muted';
 export default function ProfilePage({
     profile,
     stats,
+    filters,
     games,
     pagination,
 }: ProfilePageProps) {
@@ -150,10 +160,18 @@ export default function ProfilePage({
             <Scoreboard stats={stats} />
 
             <div className="mt-12 grid gap-x-14 gap-y-10 lg:grid-cols-[1.15fr_1fr]">
-                <RatingHistogram
-                    histogram={stats.rating_histogram}
-                    average={stats.average_rating}
-                />
+                <div className="grid content-start gap-y-10">
+                    <RatingHistogram
+                        histogram={stats.rating_histogram}
+                        average={stats.average_rating}
+                    />
+                    <Completed
+                        count={stats.counts.completed}
+                        platforms={stats.completed_platforms}
+                        username={profile.username}
+                        showing={filters.completed}
+                    />
+                </div>
                 <div className="grid content-start gap-y-10">
                     <FinishedPerYear
                         years={stats.finished_per_year}
@@ -178,13 +196,27 @@ export default function ProfilePage({
                 </div>
             </div>
 
-            <section className={cn(sectionClass, 'mt-14')}>
-                <h2 className={sectionTitleClass}>
-                    {t('profile.games_title')}
-                </h2>
+            <section id="games" className={cn(sectionClass, 'mt-14')}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h2 className={sectionTitleClass}>
+                        {filters.completed
+                            ? t('profile.completed_games_title')
+                            : t('profile.games_title')}
+                    </h2>
+                    {filters.completed && (
+                        <Link
+                            href={profileOf(profile.username)}
+                            className="text-sm font-semibold text-ink-muted hover:text-gold"
+                        >
+                            {t('profile.completed_clear')}
+                        </Link>
+                    )}
+                </div>
                 {games.length === 0 ? (
                     <p className="mt-4 rounded-xl border border-dashed border-rule-strong px-6 py-10 text-center text-ink-muted">
-                        {t('profile.games_empty')}
+                        {filters.completed
+                            ? t('profile.completed_games_empty')
+                            : t('profile.games_empty')}
                     </p>
                 ) : (
                     <ul className="mt-5 grid grid-cols-3 gap-x-3 gap-y-7 sm:grid-cols-4 sm:gap-x-5 md:grid-cols-5 lg:gap-x-6">
@@ -196,6 +228,208 @@ export default function ProfilePage({
                 <PaginationNav pagination={pagination} />
             </section>
         </AppLayout>
+    );
+}
+
+interface PlatformSlice {
+    name: string;
+    count: number;
+    /** Stroke for the arc and background for its legend dot. */
+    stroke: string;
+    dot: string;
+}
+
+/**
+ * The chart inks, not the status ones: a slice must be told from its
+ * neighbours, and cyan, red and lilac already mean playing, abandoned and
+ * backlog. Gold leads, grey closes for "Otras". Most games first;
+ * everything past the fourth platform is one slice.
+ */
+const SLICE_INKS = [
+    { stroke: 'stroke-chart-1', dot: 'bg-chart-1' },
+    { stroke: 'stroke-chart-2', dot: 'bg-chart-2' },
+    { stroke: 'stroke-chart-3', dot: 'bg-chart-3' },
+    { stroke: 'stroke-chart-4', dot: 'bg-chart-4' },
+    { stroke: 'stroke-chart-5', dot: 'bg-chart-5' },
+];
+
+function slices(
+    platforms: ProfileStats['completed_platforms'],
+    unnamed: string,
+    other: string,
+): PlatformSlice[] {
+    const top = platforms.slice(0, SLICE_INKS.length);
+    const rest = platforms
+        .slice(SLICE_INKS.length)
+        .reduce((sum, platform) => sum + platform.count, 0);
+
+    const list = top.map((platform, index) => ({
+        name: platform.name ?? unnamed,
+        count: platform.count,
+        ...SLICE_INKS[index],
+    }));
+
+    if (rest > 0) {
+        list[list.length - 1] = {
+            name: other,
+            count: rest + list[list.length - 1].count,
+            ...SLICE_INKS[list.length - 1],
+        };
+    }
+
+    return list;
+}
+
+/**
+ * The 100% games: the shout, then a ring split by the platform each one
+ * was played on, with the total in the middle. One ink at five opacities,
+ * because the palette is closed and colour never carries the data alone —
+ * the legend spells out every name and count.
+ */
+function Completed({
+    count,
+    platforms,
+    username,
+    showing,
+}: {
+    count: number;
+    platforms: ProfileStats['completed_platforms'];
+    username: string;
+    showing: boolean;
+}) {
+    const { t, tc } = useTranslation();
+
+    if (count === 0) {
+        return (
+            <section className={sectionClass}>
+                <h2 className={sectionTitleClass}>
+                    {t('profile.completed_title')}
+                </h2>
+                <div className="mt-3 flex items-center gap-3">
+                    <TrophyIcon className="size-8 shrink-0 text-ink-faint" />
+                    <p className="text-ink-muted">
+                        {tc('profile.completed_count', 0)}
+                    </p>
+                </div>
+            </section>
+        );
+    }
+
+    const parts = slices(
+        platforms,
+        t('library.platform_none'),
+        t('profile.completed_other_platforms'),
+    );
+
+    return (
+        <section className={cn(sectionClass, showing && 'border-gold')}>
+            <Link
+                href={
+                    showing
+                        ? profileOf(username)
+                        : profileOf(username, { query: { completed: 1 } })
+                }
+                preserveScroll
+                aria-pressed={showing}
+                className="group -mx-3 block rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-cabinet-raised"
+            >
+                <h2 className="flex items-center gap-3">
+                    <TrophyIcon
+                        filled
+                        className="size-9 shrink-0 text-gold transition-transform duration-200 ease-out group-hover:-translate-y-0.5 sm:size-11"
+                    />
+                    <span className="font-marquee text-4xl leading-none text-gold uppercase sm:text-5xl">
+                        {t('profile.completista')}
+                    </span>
+                </h2>
+                <p className="mt-2 text-sm text-ink-muted">
+                    {tc('profile.completed_count', count)}
+                </p>
+
+                <div className="mt-6 flex items-center gap-5 sm:gap-7">
+                    <PlatformRing parts={parts} total={count} />
+                    <ul className="min-w-0 flex-1 space-y-1.5">
+                        {parts.map((part) => (
+                            <li
+                                key={part.name}
+                                className="flex items-center gap-2.5 text-sm"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className={cn(
+                                        'size-2.5 shrink-0 rounded-full',
+                                        part.dot,
+                                    )}
+                                />
+                                <span className="min-w-0 truncate text-ink-muted">
+                                    {part.name}
+                                </span>
+                                <span className="ml-auto shrink-0 font-score text-ink">
+                                    {part.count}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+                <p className="mt-5 text-sm font-semibold text-ink-muted group-hover:text-gold">
+                    {showing
+                        ? t('profile.completed_clear')
+                        : t('profile.completed_show')}
+                </p>
+            </Link>
+        </section>
+    );
+}
+
+const RING_RADIUS = 48;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+/** Ground showing between slices, so neighbouring arcs stay apart. */
+const RING_GAP = 5;
+
+/** Decorative: the legend beside it carries every name and count. */
+function PlatformRing({
+    parts,
+    total,
+}: {
+    parts: PlatformSlice[];
+    total: number;
+}) {
+    let start = 0;
+
+    return (
+        <div className="relative size-[132px] shrink-0 sm:size-[152px]">
+            <svg
+                viewBox="0 0 120 120"
+                aria-hidden="true"
+                className="size-full -rotate-90"
+            >
+                {parts.map((part) => {
+                    const length = (part.count / total) * RING_LENGTH;
+                    const gap = parts.length > 1 ? RING_GAP : 0;
+                    const offset = -start;
+
+                    start += length;
+
+                    return (
+                        <circle
+                            key={part.name}
+                            cx="60"
+                            cy="60"
+                            r={RING_RADIUS}
+                            fill="none"
+                            strokeWidth="15"
+                            strokeDasharray={`${Math.max(length - gap, 1)} ${RING_LENGTH}`}
+                            strokeDashoffset={offset}
+                            className={part.stroke}
+                        />
+                    );
+                })}
+            </svg>
+            <span className="absolute inset-0 grid place-items-center font-score text-4xl text-gold sm:text-5xl">
+                {total}
+            </span>
+        </div>
     );
 }
 

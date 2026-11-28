@@ -29,8 +29,10 @@ class ShowProfileController extends Controller
     ): Response {
         Gate::authorize('viewProfile', $user);
 
+        $completedOnly = $request->boolean('completed');
+
         $stats = $buildStats->execute($user);
-        $games = $library->played($user, self::PER_PAGE)->withQueryString();
+        $games = $library->played($user, self::PER_PAGE, $completedOnly)->withQueryString();
 
         return Inertia::render('profile/show', [
             'profile' => [
@@ -39,6 +41,7 @@ class ShowProfileController extends Controller
                 'avatar_url' => $user->avatar_url,
             ],
             'stats' => $this->statsProps($stats),
+            'filters' => ['completed' => $completedOnly],
             'games' => LibraryEntryResource::collection($games->getCollection())->resolve($request),
             'pagination' => [
                 'current_page' => $games->currentPage(),
@@ -62,6 +65,7 @@ class ShowProfileController extends Controller
                 'playing' => $stats->playingCount,
                 'backlog' => $stats->backlogCount,
                 'abandoned' => $stats->abandonedCount,
+                'completed' => $stats->completedCount,
             ],
             'current_year' => now()->year,
             'average_rating' => $stats->averageRating,
@@ -71,6 +75,7 @@ class ShowProfileController extends Controller
                 array_keys($stats->finishedPerYear),
                 array_values($stats->finishedPerYear),
             ),
+            'completed_platforms' => $stats->completedPlatforms,
             'top_platforms' => $stats->topPlatforms,
             'top_genres' => $stats->topGenres,
         ];

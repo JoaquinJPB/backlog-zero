@@ -101,14 +101,49 @@ final class LibraryStatsQuery
     }
 
     /**
+     * Played games finished to 100% (every achievement).
+     */
+    public function completedCount(User $user): int
+    {
+        return $this->playedEntries($user)->where('completed', true)->count();
+    }
+
+    /**
+     * Games at 100%, grouped by the platform they were played on, most
+     * first (ties by name). Entries with no platform come last, named null
+     * so the caller can label them.
+     *
+     * @return list<array{id: int|null, name: string|null, count: int}>
+     */
+    public function completedByPlatform(User $user): array
+    {
+        $rows = $this->playedEntries($user)
+            ->where('completed', true)
+            ->leftJoin('platforms', 'platforms.id', '=', 'library_entries.platform_id')
+            ->toBase()
+            ->selectRaw('platforms.id, platforms.name, COUNT(*) AS total')
+            ->groupBy('platforms.id', 'platforms.name')
+            ->orderByDesc('total')
+            ->orderBy('platforms.name')
+            ->get();
+
+        return array_values(array_map(fn (stdClass $row): array => [
+            'id' => $row->id === null ? null : (int) $row->id,
+            'name' => $row->name === null ? null : (string) $row->name,
+            'count' => (int) $row->total,
+        ], $rows->all()));
+    }
+
+    /**
      * Played games, most recent first: by finish date, else start date;
      * undated entries last.
      *
      * @return LengthAwarePaginator<int, LibraryEntry>
      */
-    public function played(User $user, int $perPage): LengthAwarePaginator
+    public function played(User $user, int $perPage, bool $completedOnly = false): LengthAwarePaginator
     {
         return $this->playedEntries($user)
+            ->when($completedOnly, fn (Builder $query) => $query->where('completed', true))
             ->with(['game.platforms', 'platform'])
             ->orderByRaw('COALESCE(finished_on, started_on) DESC NULLS LAST')
             ->orderByDesc('updated_at')
