@@ -3,6 +3,7 @@
 namespace App\Domain\Games;
 
 use App\Domain\Games\Console\RefreshStaleGamesCommand;
+use App\Domain\Games\Console\SyncUpcomingGamesCommand;
 use App\Domain\Games\Contracts\GameCatalog;
 use App\Domain\Games\Igdb\IgdbClient;
 use App\Domain\Games\Igdb\IgdbGameCatalog;
@@ -51,7 +52,7 @@ class GamesServiceProvider extends ServiceProvider
         RateLimiter::for(RefreshGameJob::RATE_LIMITER, fn (): Limit => Limit::perSecond(self::BACKGROUND_REQUESTS_PER_SECOND));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([RefreshStaleGamesCommand::class]);
+            $this->commands([RefreshStaleGamesCommand::class, SyncUpcomingGamesCommand::class]);
         }
     }
 

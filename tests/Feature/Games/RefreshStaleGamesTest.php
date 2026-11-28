@@ -55,8 +55,17 @@ test('the job is unique per game and throttled', function () {
     $job = new RefreshGameJob(Game::factory()->create());
 
     expect($job->uniqueId())->toBe((string) $job->game->id)
-        ->and($job->middleware()[0])->toBeInstanceOf(RateLimited::class)
-        ->and($job->tries)->toBe(3);
+        ->and($job->middleware()[0])->toBeInstanceOf(RateLimited::class);
+});
+
+test('throttling does not use up retries: the job retries for 30 minutes, up to 3 failures', function () {
+    $this->freezeTime();
+    $job = new RefreshGameJob(Game::factory()->create());
+
+    expect($job->retryUntil()->getTimestamp())->toBe(now()->addMinutes(30)->getTimestamp())
+        ->and($job->maxExceptions)->toBe(3)
+        ->and($job->backoff)->toBe([60, 300])
+        ->and(property_exists($job, 'tries'))->toBeFalse();
 });
 
 test('the command queues only stale games, oldest first', function () {

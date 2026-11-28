@@ -266,10 +266,10 @@ Three utilities carry the display voice; use them instead of setting Anybody by 
 
 ### Hierarchy
 
-- **Display** (marquee 850; 2.6rem phone, 3.75rem sm, 3.4rem lg; line-height 0.9): the journal's "Journal 2026" title with the year in gold, the welcome headline (3rem–4.5rem).
+- **Display** (marquee 850; 2.6rem phone, 3.75rem sm, 3.4rem lg; line-height 0.9): the journal's "Journal 2026" title with the year in gold.
 - **Headline** (marquee 850; 2rem–3rem; line-height ~1.1): page titles on library, search, settings, onboarding, profile, game page (the game page drops to 100% width on phones to fit long names).
 - **Score** (score 800; sizes sm 1.25rem, md 1.875rem, lg 3rem, xl 3.75–4.5rem; row scores 1.5rem phone, 1.875rem sm; figures 2.25rem → 3.75rem): every rating and figure.
-- **Label** (label 700; 0.75rem–1.125rem; 0.08em, uppercase): month headings (1.125rem), section titles (0.875rem, muted), fact labels and the "Jugando ahora" heading (0.75rem).
+- **Label** (label 700; 0.75rem–1.125rem; 0.08em, uppercase): month headings (1.125rem), section titles (0.875rem, muted; also the landing's h1, "Próximos estrenos", the one page whose title is not Display or Headline), fact labels and the "Jugando ahora" heading (0.75rem).
 - **Title** (Hanken 600; 1rem phone, 1.0625rem sm; line-height 1.375): game titles in rows, clamped to 2 lines on phones and 1 from sm.
 - **UI** (Hanken 600; 0.9375rem buttons and nav, 0.875rem small buttons, pills and labels; 0.6875rem tab-bar labels).
 - **Body** (Hanken 400; 1rem; game summary at leading-relaxed, max 68ch).
@@ -285,7 +285,7 @@ Three utilities carry the display voice; use them instead of setting Anybody by 
 
 A single centred column on a ruled page.
 
-- **Containers:** `max-w-6xl` (72rem) for pages, `max-w-xl` (36rem) for forms (`AppLayout width="narrow"`); search and welcome centre at 48rem and 42rem.
+- **Containers:** `max-w-6xl` (72rem) for pages, `max-w-xl` (36rem) for forms (`AppLayout width="narrow"`); search centres at 48rem.
 - **Gutters:** 16px phone, 24px from sm, 32px from lg. Main content starts 24px under the header (40px from md) and ends 40px above the footer.
 - **Rows:** ruled list items, 12–14px vertical padding, with a -12px horizontal bleed so the hover fill extends past the text edge. Cover, then title block (flex-1, min-w-0), then the score at the right edge.
 - **Journal grid:** single column below lg; from lg a `300px | 1fr` two-column grid with a 56px gap, the left column (title, year pills, Jugando ahora, figures) sticky at 7rem from top. Journal rows use a 4-column grid on phones (ordinal 2.5rem, cover, title, score) and add a 10rem platform column from sm (ordinal 3.5rem, score 4.5rem).

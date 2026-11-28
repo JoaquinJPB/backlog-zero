@@ -24,3 +24,13 @@ export interface GameDetail {
     genres: string[];
     igdb_url: string;
 }
+
+// Mirrors App\Http\Resources\Games\UpcomingGameResource.
+export interface UpcomingGame {
+    slug: string;
+    name: string;
+    cover_image_id: string | null;
+    /** Local calendar date, 'YYYY-MM-DD'. */
+    release_date: string;
+    platforms: string[];
+}

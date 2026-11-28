@@ -6,6 +6,7 @@ use App\Domain\Games\Actions\UpsertGameAction;
 use App\Domain\Games\Contracts\GameCatalog;
 use App\Domain\Games\Exceptions\CatalogUnavailable;
 use App\Domain\Games\Models\Game;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -22,14 +23,27 @@ class RefreshGameJob implements ShouldBeUnique, ShouldQueue
 
     public const RATE_LIMITER = 'igdb-jobs';
 
-    public int $tries = 3;
+    /**
+     * Retried until a deadline instead of a fixed number of tries: every
+     * release by the RateLimited middleware counts as an attempt, so a busy
+     * igdb-jobs limiter would burn tries without IGDB ever failing.
+     */
+    public const RETRY_FOR_MINUTES = 30;
 
-    /** @var list<int> */
+    /** Real failures (IGDB down, bad payload) still give up after this many. */
+    public int $maxExceptions = 3;
+
+    /** @var list<int> Seconds between attempts after an exception. */
     public array $backoff = [60, 300];
 
     public int $uniqueFor = 3600;
 
     public function __construct(public readonly Game $game) {}
+
+    public function retryUntil(): CarbonImmutable
+    {
+        return CarbonImmutable::now()->addMinutes(self::RETRY_FOR_MINUTES);
+    }
 
     public function uniqueId(): string
     {

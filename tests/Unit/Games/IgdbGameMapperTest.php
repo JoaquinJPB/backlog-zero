@@ -53,3 +53,44 @@ test('malformed platforms and genres are ignored', function () {
         ->and($game?->platforms[0]->abbreviation)->toBeNull()
         ->and($game?->genres)->toBe([]);
 });
+
+test('maps the hypes of upcoming games', function () {
+    $game = (new IgdbGameMapper)->toCatalogGame(igdbFixture('games-upcoming')[0]);
+
+    expect($game?->igdbId)->toBe(343335)
+        ->and($game?->name)->toBe('Silver Palace')
+        ->and($game?->hypes)->toBe(140)
+        ->and($game?->gameTypeId)->toBe(0)
+        ->and($game?->firstReleaseDate?->toDateString())->toBe('2026-12-14');
+});
+
+test('an upcoming game without hypes, cover or summary keeps them null', function () {
+    $row = igdbFixture('games-upcoming')[0];
+    unset($row['hypes'], $row['cover'], $row['summary']);
+
+    $game = (new IgdbGameMapper)->toCatalogGame($row);
+
+    expect($game?->name)->toBe('Silver Palace')
+        ->and($game?->hypes)->toBeNull()
+        ->and($game?->coverImageId)->toBeNull()
+        ->and($game?->summary)->toBeNull();
+});
+
+test('zero hypes are kept', function () {
+    $game = (new IgdbGameMapper)->toCatalogGame(['id' => 1, 'name' => 'X', 'slug' => 'x', 'hypes' => 0]);
+
+    expect($game?->hypes)->toBe(0);
+});
+
+test('hypes that are not a non-negative integer are dropped, not the game', function (mixed $hypes) {
+    $game = (new IgdbGameMapper)->toCatalogGame(['id' => 1, 'name' => 'X', 'slug' => 'x', 'hypes' => $hypes]);
+
+    expect($game)->not->toBeNull()
+        ->and($game?->hypes)->toBeNull();
+})->with([
+    'negative' => [-5],
+    'float' => [12.5],
+    'numeric string' => ['12'],
+    'boolean' => [true],
+    'list' => [[12]],
+]);

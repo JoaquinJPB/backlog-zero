@@ -1,0 +1,251 @@
+[
+    {
+        "id": 343335,
+        "cover": {
+            "id": 583951,
+            "image_id": "cocikv"
+        },
+        "first_release_date": 1797206400,
+        "genres": [
+            {
+                "id": 12,
+                "name": "Role-playing (RPG)",
+                "slug": "role-playing-rpg"
+            },
+            {
+                "id": 31,
+                "name": "Adventure",
+                "slug": "adventure"
+            }
+        ],
+        "hypes": 140,
+        "name": "Silver Palace",
+        "platforms": [
+            {
+                "id": 34,
+                "abbreviation": "Android",
+                "name": "Android",
+                "slug": "android"
+            },
+            {
+                "id": 6,
+                "abbreviation": "PC",
+                "name": "PC (Microsoft Windows)",
+                "slug": "win"
+            },
+            {
+                "id": 39,
+                "abbreviation": "iOS",
+                "name": "iOS",
+                "slug": "ios"
+            },
+            {
+                "id": 167,
+                "abbreviation": "PS5",
+                "name": "PlayStation 5",
+                "slug": "ps5"
+            }
+        ],
+        "slug": "silver-palace",
+        "summary": "Silver Palace is an upcoming open‑world detective action‑adventure RPG developed by Silver Studio and published by Elementa worldwide. It is set in the sprawling Victorian‑style metropolis of Sylvanea, built upon the revolutionary element known as Silver Liquid that has fueled its industrial and social transformation. Players assume the role of a detective tasked with unraveling complex criminal conspiracies and uncovering hidden truths scattered throughout the city. The game seamlessly blends open‑world exploration with dynamic real‑time combat, featuring character switching, skill combos, and QTE‑style finishers. Traversal options include horseback riding, aerial wire‑grappling, and free‑running across richly detailed environments. Silver Palace is built on Unreal Engine 5, delivering high‑fidelity anime‑inspired visuals and cinematic battle sequences. It will be available on PC, major consoles, iOS, and Android devices with pre‑registration now open for global audiences. The title adopts a free‑to‑play model enhanced by gacha mechanics for character and gear progression. An 11‑minute gameplay showcase has been released, offering a deep dive into the game’s mechanics and world‑building. No firm release date has been announced, but further details and developer updates will be shared via the official website and social channels.",
+        "updated_at": 1795718354,
+        "game_type": 0
+    },
+    {
+        "id": 404044,
+        "cover": {
+            "id": 567407,
+            "image_id": "coc5tb"
+        },
+        "first_release_date": 1796256000,
+        "genres": [
+            {
+                "id": 8,
+                "name": "Platform",
+                "slug": "platform"
+            },
+            {
+                "id": 31,
+                "name": "Adventure",
+                "slug": "adventure"
+            }
+        ],
+        "hypes": 63,
+        "name": "Rayman Legends Retold",
+        "platforms": [
+            {
+                "id": 169,
+                "abbreviation": "Series X|S",
+                "name": "Xbox Series X|S",
+                "slug": "series-x-s"
+            },
+            {
+                "id": 508,
+                "abbreviation": "Switch 2",
+                "name": "Nintendo Switch 2",
+                "slug": "switch-2"
+            },
+            {
+                "id": 6,
+                "abbreviation": "PC",
+                "name": "PC (Microsoft Windows)",
+                "slug": "win"
+            },
+            {
+                "id": 167,
+                "abbreviation": "PS5",
+                "name": "PlayStation 5",
+                "slug": "ps5"
+            }
+        ],
+        "slug": "rayman-legends-retold",
+        "summary": "Embark on a bold reimagining of the beloved platformer, with new visuals and a retold story. Play solo or up to 4‑player couch co‑op, explore a mysterious new realm, jam through new musical stages, and more!",
+        "updated_at": 1795829374,
+        "game_type": 8
+    },
+    {
+        "id": 314449,
+        "cover": {
+            "id": 610586,
+            "image_id": "cod34q"
+        },
+        "first_release_date": 1796083200,
+        "genres": [
+            {
+                "id": 9,
+                "name": "Puzzle",
+                "slug": "puzzle"
+            },
+            {
+                "id": 31,
+                "name": "Adventure",
+                "slug": "adventure"
+            }
+        ],
+        "hypes": 52,
+        "name": "Hela: Of Mice & Magic",
+        "platforms": [
+            {
+                "id": 169,
+                "abbreviation": "Series X|S",
+                "name": "Xbox Series X|S",
+                "slug": "series-x-s"
+            },
+            {
+                "id": 508,
+                "abbreviation": "Switch 2",
+                "name": "Nintendo Switch 2",
+                "slug": "switch-2"
+            },
+            {
+                "id": 6,
+                "abbreviation": "PC",
+                "name": "PC (Microsoft Windows)",
+                "slug": "win"
+            },
+            {
+                "id": 167,
+                "abbreviation": "PS5",
+                "name": "PlayStation 5",
+                "slug": "ps5"
+            }
+        ],
+        "slug": "hela-of-mice-and-magic",
+        "summary": "See the world through the eyes of a brave little mouse in this enchanting 3D co-op adventure. Explore breathtaking landscapes inspired by Northern Sweden, solve puzzles, and be a force for good in a land where heartwarming storytelling and the beauty of nature intertwine.",
+        "updated_at": 1795874273,
+        "game_type": 0
+    },
+    {
+        "id": 361859,
+        "cover": {
+            "id": 480741,
+            "image_id": "coaaxx"
+        },
+        "first_release_date": 1796256000,
+        "genres": [
+            {
+                "id": 15,
+                "name": "Strategy",
+                "slug": "strategy"
+            }
+        ],
+        "hypes": 36,
+        "name": "Warhammer 40,000: Dawn of War IV",
+        "platforms": [
+            {
+                "id": 6,
+                "abbreviation": "PC",
+                "name": "PC (Microsoft Windows)",
+                "slug": "win"
+            }
+        ],
+        "slug": "warhammer-40000-dawn-of-war-iv",
+        "summary": "Return to the RTS series’ roots with deeply satisfying strategy gameplay. Take command of four unique Warhammer 40,000 factions, including the Adeptus Mechanicus in their series debut! Fight through 70+ epic campaign missions, as well as the replayable Last Stand, Skirmish and multiplayer modes.",
+        "updated_at": 1795889137,
+        "game_type": 0
+    },
+    {
+        "id": 405156,
+        "cover": {
+            "id": 569243,
+            "image_id": "coc78b"
+        },
+        "first_release_date": 1796256000,
+        "genres": [
+            {
+                "id": 13,
+                "name": "Simulator",
+                "slug": "simulator"
+            },
+            {
+                "id": 31,
+                "name": "Adventure",
+                "slug": "adventure"
+            }
+        ],
+        "hypes": 16,
+        "name": "Thief: The Dark Project Remastered",
+        "platforms": [
+            {
+                "id": 169,
+                "abbreviation": "Series X|S",
+                "name": "Xbox Series X|S",
+                "slug": "series-x-s"
+            },
+            {
+                "id": 48,
+                "abbreviation": "PS4",
+                "name": "PlayStation 4",
+                "slug": "ps4--1"
+            },
+            {
+                "id": 508,
+                "abbreviation": "Switch 2",
+                "name": "Nintendo Switch 2",
+                "slug": "switch-2"
+            },
+            {
+                "id": 6,
+                "abbreviation": "PC",
+                "name": "PC (Microsoft Windows)",
+                "slug": "win"
+            },
+            {
+                "id": 167,
+                "abbreviation": "PS5",
+                "name": "PlayStation 5",
+                "slug": "ps5"
+            },
+            {
+                "id": 130,
+                "abbreviation": "Switch",
+                "name": "Nintendo Switch",
+                "slug": "switch"
+            }
+        ],
+        "slug": "thief-the-dark-project-remastered",
+        "summary": "The shadows are your ally. Return to the city as Garrett, master thief, in this remastered classic by Nightdive Studios. Pickpocket, prowl, and outsmart in a world where trust is a luxury and every stolen secret comes at a price.",
+        "updated_at": 1795438632,
+        "game_type": 9
+    }
+]

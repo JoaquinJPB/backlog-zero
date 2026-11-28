@@ -30,6 +30,7 @@ final class UpsertGameAction
                 'cover_image_id' => $data->coverImageId,
                 'first_release_date' => $data->firstReleaseDate?->toDateString(),
                 'game_type_id' => $data->gameTypeId,
+                'hypes' => $data->hypes,
                 'igdb_updated_at' => $data->updatedAt,
                 'synced_at' => now(),
             ])->save();

@@ -10,8 +10,14 @@ return [
 
     'welcome' => [
         'title' => 'Inicio',
-        'heading' => 'Deja el backlog a cero',
-        'intro' => 'Apunta los juegos que empiezas, los que terminas y los que abandonas. Ponles nota, fechas y plataforma, y repasa tu año en listas.',
+        'upcoming' => [
+            'title' => 'Próximos estrenos',
+            'subtitle' => 'Lo más esperado de los próximos 30 días, según IGDB.',
+            'countdown' => '{0} Sale hoy|{1} Sale mañana|[2,*] En :count días',
+            'previous' => 'Ver estrenos anteriores',
+            'next' => 'Ver más estrenos',
+            'empty' => 'Todavía no hay estrenos que mostrar. Vuelve en un rato.',
+        ],
     ],
 
     'nav' => [

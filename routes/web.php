@@ -11,9 +11,11 @@ use App\Http\Controllers\Library\ShowLibraryController;
 use App\Http\Controllers\Onboarding\UsernameController;
 use App\Http\Controllers\Profile\ShowProfileController;
 use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\Welcome\ShowWelcomeController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+// Public landing: reads only our local catalog.
+Route::get('/', ShowWelcomeController::class)->name('home');
 
 // Search hits IGDB, so it needs an account and is rate limited per user.
 // Declared before games/{game} so "search" is never read as a slug.

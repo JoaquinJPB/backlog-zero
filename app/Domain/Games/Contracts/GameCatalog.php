@@ -4,6 +4,7 @@ namespace App\Domain\Games\Contracts;
 
 use App\Domain\Games\Data\CatalogGame;
 use App\Domain\Games\Exceptions\CatalogUnavailable;
+use Carbon\CarbonImmutable;
 
 /**
  * The external source of game data. IgdbGameCatalog is the only
@@ -22,4 +23,15 @@ interface GameCatalog
      * @throws CatalogUnavailable
      */
     public function find(int $igdbId): ?CatalogGame;
+
+    /**
+     * Standalone releases (Game::RELEASE_GAME_TYPES, no editions) whose
+     * first release date falls between both calendar days, both inclusive,
+     * most hyped first.
+     *
+     * @return list<CatalogGame>
+     *
+     * @throws CatalogUnavailable
+     */
+    public function upcoming(CarbonImmutable $from, CarbonImmutable $to, int $limit = 50): array;
 }

@@ -4,15 +4,20 @@ namespace App\Domain\Games\Igdb;
 
 use App\Domain\Games\Contracts\GameCatalog;
 use App\Domain\Games\Data\CatalogGame;
+use App\Domain\Games\Models\Game;
+use Carbon\CarbonImmutable;
 
 final class IgdbGameCatalog implements GameCatalog
 {
-    private const GAME_FIELDS = 'name,slug,summary,cover.image_id,first_release_date,game_type,updated_at,'
+    private const GAME_FIELDS = 'name,slug,summary,cover.image_id,first_release_date,game_type,hypes,updated_at,'
         .'platforms.name,platforms.abbreviation,platforms.slug,genres.name,genres.slug';
 
     private const MAX_QUERY_LENGTH = 100;
 
     private const NAME_MATCH_LIMIT = 50;
+
+    /** IGDB caps `limit` at 500; we never need that many. */
+    private const MAX_UPCOMING_LIMIT = 100;
 
     public function __construct(
         private readonly IgdbClient $client,
@@ -61,6 +66,33 @@ final class IgdbGameCatalog implements GameCatalog
         $body = sprintf('fields %s; where id = %d; limit 1;', self::GAME_FIELDS, $igdbId);
 
         return $this->map($this->client->query('games', $body))[0] ?? null;
+    }
+
+    public function upcoming(CarbonImmutable $from, CarbonImmutable $to, int $limit = 50): array
+    {
+        // We store first_release_date as the UTC calendar day of IGDB's
+        // timestamp (IgdbGameMapper), so the window is built from UTC
+        // midnights of the given days, whatever the app timezone is. The
+        // upper bound is the midnight after $to, exclusive, so the whole
+        // last day is included.
+        $start = CarbonImmutable::parse($from->toDateString(), 'UTC')->getTimestamp();
+        $end = CarbonImmutable::parse($to->toDateString(), 'UTC')->addDay()->getTimestamp();
+
+        if ($end <= $start) {
+            return [];
+        }
+
+        $body = sprintf(
+            'fields %s; where first_release_date >= %d & first_release_date < %d'
+            .' & version_parent = null & game_type = (%s); sort hypes desc; limit %d;',
+            self::GAME_FIELDS,
+            $start,
+            $end,
+            implode(',', Game::RELEASE_GAME_TYPES),
+            max(1, min($limit, self::MAX_UPCOMING_LIMIT)),
+        );
+
+        return $this->map($this->client->query('games', $body));
     }
 
     /**
