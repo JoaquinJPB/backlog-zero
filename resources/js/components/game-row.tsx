@@ -15,8 +15,16 @@ import type { LibraryEntry } from '@/types/library';
 /**
  * One library entry as a high-score row: cover, title, status, and the
  * rating as a score in the status ink. Abandoned rows are struck and stamped.
+ * `sortedBy` names the date the list is ordered by: that date is shown on
+ * every screen size and in full ink, so the order explains itself.
  */
-export default function GameRow({ entry }: { entry: LibraryEntry }) {
+export default function GameRow({
+    entry,
+    sortedBy = null,
+}: {
+    entry: LibraryEntry;
+    sortedBy?: 'started' | 'finished' | null;
+}) {
     const { t } = useTranslation();
 
     if (entry.game === undefined) {
@@ -65,14 +73,16 @@ export default function GameRow({ entry }: { entry: LibraryEntry }) {
                             <span className="truncate">{entry.platform}</span>
                         )}
                         {entry.started_on !== null && (
-                            <span className="hidden sm:inline">
+                            <span className={dateClass(sortedBy === 'started')}>
                                 {t('library.started', {
                                     date: formatDate(entry.started_on),
                                 })}
                             </span>
                         )}
                         {entry.finished_on !== null && (
-                            <span className="hidden sm:inline">
+                            <span
+                                className={dateClass(sortedBy === 'finished')}
+                            >
                                 {t(endLabel, {
                                     date: formatDate(entry.finished_on),
                                 })}
@@ -94,4 +104,9 @@ export default function GameRow({ entry }: { entry: LibraryEntry }) {
             </Link>
         </li>
     );
+}
+
+/** Dates hide on phones unless the list is sorted by them. */
+function dateClass(isSortKey: boolean): string {
+    return isSortKey ? 'text-ink' : 'hidden sm:inline';
 }

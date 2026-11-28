@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Library;
 
 use App\Domain\Library\Enums\GameStatus;
+use App\Domain\Library\Enums\LibrarySort;
 use App\Domain\Library\Models\LibraryEntry;
 use App\Domain\Library\Queries\LibraryStatsQuery;
 use App\Http\Controllers\Controller;
@@ -15,7 +16,7 @@ use Inertia\Response;
 /**
  * A user's library, filterable by status, most recently touched first.
  * Without a filter it lists played games only (the backlog is left out);
- * ?completed=1 lists only games at 100%.
+ * ?completed=1 lists only games at 100%. ?sort= picks a LibrarySort.
  * Serves both /library (the signed-in user's) and /u/{username}/library.
  */
 class ShowLibraryController extends Controller
@@ -30,6 +31,7 @@ class ShowLibraryController extends Controller
 
         $status = $request->statusFilter();
         $completedOnly = $request->completedOnly();
+        $sort = $request->sortOrder();
 
         $counts = $stats->countsByStatus($user);
         $counts['all'] -= $counts[GameStatus::Backlog->value];
@@ -38,18 +40,19 @@ class ShowLibraryController extends Controller
             ->where('completed', true)
             ->count();
 
-        $entries = LibraryEntry::query()
-            ->where('user_id', $user->id)
+        // Columns are qualified: some sorts join games, which has its own id and timestamps.
+        $query = LibraryEntry::query()
+            ->where('library_entries.user_id', $user->id)
             ->when(
                 $status !== null,
-                fn ($query) => $query->where('status', $status),
+                fn ($query) => $query->where('library_entries.status', $status),
                 // "All" is what you've played: the backlog has its own tab.
-                fn ($query) => $query->whereIn('status', GameStatus::played()),
+                fn ($query) => $query->whereIn('library_entries.status', GameStatus::played()),
             )
-            ->when($completedOnly, fn ($query) => $query->where('completed', true))
-            ->with(['game.platforms', 'platform'])
-            ->latest('updated_at')
-            ->orderByDesc('id')
+            ->when($completedOnly, fn ($query) => $query->where('library_entries.completed', true))
+            ->with(['game.platforms', 'platform']);
+
+        $entries = $sort->apply($query)
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
@@ -61,6 +64,7 @@ class ShowLibraryController extends Controller
             ],
             'status' => $status?->value,
             'completed' => $completedOnly,
+            'sort' => $sort->value,
             'counts' => $counts,
             'entries' => LibraryEntryResource::collection($entries->getCollection())->resolve($request),
             'pagination' => [
