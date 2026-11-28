@@ -43,10 +43,19 @@ return [
         'platform_id' => 'plataforma',
         'started_on' => 'fecha de inicio',
         'finished_on' => 'fecha de fin',
+        'games' => 'juegos favoritos',
+        'games.*' => 'juego',
     ],
 
     // Clearer than the generic messages with ":date" = "today" / a field name.
     'custom' => [
+        'games' => [
+            'max' => 'Puedes tener como máximo :max juegos favoritos.',
+        ],
+        'games.*' => [
+            'distinct' => 'Ese juego ya está en tus favoritos.',
+            'exists' => 'Ese juego no existe.',
+        ],
         'started_on' => [
             'before_or_equal' => 'La fecha de inicio no puede ser futura.',
         ],

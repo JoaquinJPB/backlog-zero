@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Domain\Favorites\Data\FavoriteGamesData;
+use App\Domain\Favorites\Queries\FavoriteGamesQuery;
+use App\Domain\Games\Actions\SearchGamesAction;
 use App\Domain\Users\Actions\UpdateProfileAction;
 use App\Domain\Users\Models\User;
 use App\Domain\Users\Support\Username;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\UpdateProfileRequest;
+use App\Http\Resources\Games\GameSummaryResource;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -14,19 +18,22 @@ use Inertia\Response;
 
 class ProfileController extends Controller
 {
-    public function edit(Request $request): Response
+    public function edit(Request $request, FavoriteGamesQuery $favorites): Response
     {
         /** @var User $user */
         $user = $request->user();
 
         return Inertia::render('settings/profile', [
             'profile' => $user->only(['name', 'username', 'email']),
+            'favorites' => GameSummaryResource::collection($favorites->for($user))->resolve($request),
             'rules' => [
                 'name_max' => UpdateProfileRequest::NAME_MAX_LENGTH,
                 'username' => [
                     'min' => Username::MIN_LENGTH,
                     'max' => Username::MAX_LENGTH,
                 ],
+                'favorites_max' => FavoriteGamesData::MAX,
+                'search_min' => SearchGamesAction::MIN_QUERY_LENGTH,
             ],
         ]);
     }
