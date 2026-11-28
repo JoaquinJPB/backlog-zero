@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/components/app-layout';
 import GameRow from '@/components/game-row';
 import { LibraryIcon, SearchIcon, TrophyIcon } from '@/components/icons';
 import PaginationNav from '@/components/pagination-nav';
+import Select from '@/components/select';
 import type { Pagination } from '@/components/pagination-nav';
 import { useTranslation } from '@/lib/i18n';
 import { STATUS_INK } from '@/lib/status';
@@ -12,9 +13,13 @@ import { buttonClass, pillClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { search } from '@/routes/games';
 import { index, show } from '@/routes/library';
-import type { GameStatus, LibraryEntry } from '@/types/library';
+import type { GameStatus, LibraryEntry, LibrarySort } from '@/types/library';
 import type { RouteQueryOptions } from '@/wayfinder';
-import { GAME_STATUSES } from '@/types/library';
+import {
+    DEFAULT_LIBRARY_SORT,
+    GAME_STATUSES,
+    LIBRARY_SORTS,
+} from '@/types/library';
 
 interface LibraryPageProps {
     owner: {
@@ -25,6 +30,7 @@ interface LibraryPageProps {
     status: GameStatus | null;
     /** Only games at 100% (the "Completista" tab). */
     completed: boolean;
+    sort: LibrarySort;
     counts: Record<GameStatus | 'all' | 'completed', number>;
     entries: LibraryEntry[];
     pagination: Pagination;
@@ -34,6 +40,7 @@ export default function LibraryPage({
     owner,
     status,
     completed,
+    sort,
     counts,
     entries,
     pagination,
@@ -44,9 +51,14 @@ export default function LibraryPage({
     const title = isOwn
         ? t('library.title')
         : t('library.title_of', { name: `@${owner.username}` });
-    // Keep the status tabs on the library being looked at.
-    const tabsRoute = (options: RouteQueryOptions) =>
-        isOwn ? index(options) : show(owner.username, options);
+    // Tabs and sort stay on the library being looked at, and each keeps
+    // the other: switching tab keeps the order, re-sorting keeps the tab.
+    const sortQuery = sort === DEFAULT_LIBRARY_SORT ? {} : { sort };
+    const libraryRoute = (query: RouteQueryOptions['query']) => {
+        const options = { query: { ...query, ...sortQuery } };
+
+        return isOwn ? index(options) : show(owner.username, options);
+    };
     const tabsRef = useRef<HTMLElement>(null);
 
     // On phones the tabs scroll sideways: bring the current one into view
@@ -107,6 +119,25 @@ export default function LibraryPage({
         },
     ];
 
+    const sortedDate = sort.startsWith('started')
+        ? 'started'
+        : sort.startsWith('finished')
+          ? 'finished'
+          : null;
+
+    function changeSort(next: LibrarySort): void {
+        const tabQuery = tabs.find((tab) => tab.current)?.query ?? {};
+        const query =
+            next === DEFAULT_LIBRARY_SORT
+                ? tabQuery
+                : { ...tabQuery, sort: next };
+        const url = isOwn
+            ? index({ query }).url
+            : show(owner.username, { query }).url;
+
+        router.get(url, {}, { preserveScroll: true, replace: true });
+    }
+
     return (
         <AppLayout>
             <Head title={title} />
@@ -121,13 +152,13 @@ export default function LibraryPage({
 
             <nav
                 ref={tabsRef}
-                className="-mx-4 mt-6 flex [scrollbar-width:none] gap-2 overflow-x-auto border-b border-rule px-4 pb-5 sm:mx-0 sm:flex-wrap sm:px-0"
+                className="-mx-4 mt-5 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-1 sm:-mx-1 sm:flex-wrap sm:px-1"
                 aria-label={t('library.status_label')}
             >
                 {tabs.map((tab) => (
                     <Link
                         key={tab.id}
-                        href={tabsRoute({ query: tab.query })}
+                        href={libraryRoute(tab.query)}
                         aria-current={tab.current ? 'page' : undefined}
                         preserveScroll
                         className={pillClass(tab.current)}
@@ -144,6 +175,28 @@ export default function LibraryPage({
                 ))}
             </nav>
 
+            <div className="flex items-center justify-end border-b border-rule py-4">
+                <label className="flex min-w-0 flex-1 items-center justify-end gap-3 text-sm font-semibold text-ink-muted">
+                    <span className="max-sm:sr-only">
+                        {t('library.sort_label')}
+                    </span>
+                    <Select
+                        value={sort}
+                        onChange={(event) =>
+                            changeSort(event.target.value as LibrarySort)
+                        }
+                        wrapperClassName="min-w-0 flex-1 sm:flex-none"
+                        className="mt-0 h-10 sm:min-w-60"
+                    >
+                        {LIBRARY_SORTS.map((value) => (
+                            <option key={value} value={value}>
+                                {t(`library.sorts.${value}`)}
+                            </option>
+                        ))}
+                    </Select>
+                </label>
+            </div>
+
             {entries.length === 0 ? (
                 <LibraryEmpty
                     owner={isOwn ? null : `@${owner.username}`}
@@ -152,7 +205,11 @@ export default function LibraryPage({
             ) : (
                 <ul>
                     {entries.map((entry) => (
-                        <GameRow key={entry.id} entry={entry} />
+                        <GameRow
+                            key={entry.id}
+                            entry={entry}
+                            sortedBy={sortedDate}
+                        />
                     ))}
                 </ul>
             )}
