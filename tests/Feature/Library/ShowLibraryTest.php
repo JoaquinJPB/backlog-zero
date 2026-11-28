@@ -15,7 +15,7 @@ test('guests are sent home', function () {
 });
 
 test('the library lists only my entries, most recently updated first', function () {
-    $older = LibraryEntry::factory()->for($this->user)->create(['updated_at' => now()->subDays(2)]);
+    $older = LibraryEntry::factory()->finished()->for($this->user)->create(['updated_at' => now()->subDays(2)]);
     $newer = LibraryEntry::factory()->playing()->for($this->user)->create(['updated_at' => now()]);
     LibraryEntry::factory()->create(); // someone else's
 
@@ -28,7 +28,55 @@ test('the library lists only my entries, most recently updated first', function 
             ->has('entries', 2)
             ->where('entries.0.id', $newer->id)
             ->where('entries.1.id', $older->id)
-            ->where('counts', ['all' => 2, 'playing' => 1, 'finished' => 0, 'abandoned' => 0, 'backlog' => 1])
+            ->where('counts', ['all' => 2, 'playing' => 1, 'finished' => 1, 'abandoned' => 0, 'backlog' => 0, 'completed' => 0])
+        );
+});
+
+test('the unfiltered library leaves out the backlog', function () {
+    $playing = LibraryEntry::factory()->playing()->for($this->user)->create();
+    LibraryEntry::factory()->for($this->user)->create(['status' => 'backlog']);
+
+    $this->actingAs($this->user)
+        ->get(route('library.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('entries', 1)
+            ->where('entries.0.id', $playing->id)
+            ->where('counts.all', 1)
+            ->where('counts.backlog', 1)
+        );
+});
+
+test('the completionist tab lists only games at 100%', function () {
+    $completed = LibraryEntry::factory()->completed()->for($this->user)->create();
+    LibraryEntry::factory()->finished()->for($this->user)->create();
+    LibraryEntry::factory()->completed()->create(); // someone else's
+
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['completed' => 1]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('status', null)
+            ->where('completed', true)
+            ->has('entries', 1)
+            ->where('entries.0.id', $completed->id)
+            ->where('counts.completed', 1)
+            ->where('counts.all', 2)
+        );
+});
+
+test('the completionist filter must be a boolean', function () {
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['completed' => 'maybe']))
+        ->assertSessionHasErrors('completed');
+});
+
+test('the backlog tab still lists backlog games', function () {
+    $backlog = LibraryEntry::factory()->for($this->user)->create(['status' => 'backlog']);
+
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['status' => 'backlog']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('entries', 1)
+            ->where('entries.0.id', $backlog->id)
         );
 });
 
@@ -68,7 +116,7 @@ test('the library can be filtered by status', function () {
             ->where('status', 'finished')
             ->has('entries', 1)
             ->where('entries.0.id', $finished->id)
-            ->where('counts.all', 2)
+            ->where('counts.all', 1)
         );
 });
 
@@ -79,7 +127,7 @@ test('unknown status filters are rejected', function () {
 });
 
 test('large libraries are paginated', function () {
-    LibraryEntry::factory()->count(50)->for($this->user)->create();
+    LibraryEntry::factory()->count(50)->playing()->for($this->user)->create();
 
     $this->actingAs($this->user)
         ->get(route('library.index'))
@@ -108,7 +156,7 @@ test('an unknown username has no library', function () {
 
 test("someone else's library shows that user's entries, not the viewer's", function () {
     $visitor = User::factory()->create();
-    $mine = LibraryEntry::factory()->for($this->user)->create();
+    $mine = LibraryEntry::factory()->finished()->for($this->user)->create();
     LibraryEntry::factory()->playing()->for($visitor)->create();
 
     $this->actingAs($visitor)
@@ -123,7 +171,7 @@ test("someone else's library shows that user's entries, not the viewer's", funct
             ])
             ->has('entries', 1)
             ->where('entries.0.id', $mine->id)
-            ->where('counts', ['all' => 1, 'playing' => 0, 'finished' => 0, 'abandoned' => 0, 'backlog' => 1])
+            ->where('counts', ['all' => 1, 'playing' => 0, 'finished' => 1, 'abandoned' => 0, 'backlog' => 0, 'completed' => 0])
         );
 });
 

@@ -172,11 +172,13 @@ export default function Journal({
                                 preserveScroll
                                 className={pillClass(option.year === year)}
                             >
-                                <span className="font-score">
-                                    {option.year}
-                                </span>
-                                <span className="font-score text-xs opacity-60">
-                                    {option.count}
+                                <span className="inline-flex items-baseline gap-2">
+                                    <span className="font-score">
+                                        {option.year}
+                                    </span>
+                                    <span className="font-score text-xs opacity-60">
+                                        {option.count}
+                                    </span>
                                 </span>
                             </Link>
                         ))}
