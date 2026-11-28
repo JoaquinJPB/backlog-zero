@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Profile;
 
+use App\Domain\Favorites\Queries\FavoriteGamesQuery;
 use App\Domain\Library\Queries\LibraryStatsQuery;
 use App\Domain\Stats\Actions\BuildProfileStatsAction;
 use App\Domain\Stats\Data\ProfileStats;
 use App\Domain\Users\Models\User;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Games\GameSummaryResource;
 use App\Http\Resources\Library\LibraryEntryResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -26,6 +28,7 @@ class ShowProfileController extends Controller
         User $user,
         BuildProfileStatsAction $buildStats,
         LibraryStatsQuery $library,
+        FavoriteGamesQuery $favorites,
     ): Response {
         Gate::authorize('viewProfile', $user);
 
@@ -39,6 +42,8 @@ class ShowProfileController extends Controller
                 'avatar_url' => $user->avatar_url,
             ],
             'stats' => $this->statsProps($stats),
+            // The same for everyone, owner included; edited in settings.
+            'favorites' => GameSummaryResource::collection($favorites->for($user))->resolve($request),
             'games' => LibraryEntryResource::collection($games->getCollection())->resolve($request),
             'pagination' => [
                 'current_page' => $games->currentPage(),

@@ -10,6 +10,7 @@ use App\Http\Controllers\Library\LibraryEntryController;
 use App\Http\Controllers\Library\ShowLibraryController;
 use App\Http\Controllers\Onboarding\UsernameController;
 use App\Http\Controllers\Profile\ShowProfileController;
+use App\Http\Controllers\Settings\FavoriteGamesController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Welcome\ShowWelcomeController;
 use Illuminate\Support\Facades\Route;
@@ -79,4 +80,13 @@ Route::middleware('auth')
     ->group(function () {
         Route::get('profile', 'edit')->name('profile');
         Route::patch('profile', 'update')->middleware('throttle:20,1')->name('profile.update');
+    });
+
+Route::middleware('auth')
+    ->prefix('settings/favorites')
+    ->name('settings.favorites.')
+    ->controller(FavoriteGamesController::class)
+    ->group(function () {
+        Route::put('/', 'update')->middleware('throttle:20,1')->name('update');
+        Route::get('search', 'search')->middleware('throttle:game-search')->name('search');
     });

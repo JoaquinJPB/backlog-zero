@@ -1,6 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Avatar } from '@/components/app-nav';
 import AppLayout from '@/components/app-layout';
+import FavoriteGames from '@/components/favorite-games';
 import GameTile from '@/components/game-tile';
 import {
     JournalIcon,
@@ -21,6 +22,7 @@ import { logout } from '@/routes';
 import { index as journalIndex, show as journalOf } from '@/routes/journal';
 import { index as libraryIndex, show as libraryOf } from '@/routes/library';
 import { profile as settingsProfile } from '@/routes/settings';
+import type { GameSummary } from '@/types/games';
 import type { LibraryEntry } from '@/types/library';
 import type { RouteDefinition } from '@/wayfinder';
 
@@ -63,6 +65,7 @@ interface ProfilePageProps {
         avatar_url: string | null;
     };
     stats: ProfileStats;
+    favorites: GameSummary[];
     games: LibraryEntry[];
     pagination: Pagination;
 }
@@ -74,6 +77,7 @@ const sectionTitleClass = 'font-label text-sm text-ink-muted';
 export default function ProfilePage({
     profile,
     stats,
+    favorites,
     games,
     pagination,
 }: ProfilePageProps) {
@@ -192,6 +196,8 @@ export default function ProfilePage({
                     </div>
                 </div>
             </div>
+
+            <FavoriteGames games={favorites} />
 
             <section className={cn(sectionClass, 'mt-14')}>
                 <h2 className={sectionTitleClass}>

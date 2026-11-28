@@ -203,6 +203,21 @@ return [
         'completed_link' => 'Ver los juegos al 100 %',
     ],
 
+    'favorites' => [
+        'title' => 'Juegos favoritos',
+        'settings_hint' => 'Elige hasta :max juegos. Saldrán en tu perfil en este orden, y todo el que lo visite los verá igual.',
+        'add' => 'Añadir juego',
+        'empty_slot' => 'Hueco libre',
+        'remove' => 'Quitar :name',
+        'move_left' => 'Mover :name antes',
+        'move_right' => 'Mover :name después',
+        'submit' => 'Guardar favoritos',
+        'saved' => 'Favoritos actualizados.',
+        'picker_title' => 'Añadir un favorito',
+        'picker_close' => 'Cerrar',
+        'already_added' => 'Ya está en favoritos',
+    ],
+
     'settings' => [
         'title' => 'Tu perfil',
         'name_label' => 'Nombre visible',

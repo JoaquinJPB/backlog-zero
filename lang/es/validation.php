@@ -35,6 +35,16 @@ return [
         'reserved' => 'Ese nombre de usuario está reservado.',
     ],
 
+    // Favourite games editor; wired up in UpdateFavoriteGamesRequest so a
+    // future `games` field elsewhere doesn't inherit them.
+    'favorites' => [
+        'attribute' => 'juegos favoritos',
+        'item_attribute' => 'juego',
+        'max' => 'Puedes tener como máximo :max juegos favoritos.',
+        'distinct' => 'Ese juego ya está en tus favoritos.',
+        'exists' => 'Ese juego no existe.',
+    ],
+
     'attributes' => [
         'name' => 'nombre',
         'username' => 'nombre de usuario',

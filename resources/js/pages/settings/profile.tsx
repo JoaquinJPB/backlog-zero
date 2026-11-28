@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { update } from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import AppLayout from '@/components/app-layout';
+import FavoriteGamesEditor from '@/components/favorite-games-editor';
 import { AlertIcon } from '@/components/icons';
 import UsernameField from '@/components/username-field';
 import { useTranslation } from '@/lib/i18n';
@@ -14,6 +15,7 @@ import {
     panelClass,
 } from '@/lib/ui';
 import { cn } from '@/lib/utils';
+import type { GameSummary } from '@/types/games';
 
 interface Profile {
     name: string;
@@ -21,18 +23,24 @@ interface Profile {
     email: string;
 }
 
+// Mirrors Settings\ProfileController::edit().
 interface ProfileRules {
     name_max: number;
     username: { min: number; max: number };
+    favorites_max: number;
+    search_min: number;
+    search_max: number;
 }
 
 interface ProfileSettingsProps {
     profile: Profile;
+    favorites: GameSummary[];
     rules: ProfileRules;
 }
 
 export default function ProfileSettings({
     profile,
+    favorites,
     rules,
 }: ProfileSettingsProps) {
     const { t } = useTranslation();
@@ -123,6 +131,13 @@ export default function ProfileSettings({
                     </button>
                 </div>
             </form>
+
+            <FavoriteGamesEditor
+                favorites={favorites}
+                max={rules.favorites_max}
+                searchMin={rules.search_min}
+                searchMax={rules.search_max}
+            />
         </AppLayout>
     );
 }
