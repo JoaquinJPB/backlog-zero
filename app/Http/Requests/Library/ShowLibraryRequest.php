@@ -22,6 +22,7 @@ class ShowLibraryRequest extends FormRequest
     {
         return [
             'status' => ['nullable', Rule::enum(GameStatus::class)],
+            'completed' => ['nullable', 'boolean'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }
@@ -49,5 +50,13 @@ class ShowLibraryRequest extends FormRequest
         $status = $this->input('status');
 
         return is_string($status) ? GameStatus::tryFrom($status) : null;
+    }
+
+    /**
+     * Only games at 100%: the "Completista" tab.
+     */
+    public function completedOnly(): bool
+    {
+        return $this->boolean('completed');
     }
 }

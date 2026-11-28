@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Library;
 
+use App\Domain\Library\Enums\GameStatus;
 use App\Domain\Library\Models\LibraryEntry;
 use App\Domain\Library\Queries\LibraryStatsQuery;
 use App\Http\Controllers\Controller;
@@ -13,6 +14,8 @@ use Inertia\Response;
 
 /**
  * A user's library, filterable by status, most recently touched first.
+ * Without a filter it lists played games only (the backlog is left out);
+ * ?completed=1 lists only games at 100%.
  * Serves both /library (the signed-in user's) and /u/{username}/library.
  */
 class ShowLibraryController extends Controller
@@ -26,10 +29,24 @@ class ShowLibraryController extends Controller
         Gate::authorize('viewProfile', $user);
 
         $status = $request->statusFilter();
+        $completedOnly = $request->completedOnly();
+
+        $counts = $stats->countsByStatus($user);
+        $counts['all'] -= $counts[GameStatus::Backlog->value];
+        $counts['completed'] = LibraryEntry::query()
+            ->where('user_id', $user->id)
+            ->where('completed', true)
+            ->count();
 
         $entries = LibraryEntry::query()
             ->where('user_id', $user->id)
-            ->when($status !== null, fn ($query) => $query->where('status', $status))
+            ->when(
+                $status !== null,
+                fn ($query) => $query->where('status', $status),
+                // "All" is what you've played: the backlog has its own tab.
+                fn ($query) => $query->whereIn('status', GameStatus::played()),
+            )
+            ->when($completedOnly, fn ($query) => $query->where('completed', true))
             ->with(['game.platforms', 'platform'])
             ->latest('updated_at')
             ->orderByDesc('id')
@@ -43,7 +60,8 @@ class ShowLibraryController extends Controller
                 'avatar_url' => $user->avatar_url,
             ],
             'status' => $status?->value,
-            'counts' => $stats->countsByStatus($user),
+            'completed' => $completedOnly,
+            'counts' => $counts,
             'entries' => LibraryEntryResource::collection($entries->getCollection())->resolve($request),
             'pagination' => [
                 'current_page' => $entries->currentPage(),

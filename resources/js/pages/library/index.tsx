@@ -1,7 +1,8 @@
+import type { ReactNode } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/components/app-layout';
 import GameRow from '@/components/game-row';
-import { LibraryIcon, SearchIcon } from '@/components/icons';
+import { LibraryIcon, SearchIcon, TrophyIcon } from '@/components/icons';
 import PaginationNav from '@/components/pagination-nav';
 import type { Pagination } from '@/components/pagination-nav';
 import { useTranslation } from '@/lib/i18n';
@@ -21,7 +22,9 @@ interface LibraryPageProps {
         avatar_url: string | null;
     };
     status: GameStatus | null;
-    counts: Record<GameStatus | 'all', number>;
+    /** Only games at 100% (the "Completista" tab). */
+    completed: boolean;
+    counts: Record<GameStatus | 'all' | 'completed', number>;
     entries: LibraryEntry[];
     pagination: Pagination;
 }
@@ -29,6 +32,7 @@ interface LibraryPageProps {
 export default function LibraryPage({
     owner,
     status,
+    completed,
     counts,
     entries,
     pagination,
@@ -42,13 +46,42 @@ export default function LibraryPage({
     // Keep the status tabs on the library being looked at.
     const tabsRoute = (options: RouteQueryOptions) =>
         isOwn ? index(options) : show(owner.username, options);
-    const tabs: { key: GameStatus | null; label: string; count: number }[] = [
-        { key: null, label: t('library.all'), count: counts.all },
+    const tabs: LibraryTab[] = [
+        {
+            id: 'all',
+            label: t('library.all'),
+            count: counts.all,
+            query: {},
+            current: status === null && !completed,
+            marker: null,
+        },
         ...GAME_STATUSES.map((value) => ({
-            key: value,
+            id: value,
             label: t(`library.statuses.${value}`),
             count: counts[value],
+            query: { status: value },
+            current: status === value && !completed,
+            marker: (
+                <span
+                    aria-hidden="true"
+                    className={cn('size-2 rounded-full', STATUS_INK[value].dot)}
+                />
+            ),
         })),
+        {
+            id: 'completed',
+            label: t('library.completionist'),
+            count: counts.completed,
+            query: { completed: 1 },
+            current: completed,
+            marker: (
+                <TrophyIcon
+                    filled
+                    aria-hidden="true"
+                    className="size-3.5 text-gold"
+                />
+            ),
+        },
     ];
 
     return (
@@ -67,36 +100,24 @@ export default function LibraryPage({
                 className="-mx-4 mt-6 flex [scrollbar-width:none] gap-2 overflow-x-auto border-b border-rule px-4 pb-5 sm:mx-0 sm:flex-wrap sm:px-0"
                 aria-label={t('library.status_label')}
             >
-                {tabs.map((tab) => {
-                    const current = tab.key === status;
-
-                    return (
-                        <Link
-                            key={tab.key ?? 'all'}
-                            href={tabsRoute({
-                                query:
-                                    tab.key === null ? {} : { status: tab.key },
-                            })}
-                            aria-current={current ? 'page' : undefined}
-                            preserveScroll
-                            className={pillClass(current)}
-                        >
-                            {tab.key !== null && (
-                                <span
-                                    aria-hidden="true"
-                                    className={cn(
-                                        'size-2 rounded-full',
-                                        STATUS_INK[tab.key].dot,
-                                    )}
-                                />
-                            )}
+                {tabs.map((tab) => (
+                    <Link
+                        key={tab.id}
+                        href={tabsRoute({ query: tab.query })}
+                        aria-current={tab.current ? 'page' : undefined}
+                        preserveScroll
+                        className={pillClass(tab.current)}
+                    >
+                        {tab.marker}
+                        {/* Baseline, not centre: the smaller count would float above the label. */}
+                        <span className="inline-flex items-baseline gap-2">
                             {tab.label}
                             <span className="font-score text-xs opacity-60">
                                 {tab.count}
                             </span>
-                        </Link>
-                    );
-                })}
+                        </span>
+                    </Link>
+                ))}
             </nav>
 
             {entries.length === 0 ? (
@@ -112,6 +133,16 @@ export default function LibraryPage({
             <PaginationNav pagination={pagination} />
         </AppLayout>
     );
+}
+
+interface LibraryTab {
+    id: string;
+    label: string;
+    count: number;
+    query: RouteQueryOptions['query'];
+    current: boolean;
+    /** Status dot or trophy shown before the label. */
+    marker: ReactNode;
 }
 
 /** `owner` is the other user's @username, or null when it's your own. */

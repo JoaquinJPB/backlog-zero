@@ -102,6 +102,7 @@ return [
         'title' => 'Mi biblioteca',
         'title_of' => 'Biblioteca de :name',
         'all' => 'Todos',
+        'completionist' => 'Completista',
         'empty' => 'Todavía no hay juegos aquí. Busca uno y añádelo desde su página.',
         'empty_of' => ':name todavía no tiene juegos aquí.',
         'started' => 'Empezado: :date',
