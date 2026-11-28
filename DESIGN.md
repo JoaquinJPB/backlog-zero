@@ -320,7 +320,7 @@ Built with `buttonClass(variant, size)` from `resources/js/lib/ui.ts`; never res
 
 ### Pills (tabs and filters)
 
-`pillClass(active)`: 36px tall, full radius, 14px padding, semibold 14px. Inactive: Strong Rule border, muted text, hover ink. Active: ink fill with cabinet text (the one place the light ink becomes a surface). Counts inside a pill are `font-score` at 12px and 60% opacity; library status tabs prefix an 8px status-ink dot, and the closing "Completista" tab a 14px filled gold trophy. Label and count sit on a shared baseline, not centred. On phones the tabs scroll sideways and the current one is scrolled into view.
+`pillClass(active)`: 36px tall, full radius, 14px padding, semibold 14px. Inactive: Strong Rule border, muted text, hover ink. Active: ink fill with cabinet text (the one place the light ink becomes a surface). Counts inside a pill are `font-score` at 12px and 60% opacity; library status tabs prefix an 8px status-ink dot, and the closing "Completista" tab a 14px filled gold trophy. Label and count sit on a shared baseline, not centred. On phones the tabs scroll sideways and the current one is scrolled into view. Below the library tabs, a right-aligned "Ordenar por" `Select` (full width on phones, label visually hidden) closes the controls block with the hairline rule; changing it keeps the tab, and the tabs keep the order. When the order is a start or finish date, `GameRow` shows that date on phones too and in full Ink.
 
 ### Status Badge
 
