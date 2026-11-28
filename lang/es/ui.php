@@ -188,6 +188,7 @@ return [
         'completed_other_platforms' => 'Otras',
         'completed_count' => '{0} Ningún juego al 100 %|{1} 1 juego con todos los logros|[2,*] :count juegos con todos los logros',
         'completed_show' => 'Ver cuáles son',
+        'completed_link' => 'Ver los juegos al 100 %',
         'completed_games_title' => 'Juegos al 100 %',
         'completed_games_empty' => 'Todavía no hay ningún juego al 100 %.',
         'completed_clear' => 'Ver todos los juegos',

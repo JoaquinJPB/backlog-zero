@@ -330,15 +330,22 @@ function Completed({
                         : profileOf(username, { query: { completed: 1 } })
                 }
                 preserveScroll
-                aria-pressed={showing}
+                // The whole block is the link, so without a label its
+                // accessible name would be the heading plus every legend row.
+                aria-label={
+                    showing
+                        ? t('profile.completed_clear')
+                        : t('profile.completed_link')
+                }
                 className="group -mx-3 block rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-cabinet-raised"
             >
-                <h2 className="flex items-center gap-3">
+                <h2 className="flex items-center gap-2.5 sm:gap-3">
                     <TrophyIcon
                         filled
-                        className="size-9 shrink-0 text-gold transition-transform duration-200 ease-out group-hover:-translate-y-0.5 sm:size-11"
+                        className="size-8 shrink-0 text-gold transition-transform duration-200 ease-out group-hover:-translate-y-0.5 sm:size-11"
                     />
-                    <span className="font-marquee text-4xl leading-none text-gold uppercase sm:text-5xl">
+                    {/* One unbreakable word: it has to fit a 390px phone. */}
+                    <span className="font-marquee text-3xl leading-none text-gold uppercase sm:text-5xl">
                         {t('profile.completista')}
                     </span>
                 </h2>
@@ -346,13 +353,17 @@ function Completed({
                     {tc('profile.completed_count', count)}
                 </p>
 
-                <div className="mt-6 flex items-center gap-5 sm:gap-7">
+                {/* grid, not flex: minmax(0,1fr) is what actually stops a long
+                    platform name from stretching the whole column. */}
+                <div className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5 sm:gap-7">
                     <PlatformRing parts={parts} total={count} />
-                    <ul className="min-w-0 flex-1 space-y-1.5">
+                    {/* overflow-hidden, not just min-w-0: a long platform name has to
+                        truncate rather than stretch the whole column. */}
+                    <ul className="min-w-0 flex-1 space-y-1.5 overflow-hidden">
                         {parts.map((part) => (
                             <li
                                 key={part.name}
-                                className="flex items-center gap-2.5 text-sm"
+                                className="flex min-w-0 items-center gap-2.5 text-sm"
                             >
                                 <span
                                     aria-hidden="true"
@@ -372,7 +383,15 @@ function Completed({
                     </ul>
                 </div>
 
-                <p className="mt-5 text-sm font-semibold text-ink-muted group-hover:text-gold">
+                <p
+                    aria-hidden="true"
+                    className={cn(
+                        'mt-5 text-sm font-semibold group-hover:text-gold',
+                        // Filtering shows in the rule above and here, so the
+                        // state is readable without reading the sentence.
+                        showing ? 'text-gold' : 'text-ink-muted',
+                    )}
+                >
                     {showing
                         ? t('profile.completed_clear')
                         : t('profile.completed_show')}
