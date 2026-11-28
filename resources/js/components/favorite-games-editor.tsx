@@ -19,6 +19,7 @@ interface FavoriteGamesEditorProps {
     favorites: GameSummary[];
     max: number;
     searchMin: number;
+    searchMax: number;
 }
 
 const iconButtonClass =
@@ -33,6 +34,7 @@ export default function FavoriteGamesEditor({
     favorites,
     max,
     searchMin,
+    searchMax,
 }: FavoriteGamesEditorProps) {
     const { t } = useTranslation();
     const form = useForm({ games: favorites });
@@ -198,6 +200,7 @@ export default function FavoriteGamesEditor({
             <FavoriteGamePicker
                 open={pickerOpen}
                 searchMin={searchMin}
+                searchMax={searchMax}
                 chosen={games.map((game) => game.slug)}
                 onPick={(game) => {
                     setGames([...games, game].slice(0, max));

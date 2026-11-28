@@ -16,6 +16,7 @@ import type { GameSummary } from '@/types/games';
 interface FavoriteGamePickerProps {
     open: boolean;
     searchMin: number;
+    searchMax: number;
     /** Slugs already in the favourites: shown, but not pickable twice. */
     chosen: string[];
     onPick: (game: GameSummary) => void;
@@ -38,6 +39,7 @@ const DEBOUNCE_MS = 300;
 export default function FavoriteGamePicker({
     open,
     searchMin,
+    searchMax,
     chosen,
     onPick,
     onClose,
@@ -111,12 +113,12 @@ export default function FavoriteGamePicker({
                 });
         }, DEBOUNCE_MS);
 
-        // An aborted request skips its `finally`; clear the flag here so a
-        // search cut short (term shortened, dialog closed) never sticks.
+        // An aborted request skips its `finally`, so `searching` stays on
+        // while the next keystroke debounces (no flicker). Below the minimum
+        // it's masked by `busy`; closing the dialog resets it.
         return () => {
             clearTimeout(handle);
             controller.abort();
-            setSearching(false);
         };
     }, [term, searchMin]);
 
@@ -127,9 +129,10 @@ export default function FavoriteGamePicker({
     }
 
     const tooShort = term.trim().length < searchMin;
+    const busy = searching && !tooShort;
     const showEmpty =
         !tooShort &&
-        !searching &&
+        !busy &&
         !failed &&
         searched !== '' &&
         results.length === 0;
@@ -179,7 +182,7 @@ export default function FavoriteGamePicker({
                     <SearchIcon
                         className={cn(
                             'pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-ink-faint transition-colors duration-150 group-focus-within:text-gold',
-                            searching && 'animate-pulse text-gold',
+                            busy && 'animate-pulse text-gold',
                         )}
                     />
                     <input
@@ -188,6 +191,7 @@ export default function FavoriteGamePicker({
                         value={term}
                         onChange={(event) => setTerm(event.target.value)}
                         placeholder={t('games.search.placeholder')}
+                        maxLength={searchMax}
                         autoComplete="off"
                         enterKeyHint="search"
                         autoFocus
@@ -195,7 +199,7 @@ export default function FavoriteGamePicker({
                     />
                 </div>
                 <p className="mt-2 text-sm text-ink-muted" aria-live="polite">
-                    {searching
+                    {busy
                         ? t('games.search.searching')
                         : t('games.search.hint', { min: searchMin })}
                 </p>
@@ -220,7 +224,7 @@ export default function FavoriteGamePicker({
                     <ul
                         className={cn(
                             'transition-opacity duration-200',
-                            searching && 'opacity-50',
+                            busy && 'opacity-50',
                         )}
                     >
                         {results.map((game) => (

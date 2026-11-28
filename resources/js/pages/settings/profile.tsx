@@ -29,6 +29,7 @@ interface ProfileRules {
     username: { min: number; max: number };
     favorites_max: number;
     search_min: number;
+    search_max: number;
 }
 
 interface ProfileSettingsProps {
@@ -135,6 +136,7 @@ export default function ProfileSettings({
                 favorites={favorites}
                 max={rules.favorites_max}
                 searchMin={rules.search_min}
+                searchMax={rules.search_max}
             />
         </AppLayout>
     );

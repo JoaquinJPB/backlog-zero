@@ -6,10 +6,13 @@ use App\Domain\Favorites\Models\FavoriteGame;
 use App\Domain\Favorites\Queries\FavoriteGamesQuery;
 use App\Domain\Games\Models\Game;
 use App\Domain\Users\Models\User;
+use App\Http\Requests\Settings\UpdateFavoriteGamesRequest;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -101,6 +104,7 @@ test('the settings page lists the favourites and the limits', function () {
             ->where('favorites.0.slug', 'hades')
             ->where('rules.favorites_max', 5)
             ->where('rules.search_min', 2)
+            ->where('rules.search_max', 100)
         );
 });
 
@@ -132,7 +136,7 @@ test('more than five favourites are rejected', function () {
 
     $this->actingAs($this->user)
         ->put(route('settings.favorites.update'), ['games' => $slugs])
-        ->assertSessionHasErrors(['games' => __('validation.custom.games.max', ['max' => 5])]);
+        ->assertSessionHasErrors(['games' => 'Puedes tener como máximo 5 juegos favoritos.']);
 
     expect(favoriteSlugs($this->user))->toBe([]);
 });
@@ -165,6 +169,24 @@ test('repeated and unknown games are rejected', function () {
     $this->actingAs($this->user)
         ->put(route('settings.favorites.update'), ['games' => ['no-such-game']])
         ->assertSessionHasErrors(['games.0' => 'Ese juego no existe.']);
+});
+
+test('a game renamed between validation and saving is a validation error', function () {
+    Game::factory()->create(['slug' => 'hades']);
+
+    // Simulates a refresh renaming the slug right after the exists check.
+    $request = UpdateFavoriteGamesRequest::create('/settings/favorites', 'PUT', ['games' => ['hades']]);
+    $request->setContainer(app())->setRedirector(app('redirect'))->setUserResolver(fn () => $this->user);
+    $request->validateResolved();
+    Game::query()->where('slug', 'hades')->update(['slug' => 'hades-2018']);
+
+    expect(fn () => $request->favorites())->toThrow(ValidationException::class);
+});
+
+test('a field named games elsewhere keeps the default attribute name', function () {
+    $validator = Validator::make(['games' => 'x'], ['games' => 'array']);
+
+    expect($validator->errors()->first('games'))->not->toContain('favoritos');
 });
 
 test('the games field is required', function () {

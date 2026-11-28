@@ -34,6 +34,7 @@ class ProfileController extends Controller
                 ],
                 'favorites_max' => FavoriteGamesData::MAX,
                 'search_min' => SearchGamesAction::MIN_QUERY_LENGTH,
+                'search_max' => SearchGamesAction::MAX_QUERY_LENGTH,
             ],
         ]);
     }
