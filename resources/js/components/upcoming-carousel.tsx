@@ -66,6 +66,15 @@ function prefersReducedMotion(): boolean {
  * strip (swipe, trackpad, Tab between links) plus previous/next buttons
  * that page through it and switch off at either end.
  */
+// The server picks the most hyped releases; the strip reads as a calendar,
+// so they are shown soonest first. The sort is stable: same-day releases
+// keep the server's order (most hyped first).
+function byReleaseDate(games: UpcomingGame[]): UpcomingGame[] {
+    return [...games].sort((a, b) =>
+        a.release_date.localeCompare(b.release_date),
+    );
+}
+
 export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
     const { t } = useTranslation();
     const headingId = useId();
@@ -188,7 +197,7 @@ export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
                 ref={scrollerRef}
                 className="-mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-4 overflow-x-auto overscroll-x-contain px-4 pt-2 pb-3 sm:-mx-2 sm:scroll-px-2 sm:gap-5 sm:px-2 [&::-webkit-scrollbar]:hidden"
             >
-                {games.map((game) => (
+                {byReleaseDate(games).map((game) => (
                     <UpcomingCard key={game.slug} game={game} />
                 ))}
             </ol>
