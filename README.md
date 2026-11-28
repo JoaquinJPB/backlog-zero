@@ -87,8 +87,10 @@ The API is free for non-commercial use under the Twitch Developer Services Agree
 
 ```bash
 sail artisan queue:listen      # processes background refreshes
-sail artisan schedule:work     # runs games:refresh-stale daily
+sail artisan schedule:work     # runs games:refresh-stale (04:00) and games:sync-upcoming (04:30) daily
 ```
+
+The landing's upcoming releases come from `games:sync-upcoming` (one IGDB request). Run it once by hand to fill them locally; the landing also queues it when the list is more than a day old.
 
 ## Everyday commands
 
