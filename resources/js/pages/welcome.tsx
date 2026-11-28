@@ -1,9 +1,15 @@
 import { Head } from '@inertiajs/react';
 import AppLayout from '@/components/app-layout';
+import UpcomingCarousel from '@/components/upcoming-carousel';
 import { useTranslation } from '@/lib/i18n';
+import type { UpcomingGame } from '@/types/games';
+
+interface WelcomeProps {
+    upcoming: UpcomingGame[];
+}
 
 // Minimal on purpose: the welcome page gets its own redesign later.
-export default function Welcome() {
+export default function Welcome({ upcoming }: WelcomeProps) {
     const { t } = useTranslation();
 
     return (
@@ -17,6 +23,7 @@ export default function Welcome() {
                     {t('welcome.intro')}
                 </p>
             </section>
+            <UpcomingCarousel games={upcoming} />
         </AppLayout>
     );
 }
