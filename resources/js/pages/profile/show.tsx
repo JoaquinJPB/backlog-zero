@@ -19,8 +19,7 @@ import { buttonClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { logout } from '@/routes';
 import { index as journalIndex, show as journalOf } from '@/routes/journal';
-import { show as libraryOf } from '@/routes/library';
-import { show as profileOf } from '@/routes/profile';
+import { index as libraryIndex, show as libraryOf } from '@/routes/library';
 import { profile as settingsProfile } from '@/routes/settings';
 import type { LibraryEntry } from '@/types/library';
 import type { RouteDefinition } from '@/wayfinder';
@@ -64,7 +63,6 @@ interface ProfilePageProps {
         avatar_url: string | null;
     };
     stats: ProfileStats;
-    filters: { completed: boolean };
     games: LibraryEntry[];
     pagination: Pagination;
 }
@@ -76,7 +74,6 @@ const sectionTitleClass = 'font-label text-sm text-ink-muted';
 export default function ProfilePage({
     profile,
     stats,
-    filters,
     games,
     pagination,
 }: ProfilePageProps) {
@@ -169,7 +166,7 @@ export default function ProfilePage({
                         count={stats.counts.completed}
                         platforms={stats.completed_platforms}
                         username={profile.username}
-                        showing={filters.completed}
+                        isOwn={isOwn}
                     />
                 </div>
                 <div className="grid content-start gap-y-10">
@@ -196,27 +193,13 @@ export default function ProfilePage({
                 </div>
             </div>
 
-            <section id="games" className={cn(sectionClass, 'mt-14')}>
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h2 className={sectionTitleClass}>
-                        {filters.completed
-                            ? t('profile.completed_games_title')
-                            : t('profile.games_title')}
-                    </h2>
-                    {filters.completed && (
-                        <Link
-                            href={profileOf(profile.username)}
-                            className="text-sm font-semibold text-ink-muted hover:text-gold"
-                        >
-                            {t('profile.completed_clear')}
-                        </Link>
-                    )}
-                </div>
+            <section className={cn(sectionClass, 'mt-14')}>
+                <h2 className={sectionTitleClass}>
+                    {t('profile.games_title')}
+                </h2>
                 {games.length === 0 ? (
                     <p className="mt-4 rounded-xl border border-dashed border-rule-strong px-6 py-10 text-center text-ink-muted">
-                        {filters.completed
-                            ? t('profile.completed_games_empty')
-                            : t('profile.games_empty')}
+                        {t('profile.games_empty')}
                     </p>
                 ) : (
                     <ul className="mt-5 grid grid-cols-3 gap-x-3 gap-y-7 sm:grid-cols-4 sm:gap-x-5 md:grid-cols-5 lg:gap-x-6">
@@ -290,12 +273,12 @@ function Completed({
     count,
     platforms,
     username,
-    showing,
+    isOwn,
 }: {
     count: number;
     platforms: ProfileStats['completed_platforms'];
     username: string;
-    showing: boolean;
+    isOwn: boolean;
 }) {
     const { t, tc } = useTranslation();
 
@@ -322,21 +305,16 @@ function Completed({
     );
 
     return (
-        <section className={cn(sectionClass, showing && 'border-gold')}>
+        <section className={sectionClass}>
             <Link
                 href={
-                    showing
-                        ? profileOf(username)
-                        : profileOf(username, { query: { completed: 1 } })
+                    isOwn
+                        ? libraryIndex({ query: { completed: 1 } })
+                        : libraryOf(username, { query: { completed: 1 } })
                 }
-                preserveScroll
                 // The whole block is the link, so without a label its
                 // accessible name would be the heading plus every legend row.
-                aria-label={
-                    showing
-                        ? t('profile.completed_clear')
-                        : t('profile.completed_link')
-                }
+                aria-label={t('profile.completed_link')}
                 className="group -mx-3 block rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-cabinet-raised"
             >
                 <h2 className="flex items-center gap-2.5 sm:gap-3">
@@ -382,20 +360,6 @@ function Completed({
                         ))}
                     </ul>
                 </div>
-
-                <p
-                    aria-hidden="true"
-                    className={cn(
-                        'mt-5 text-sm font-semibold group-hover:text-gold',
-                        // Filtering shows in the rule above and here, so the
-                        // state is readable without reading the sentence.
-                        showing ? 'text-gold' : 'text-ink-muted',
-                    )}
-                >
-                    {showing
-                        ? t('profile.completed_clear')
-                        : t('profile.completed_show')}
-                </p>
             </Link>
         </section>
     );

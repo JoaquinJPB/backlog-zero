@@ -87,35 +87,8 @@ test('the profile counts the games finished to 100%', function () {
         ->get(route('profile.show', 'ada'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('stats.counts.completed', 2)
-            ->where('filters.completed', false)
             ->has('games', 3)
         );
-});
-
-test('completed=1 narrows the grid to the games at 100%', function () {
-    $completed = LibraryEntry::factory()->completed()->for($this->user)->create();
-    LibraryEntry::factory()->finished()->for($this->user)->create();
-
-    $this->actingAs($this->user)
-        ->get(route('profile.show', ['ada', 'completed' => 1]))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('filters.completed', true)
-            // The count stays whole: it is what the link offers to filter by.
-            ->where('stats.counts.completed', 1)
-            ->has('games', 1)
-            ->where('games.0.id', $completed->id)
-        );
-});
-
-test('the filter works on someone else\'s profile too', function () {
-    LibraryEntry::factory()->completed()->for($this->user)->create();
-    LibraryEntry::factory()->playing()->for($this->user)->create();
-
-    $this->actingAs(User::factory()->create(['username' => 'bob']))
-        ->get(route('profile.show', ['ada', 'completed' => 1]))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->has('games', 1));
 });
 
 test('the 100% games are grouped by platform, most first, unplatformed last', function () {

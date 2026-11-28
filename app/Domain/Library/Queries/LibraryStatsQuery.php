@@ -140,10 +140,9 @@ final class LibraryStatsQuery
      *
      * @return LengthAwarePaginator<int, LibraryEntry>
      */
-    public function played(User $user, int $perPage, bool $completedOnly = false): LengthAwarePaginator
+    public function played(User $user, int $perPage): LengthAwarePaginator
     {
         return $this->playedEntries($user)
-            ->when($completedOnly, fn (Builder $query) => $query->where('completed', true))
             ->with(['game.platforms', 'platform'])
             ->orderByRaw('COALESCE(finished_on, started_on) DESC NULLS LAST')
             ->orderByDesc('updated_at')
