@@ -28,7 +28,8 @@ export default function ShowGame({ game, library }: ShowGameProps) {
     const entry = library?.entry ?? null;
 
     return (
-        <AppLayout>
+        // LibraryEntryForm shows its own flashes next to its buttons.
+        <AppLayout inlineFlash={library !== null}>
             <Head title={game.name} />
             <article className="relative">
                 {game.cover_image_id !== null && (
@@ -78,6 +79,7 @@ export default function ShowGame({ game, library }: ShowGameProps) {
                                     // Remount after add/remove so the form resets.
                                     key={library.entry?.id ?? 'new'}
                                     gameSlug={game.slug}
+                                    gameName={game.name}
                                     entry={library.entry}
                                     platforms={library.platforms}
                                 />

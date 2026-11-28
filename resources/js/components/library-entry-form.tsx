@@ -6,6 +6,8 @@ import {
     store,
     update,
 } from '@/actions/App/Http/Controllers/Library/LibraryEntryController';
+import ConfirmDialog from '@/components/confirm-dialog';
+import FlashMessages from '@/components/flash-messages';
 import { TrophyIcon } from '@/components/icons';
 import Select from '@/components/select';
 import { StarRatingInput } from '@/components/star-rating';
@@ -24,6 +26,7 @@ import { allowsFinishDate, GAME_STATUSES } from '@/types/library';
 
 interface LibraryEntryFormProps {
     gameSlug: string;
+    gameName: string;
     entry: LibraryEntry | null;
     platforms: PlatformOption[];
 }
@@ -47,6 +50,7 @@ function today(): string {
 
 export default function LibraryEntryForm({
     gameSlug,
+    gameName,
     entry,
     platforms,
 }: LibraryEntryFormProps) {
@@ -60,6 +64,8 @@ export default function LibraryEntryForm({
         finished_on: entry?.finished_on ?? '',
     });
     const showFinishDate = allowsFinishDate(form.data.status);
+    const [confirmingRemoval, setConfirmingRemoval] = useState(false);
+    const [removing, setRemoving] = useState(false);
 
     function changeStatus(status: GameStatus): void {
         form.setData((data) => ({
@@ -87,154 +93,201 @@ export default function LibraryEntryForm({
     }
 
     function remove(): void {
-        if (entry !== null && window.confirm(t('library.remove_confirm'))) {
-            router.visit(destroy(entry.id), { preserveScroll: true });
+        if (entry === null) {
+            return;
         }
+
+        router.visit(destroy(entry.id), {
+            preserveScroll: true,
+            onStart: () => setRemoving(true),
+            onFinish: () => {
+                setRemoving(false);
+                setConfirmingRemoval(false);
+            },
+        });
     }
 
     return (
-        <form
-            onSubmit={submit}
-            className={cn(panelClass, 'space-y-7 p-5 sm:p-6')}
-        >
-            <h2 className="font-label text-sm text-ink-muted">
-                {t('library.section_title')}
-            </h2>
+        <>
+            <ConfirmDialog
+                open={confirmingRemoval}
+                tone="danger"
+                title={t('library.remove_confirm_title', { name: gameName })}
+                confirmLabel={t('library.remove_confirm_action')}
+                processing={removing}
+                processingLabel={t('library.remove_confirm_processing')}
+                onConfirm={remove}
+                onCancel={() => setConfirmingRemoval(false)}
+            >
+                {t('library.remove_confirm')}
+            </ConfirmDialog>
+            <form
+                onSubmit={submit}
+                className={cn(panelClass, 'space-y-7 p-5 sm:p-6')}
+            >
+                <h2 className="font-label text-sm text-ink-muted">
+                    {t('library.section_title')}
+                </h2>
 
-            <fieldset>
-                <legend className={labelClass}>
-                    {t('library.status_label')}
-                </legend>
-                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {GAME_STATUSES.map((status) => (
-                        <StatusOption
-                            key={status}
-                            status={status}
-                            checked={form.data.status === status}
-                            onChange={() => changeStatus(status)}
-                        >
-                            {t(`library.statuses.${status}`)}
-                        </StatusOption>
-                    ))}
-                </div>
-                <FieldError message={form.errors.status} />
-            </fieldset>
-
-            <div>
-                <span className={labelClass}>{t('library.rating_label')}</span>
-                <div className="mt-2">
-                    <StarRatingInput
-                        value={form.data.rating}
-                        onChange={(rating) => form.setData('rating', rating)}
-                    />
-                </div>
-                <FieldError message={form.errors.rating} />
-            </div>
-
-            {form.data.status !== 'backlog' && (
-                <div className="animate-rise">
-                    <CompletedToggle
-                        checked={form.data.completed}
-                        onChange={(completed) =>
-                            form.setData('completed', completed)
-                        }
-                    />
-                    <FieldError message={form.errors.completed} />
-                </div>
-            )}
-
-            {platforms.length > 0 && (
-                <div>
-                    <label htmlFor="platform_id" className={labelClass}>
-                        {t('library.platform_label')}
-                    </label>
-                    <Select
-                        id="platform_id"
-                        value={form.data.platform_id ?? ''}
-                        onChange={(event) =>
-                            form.setData(
-                                'platform_id',
-                                event.target.value === ''
-                                    ? null
-                                    : Number(event.target.value),
-                            )
-                        }
-                        aria-invalid={form.errors.platform_id !== undefined}
-                    >
-                        <option value="">{t('library.platform_none')}</option>
-                        {platforms.map((platform) => (
-                            <option key={platform.id} value={platform.id}>
-                                {platform.name}
-                            </option>
+                <fieldset>
+                    <legend className={labelClass}>
+                        {t('library.status_label')}
+                    </legend>
+                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {GAME_STATUSES.map((status) => (
+                            <StatusOption
+                                key={status}
+                                status={status}
+                                checked={form.data.status === status}
+                                onChange={() => changeStatus(status)}
+                            >
+                                {t(`library.statuses.${status}`)}
+                            </StatusOption>
                         ))}
-                    </Select>
-                    <FieldError message={form.errors.platform_id} />
-                </div>
-            )}
+                    </div>
+                    <FieldError message={form.errors.status} />
+                </fieldset>
 
-            <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                    <label htmlFor="started_on" className={labelClass}>
-                        {t('library.started_on_label')}
-                    </label>
-                    <input
-                        id="started_on"
-                        type="date"
-                        max={today()}
-                        value={form.data.started_on}
-                        onChange={(event) =>
-                            form.setData('started_on', event.target.value)
-                        }
-                        aria-invalid={form.errors.started_on !== undefined}
-                        className={fieldClass}
-                    />
-                    <FieldError message={form.errors.started_on} />
-                </div>
-                {showFinishDate && (
-                    <div className="animate-rise">
-                        <label htmlFor="finished_on" className={labelClass}>
-                            {form.data.status === 'abandoned'
-                                ? t('library.abandoned_on_label')
-                                : t('library.finished_on_label')}
-                        </label>
-                        <input
-                            id="finished_on"
-                            type="date"
-                            min={form.data.started_on || undefined}
-                            max={today()}
-                            value={form.data.finished_on}
-                            onChange={(event) =>
-                                form.setData('finished_on', event.target.value)
+                    <span className={labelClass}>
+                        {t('library.rating_label')}
+                    </span>
+                    <div className="mt-2">
+                        <StarRatingInput
+                            value={form.data.rating}
+                            onChange={(rating) =>
+                                form.setData('rating', rating)
                             }
-                            aria-invalid={form.errors.finished_on !== undefined}
-                            className={fieldClass}
                         />
-                        <FieldError message={form.errors.finished_on} />
+                    </div>
+                    <FieldError message={form.errors.rating} />
+                </div>
+
+                {form.data.status !== 'backlog' && (
+                    <div className="animate-rise">
+                        <CompletedToggle
+                            checked={form.data.completed}
+                            onChange={(completed) =>
+                                form.setData('completed', completed)
+                            }
+                        />
+                        <FieldError message={form.errors.completed} />
                     </div>
                 )}
-            </div>
 
-            <div className="flex flex-col-reverse gap-3 border-t border-rule pt-5 sm:flex-row sm:items-center sm:justify-between">
-                {entry !== null ? (
-                    <button
-                        type="button"
-                        onClick={remove}
-                        className={buttonClass('danger', 'sm', 'self-start')}
-                    >
-                        {t('library.remove')}
-                    </button>
-                ) : (
-                    <span className="hidden sm:block" />
+                {platforms.length > 0 && (
+                    <div>
+                        <label htmlFor="platform_id" className={labelClass}>
+                            {t('library.platform_label')}
+                        </label>
+                        <Select
+                            id="platform_id"
+                            value={form.data.platform_id ?? ''}
+                            onChange={(event) =>
+                                form.setData(
+                                    'platform_id',
+                                    event.target.value === ''
+                                        ? null
+                                        : Number(event.target.value),
+                                )
+                            }
+                            aria-invalid={form.errors.platform_id !== undefined}
+                        >
+                            <option value="">
+                                {t('library.platform_none')}
+                            </option>
+                            {platforms.map((platform) => (
+                                <option key={platform.id} value={platform.id}>
+                                    {platform.name}
+                                </option>
+                            ))}
+                        </Select>
+                        <FieldError message={form.errors.platform_id} />
+                    </div>
                 )}
-                <button
-                    type="submit"
-                    disabled={form.processing}
-                    className={buttonClass('primary', 'md', 'w-full sm:w-auto')}
-                >
-                    {entry === null ? t('library.add') : t('library.save')}
-                </button>
-            </div>
-        </form>
+
+                <div className="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label htmlFor="started_on" className={labelClass}>
+                            {t('library.started_on_label')}
+                        </label>
+                        <input
+                            id="started_on"
+                            type="date"
+                            max={today()}
+                            value={form.data.started_on}
+                            onChange={(event) =>
+                                form.setData('started_on', event.target.value)
+                            }
+                            aria-invalid={form.errors.started_on !== undefined}
+                            className={fieldClass}
+                        />
+                        <FieldError message={form.errors.started_on} />
+                    </div>
+                    {showFinishDate && (
+                        <div className="animate-rise">
+                            <label htmlFor="finished_on" className={labelClass}>
+                                {form.data.status === 'abandoned'
+                                    ? t('library.abandoned_on_label')
+                                    : t('library.finished_on_label')}
+                            </label>
+                            <input
+                                id="finished_on"
+                                type="date"
+                                min={form.data.started_on || undefined}
+                                max={today()}
+                                value={form.data.finished_on}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'finished_on',
+                                        event.target.value,
+                                    )
+                                }
+                                aria-invalid={
+                                    form.errors.finished_on !== undefined
+                                }
+                                className={fieldClass}
+                            />
+                            <FieldError message={form.errors.finished_on} />
+                        </div>
+                    )}
+                </div>
+
+                {/* Right above the buttons: with preserveScroll the form is
+                    often taller than a phone screen, and the flash must land
+                    where the person just tapped. */}
+                <FlashMessages className="" />
+
+                <div className="flex flex-col-reverse gap-3 border-t border-rule pt-5 sm:flex-row sm:items-center sm:justify-between">
+                    {entry !== null ? (
+                        <button
+                            type="button"
+                            onClick={() => setConfirmingRemoval(true)}
+                            className={buttonClass(
+                                'danger',
+                                'sm',
+                                'self-start',
+                            )}
+                        >
+                            {t('library.remove')}
+                        </button>
+                    ) : (
+                        <span className="hidden sm:block" />
+                    )}
+                    <button
+                        type="submit"
+                        disabled={form.processing}
+                        className={buttonClass(
+                            'primary',
+                            'md',
+                            'w-full sm:w-auto',
+                        )}
+                    >
+                        {entry === null ? t('library.add') : t('library.save')}
+                    </button>
+                </div>
+            </form>
+        </>
     );
 }
 

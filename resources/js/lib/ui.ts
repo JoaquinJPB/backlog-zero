@@ -3,7 +3,12 @@ import { cn } from '@/lib/utils';
 // Shared class recipes. Components stay plain elements (buttons, links,
 // inputs); these keep their look identical across every screen.
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant =
+    | 'primary'
+    | 'secondary'
+    | 'ghost'
+    | 'danger'
+    | 'destructive';
 export type ButtonSize = 'md' | 'sm';
 
 const BUTTON_BASE =
@@ -16,6 +21,9 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
         'border border-rule-strong bg-cabinet-raised text-ink hover:border-ink-faint hover:bg-cabinet-high',
     ghost: 'text-ink-muted hover:bg-cabinet-high hover:text-ink',
     danger: 'text-red hover:bg-red/10',
+    // The confirming key of a destructive dialog: the danger ink as a key.
+    destructive:
+        'border border-red/45 bg-red/10 text-red hover:border-red/70 hover:bg-red/20',
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {

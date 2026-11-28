@@ -119,6 +119,12 @@ components:
         rounded: '{rounded.md}'
         padding: '0 14px'
         height: '36px'
+    button-destructive:
+        backgroundColor: 'rgb(255 100 100 / 0.10)'
+        textColor: '{colors.red}'
+        rounded: '{rounded.md}'
+        padding: '0 20px'
+        height: '44px'
     field:
         backgroundColor: '{colors.cabinet}'
         textColor: '{colors.ink}'
@@ -304,7 +310,7 @@ Depth is mostly tonal: Cabinet, Cabinet Raised and Cabinet High step up the ligh
 - **Marquee glow** (`box-shadow: 0 10px 30px -20px rgb(255 207 64 / 0.35)`): under the sticky header, with its 55% gold bottom border.
 - **Gold key** (`box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.35), 0 6px 16px -8px rgb(255 207 64 / 0.55)`): the primary button only.
 - **Cover drop** (`box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.8)` plus a 1px `rgb(255 255 255 / 0.08)` ring): every game cover.
-- **Hero cover** (`box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.9)`): the large cover on the game page.
+- **Hero cover** (`box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.9)`): the large cover on the game page, and the confirm dialog.
 - **Search well** (`box-shadow: 0 12px 30px -18px rgb(0 0 0 / 0.9)`): the big search field.
 
 ### Named Rules
@@ -325,7 +331,8 @@ Built with `buttonClass(variant, size)` from `resources/js/lib/ui.ts`; never res
 - **Primary:** gold fill, cabinet text, gold-key shadow; hover Hot Gold. One per view: the main action (Añadir, Guardar, sign-in).
 - **Secondary:** Cabinet Raised fill, Strong Rule border, ink text; hover Cabinet High fill and Faint Ink border. Pagination and profile actions.
 - **Ghost:** muted text, no border; hover Cabinet High fill and ink text. Icon buttons (logout) and quiet actions.
-- **Danger:** red text; hover 10% red wash. Removing a library entry (after a confirm).
+- **Danger:** red text; hover 10% red wash. Removing a library entry (opens a confirm dialog).
+- **Destructive:** 45% red border, 10% red wash, red text; hover 70% border and 20% wash. Only the confirming key of a destructive `ConfirmDialog`.
 - **States:** 150ms ease-out on colour; press scales to 0.97; disabled at 45% opacity with no pointer events. Focus is the global 2px gold outline at 2px offset.
 
 ### Pills (tabs and filters)
@@ -394,7 +401,11 @@ Journal figures and the profile scoreboard: a `dl` whose value (`font-score`, 36
 
 ### Flash and Notices
 
-Flash messages enter with `flash-in` (220ms, from 6px above). Success: 40% gold border, 10% gold wash, Pale Gold text, gold check icon. Error: 40% red border, 10% red wash, Pale Red text, red alert icon, `role="alert"`. 8px radius, 16px × 12px padding.
+Flash messages enter with `flash-in` (220ms, from 6px above). Success: 40% gold border, 10% gold wash, Pale Gold text, gold check icon. Error: 40% red border, 10% red wash, Pale Red text, red alert icon, `role="alert"`. 8px radius, 16px × 12px padding. `FlashMessages` sits at the top of the page, except on the game page (signed in), where the library form shows it inside the panel, right above its buttons. The cover's backlight stays clear, and since the form is taller than a phone screen and submits with `preserveScroll`, the message lands where the button just tapped was.
+
+### Confirm Dialog
+
+`ConfirmDialog` (`components/confirm-dialog.tsx`) replaces `window.confirm()`; the app never uses the browser's native alert, confirm or prompt. A native `<dialog>` opened with `showModal()`: a panel (Cabinet Raised, 12px radius) up to 448px wide, centred, with the Hero cover shadow, over a 75% Cabinet backdrop with a small blur; the page behind stops scrolling. The title (18px semibold, balanced) names the thing affected ("¿Quitar The Legend of Zelda de tu biblioteca?"); the muted body says what is lost and whether it can be undone. A hairline rule separates the actions: Cancelar (secondary) and the confirm key, side by side and right-aligned from sm, stacked with the confirm on top on phones. Enters with `rise`; Esc and a click on the backdrop cancel. In the `danger` tone the confirm key is the Destructive button, focus starts on Cancelar so a stray Enter never destroys anything, and while the request runs both keys are disabled and the label reads "Quitando…".
 
 ### Covers
 
