@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Games\Models\Platform;
 use App\Domain\Library\Models\LibraryEntry;
 use App\Domain\Users\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -54,6 +55,7 @@ test('the owner sees their profile with stats and played games', function () {
                 'playing' => 0,
                 'backlog' => 1,
                 'abandoned' => 0,
+                'completed' => 0,
             ])
             ->where('stats.current_year', 2026)
             ->where('stats.average_rating', 8)
@@ -72,4 +74,52 @@ test('the header links to the profile through the shared username', function () 
     $this->actingAs($this->user)
         ->get(route('profile.show', 'ada'))
         ->assertInertia(fn (Assert $page) => $page->where('auth.user.username', 'ada'));
+});
+
+test('the profile counts the games finished to 100%', function () {
+    LibraryEntry::factory()->completed()->for($this->user)->create();
+    LibraryEntry::factory()->completed()->for($this->user)->create();
+    LibraryEntry::factory()->finished()->for($this->user)->create();
+    // Backlog entries can't be at 100%, and someone else's don't count.
+    LibraryEntry::factory()->completed()->create();
+
+    $this->actingAs($this->user)
+        ->get(route('profile.show', 'ada'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('stats.counts.completed', 2)
+            ->has('games', 3)
+        );
+});
+
+test('the 100% games are grouped by platform, most first, unplatformed last', function () {
+    $pc = Platform::factory()->create(['name' => 'PC (Microsoft Windows)']);
+    $ps5 = Platform::factory()->create(['name' => 'PlayStation 5']);
+
+    LibraryEntry::factory()->count(3)->completed()->for($this->user)->create(['platform_id' => $pc->id]);
+    LibraryEntry::factory()->completed()->for($this->user)->create(['platform_id' => $ps5->id]);
+    LibraryEntry::factory()->completed()->for($this->user)->create(['platform_id' => null]);
+    // Finished but not at 100%, so it stays out of the ring.
+    LibraryEntry::factory()->finished()->for($this->user)->create(['platform_id' => $pc->id]);
+
+    $this->actingAs($this->user)
+        ->get(route('profile.show', 'ada'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('stats.counts.completed', 5)
+            ->where('stats.completed_platforms', [
+                ['id' => $pc->id, 'name' => 'PC (Microsoft Windows)', 'count' => 3],
+                ['id' => $ps5->id, 'name' => 'PlayStation 5', 'count' => 1],
+                ['id' => null, 'name' => null, 'count' => 1],
+            ])
+        );
+});
+
+test('a profile with nothing at 100% has no platforms to show', function () {
+    LibraryEntry::factory()->finished()->for($this->user)->create();
+
+    $this->actingAs($this->user)
+        ->get(route('profile.show', 'ada'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('stats.counts.completed', 0)
+            ->where('stats.completed_platforms', [])
+        );
 });

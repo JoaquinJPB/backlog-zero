@@ -62,6 +62,7 @@ class ShowProfileController extends Controller
                 'playing' => $stats->playingCount,
                 'backlog' => $stats->backlogCount,
                 'abandoned' => $stats->abandonedCount,
+                'completed' => $stats->completedCount,
             ],
             'current_year' => now()->year,
             'average_rating' => $stats->averageRating,
@@ -71,6 +72,7 @@ class ShowProfileController extends Controller
                 array_keys($stats->finishedPerYear),
                 array_values($stats->finishedPerYear),
             ),
+            'completed_platforms' => $stats->completedPlatforms,
             'top_platforms' => $stats->topPlatforms,
             'top_genres' => $stats->topGenres,
         ];

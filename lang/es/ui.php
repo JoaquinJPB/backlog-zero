@@ -182,6 +182,12 @@ return [
         'nothing_yet' => 'Todavía no hay datos.',
         'games_title' => 'Juegos jugados',
         'games_empty' => 'Aún no hay juegos jugados. Los que marques como jugando, terminados o abandonados aparecerán aquí.',
+        'completed_title' => 'Al 100 %',
+        'completista' => '¡Completista!',
+        'completed_by_platform' => 'Juegos al 100 % por plataforma',
+        'completed_other_platforms' => 'Otras',
+        'completed_count' => '{0} Ningún juego al 100 %|{1} 1 juego con todos los logros|[2,*] :count juegos con todos los logros',
+        'completed_link' => 'Ver los juegos al 100 %',
     ],
 
     'settings' => [
