@@ -48,6 +48,11 @@ function releaseDateParts(
     }).formatToParts(parseLocalDate(date));
 }
 
+// aria-disabled instead of disabled: a disabled button drops keyboard
+// focus to <body> when the strip reaches an end.
+const EDGE_BUTTON_CLASS =
+    'size-10 px-0 aria-disabled:pointer-events-none aria-disabled:opacity-45';
+
 function prefersReducedMotion(): boolean {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -132,26 +137,26 @@ export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
                 <div className="flex shrink-0 gap-1">
                     <button
                         type="button"
-                        onClick={() => page(-1)}
-                        disabled={!canPrev}
+                        onClick={() => canPrev && page(-1)}
+                        aria-disabled={!canPrev}
                         aria-label={t('welcome.upcoming.previous')}
                         className={buttonClass(
                             'secondary',
                             'sm',
-                            'size-10 px-0',
+                            EDGE_BUTTON_CLASS,
                         )}
                     >
                         <ChevronLeftIcon className="size-5" />
                     </button>
                     <button
                         type="button"
-                        onClick={() => page(1)}
-                        disabled={!canNext}
+                        onClick={() => canNext && page(1)}
+                        aria-disabled={!canNext}
                         aria-label={t('welcome.upcoming.next')}
                         className={buttonClass(
                             'secondary',
                             'sm',
-                            'size-10 px-0',
+                            EDGE_BUTTON_CLASS,
                         )}
                     >
                         <ChevronRightIcon className="size-5" />
