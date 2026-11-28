@@ -34,11 +34,22 @@ cp .env.example .env          # already set up for Sail (pgsql, mailpit)
 ./vendor/bin/sail artisan migrate
 ./vendor/bin/sail npm install
 ./vendor/bin/sail npm run build   # or `sail npm run dev` for the Vite dev server
+./vendor/bin/sail npm run claude:setup   # Claude Code skills (see below)
 ```
 
 App: http://localhost · Mailpit: http://localhost:8025
 
 Tip: `alias sail='sh $([ -f sail ] && echo sail || echo vendor/bin/sail)'`
+
+## Claude Code (skills and agents)
+
+The project's subagents (`backend`, `frontend`, `test-writer`, `api-contract`, `code-reviewer`) are versioned in `.claude/agents/` and arrive with `git pull`. The design skills they rely on are not: they are third-party (Impeccable, Emil Kowalski's skills, taste-skill) and listed in `scripts/claude-setup.json`. Install them into `.claude/` (gitignored) with:
+
+```bash
+sail npm run claude:setup
+```
+
+Re-run it after a fresh clone or whenever `scripts/claude-setup.json` changes, then start a new Claude Code session. Without the skills, the `frontend` agent stops and says which one is missing. Details and conventions are in `CLAUDE.md` ("Claude Code setup").
 
 ## Google sign-in (local)
 

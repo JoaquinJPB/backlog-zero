@@ -48,6 +48,14 @@ The project owner started it; **friends now contribute through GitHub**. These r
 - Shared Inertia props (`HandleInertiaRequests`): `auth.user` (id, name, username, avatar_url only), `locale`, and once-props `translations` and `authProviders`. Flash messages via `Inertia::flash('success'|'error', …)`.
 - Ratings are integers 1–10, entered as five half-stars and always shown as the whole number (5 stars = 10, 4½ = 9, 1 = 2). No fractions or decimals on a single rating; averages keep one decimal.
 
+### Frontend
+
+- Pages in `resources/js/pages/<area>/<name>.tsx`, rendered by name from `Inertia::render('<area>/<name>')`. Shared components in `resources/js/components` (kebab-case files), helpers in `resources/js/lib`.
+- Props types live in `resources/js/types/*.ts` and **mirror the PHP side by hand**: a `// Mirrors App\Http\Resources\…` (or `…\Enums\…`) comment marks each one, and both sides change in the same PR.
+- URLs and forms use the Wayfinder helpers (`@/routes/…`, `@/actions/…`), never hard-coded paths. They are generated (gitignored) by the Vite plugin or `sail artisan wayfinder:generate`.
+- Styling: Tailwind 4 with the theme tokens from `DESIGN.md` (`cabinet`, `ink`, `gold`, …) and the shared class recipes in `@/lib/ui` (`buttonClass`, …); merge classes with `cn()` from `@/lib/utils`. No component library: plain elements plus those recipes.
+- Design source of truth: `DESIGN.md` (visual system) and `PRODUCT.md` (users, purpose, tone). Design work goes through the `impeccable` skill, whose state lives in `.impeccable/`.
+
 ### i18n
 
 - PHP: `__('ui.group.key')`, validation messages in `lang/es/validation.php`.
@@ -72,17 +80,18 @@ The project owner started it; **friends now contribute through GitHub**. These r
 | `Games`       | `GameCatalog` + IGDB client, `/games/search` (signed-in, 30/min, cached 6 h), public game page `/games/{slug}`, background refresh of stale games.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `Library`     | `library_entries` (one per user+game): status playing/finished/abandoned/backlog, rating, 100% flag (`completed`, not allowed in backlog; gold trophy in the UI), platform (only the game's IGDB platforms), start/finish dates. Form on the game page, `/library` with status tabs ("Todos" leaves out the backlog) plus a "Completista" tab (`?completed=1`, games at 100%), and a sort select (`?sort=`, `Library\Enums\LibrarySort`: activity, added, start/finish date, rating, title, release; missing values last). Events: `GameAddedToLibrary`, `GameFinished`, `GameRated`, `GameRemovedFromLibrary` (no listeners yet). Public query: `FinishedGamesQuery`. |
 | `Journal`     | `/journal`: games finished in a year grouped by month, summary (count, average rating), filters: year, platform, include abandoned. No own tables.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `Stats`       | `/u/{username}` profile (owner-only for now via `UserPolicy::viewProfile`, others get 404): counts per status, finished all-time/this year, average rating + histogram, finished per year (links to journal), top 5 platforms and genres, paginated grid of played games (not backlog). No own tables: reads `Library\Queries\LibraryStatsQuery` + `FinishedGamesQuery`.                                                                                                                                                                                                                                                                                               |
+| `Friends`     | `/friends`: everyone else with an account and a username (no follow model: having an account is the membership), linking to their profile, journal and library. Controller-only, no own tables.                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `Stats`       | `/u/{username}` profile, plus `/u/{username}/journal` and `/u/{username}/library` (same controllers as `/journal` and `/library`). Any signed-in user may view anyone's (`UserPolicy::viewProfile` returns true; guests are kept out by `auth`). Counts per status, finished all-time/this year, average rating + histogram, finished per year (links to journal), top 5 platforms and genres, paginated grid of played games (not backlog). No own tables: reads `Library\Queries\LibraryStatsQuery` + `FinishedGamesQuery`.                                                                                                                                          |
 
-Header links (signed-in): Buscar juegos · Mi biblioteca · Journal · @username (profile; "Editar perfil" there goes to settings) · Cerrar sesión.
+Header links (signed-in): Buscar juegos · Mi biblioteca · Journal · Amigos · @username (profile; "Editar perfil" there goes to settings) · Cerrar sesión.
 
 ## Roadmap
 
-Done: 1) Google login + username · 2) IGDB search + game page · 3) Library · 4) Journal (redefined: yearly "finished games" view instead of a session diary) · 5) Profile + Stats (owner-only).
+Done: 1) Google login + username · 2) IGDB search + game page · 3) Library · 4) Journal (redefined: yearly "finished games" view instead of a session diary) · 5) Profile + Stats · 6a) Profiles, journals and libraries visible to every signed-in user + `/friends`.
 
 Next, in order:
 
-6. **Public profiles** so friends see each other's profile and journal (privacy setting): relax `UserPolicy::viewProfile` and add guest access. Public URLs are `/u/{username}`.
+6. **Profile privacy**: a per-user privacy setting and guest access, both decided in `UserPolicy::viewProfile` (the single place to change).
 7. **Custom lists** (`Lists` module). Yearly lists are covered by the Journal — _owner still to confirm this scope change._
 8. **Import** from Backloggd-style CSV/XLSX (owner's 2024–2026 history). Must go through `LibraryEntryData` + library actions so all invariants apply.
 
@@ -103,6 +112,17 @@ sail npm run check         # frontend lint + format check (vite-plus; also forma
 sail npm run check:fix     # frontend autofix
 sail npm run types:check   # tsc --noEmit (run a build or `sail artisan wayfinder:generate` first so route helpers exist)
 ```
+
+## Claude Code setup
+
+- `.claude/` is gitignored except our own subagents. Third-party skills and agents are listed in `scripts/claude-setup.json` and installed with `sail npm run claude:setup` (re-run after a fresh clone or when the manifest changes).
+- Project subagents (versioned, `.claude/agents/`; each one is whitelisted by name in `.gitignore`):
+    - `backend`: endpoints, domain logic, migrations. Flags API changes for `api-contract`.
+    - `frontend`: pages and components; always preloads the design skills `impeccable`, `emil-design-eng` and `taste-skill` (sources: impeccable.style, emilkowalski/skills, leonxlnx/taste-skill); the other Emil skills load on demand.
+    - `test-writer`: writes and runs Pest tests until they pass.
+    - `api-contract` (read-only): checks frontend calls and TS types against routes, Form Requests and Resources.
+    - `code-reviewer` (read-only): reviews the diff before a commit or PR.
+- A new versioned agent needs its own `!/.claude/agents/<name>.md` line in `.gitignore`.
 
 ## Gotchas
 
