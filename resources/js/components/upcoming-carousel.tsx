@@ -124,12 +124,12 @@ export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
         >
             <div className="flex items-end justify-between gap-4">
                 <div className="min-w-0">
-                    <h2
+                    <h1
                         id={headingId}
                         className="font-label text-sm text-ink-muted"
                     >
                         {t('welcome.upcoming.title')}
-                    </h2>
+                    </h1>
                     <p className="mt-1 text-sm text-ink-faint">
                         {t('welcome.upcoming.subtitle')}
                     </p>

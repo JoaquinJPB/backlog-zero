@@ -10,8 +10,6 @@ return [
 
     'welcome' => [
         'title' => 'Inicio',
-        'heading' => 'Deja el backlog a cero',
-        'intro' => 'Apunta los juegos que empiezas, los que terminas y los que abandonas. Ponles nota, fechas y plataforma, y repasa tu año en listas.',
         'upcoming' => [
             'title' => 'Próximos estrenos',
             'subtitle' => 'Lo más esperado de los próximos 30 días, según IGDB.',

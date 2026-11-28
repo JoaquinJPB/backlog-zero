@@ -9,7 +9,7 @@ test('home shares the spanish locale and ui translations', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('welcome')
             ->where('locale', 'es')
-            ->where('translations.welcome.heading', 'Deja el backlog a cero')
+            ->where('translations.welcome.upcoming.title', 'Próximos estrenos')
             ->where('translations.footer.igdb_attribution', 'Game data provided by :link')
             ->where('auth.user', null)
         );
