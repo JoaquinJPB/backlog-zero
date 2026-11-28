@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/components/app-layout';
@@ -46,6 +47,28 @@ export default function LibraryPage({
     // Keep the status tabs on the library being looked at.
     const tabsRoute = (options: RouteQueryOptions) =>
         isOwn ? index(options) : show(owner.username, options);
+    const tabsRef = useRef<HTMLElement>(null);
+
+    // On phones the tabs scroll sideways: bring the current one into view
+    // (horizontally only, so the page itself never jumps).
+    useEffect(() => {
+        const nav = tabsRef.current;
+        const current = nav?.querySelector<HTMLElement>(
+            '[aria-current="page"]',
+        );
+
+        if (!nav || !current) {
+            return;
+        }
+
+        const navBox = nav.getBoundingClientRect();
+        const tabBox = current.getBoundingClientRect();
+
+        if (tabBox.left < navBox.left || tabBox.right > navBox.right) {
+            nav.scrollLeft += tabBox.left - navBox.left - 16;
+        }
+    }, [status, completed]);
+
     const tabs: LibraryTab[] = [
         {
             id: 'all',
@@ -97,6 +120,7 @@ export default function LibraryPage({
             </header>
 
             <nav
+                ref={tabsRef}
                 className="-mx-4 mt-6 flex [scrollbar-width:none] gap-2 overflow-x-auto border-b border-rule px-4 pb-5 sm:mx-0 sm:flex-wrap sm:px-0"
                 aria-label={t('library.status_label')}
             >
@@ -121,7 +145,10 @@ export default function LibraryPage({
             </nav>
 
             {entries.length === 0 ? (
-                <LibraryEmpty owner={isOwn ? null : `@${owner.username}`} />
+                <LibraryEmpty
+                    owner={isOwn ? null : `@${owner.username}`}
+                    completed={completed}
+                />
             ) : (
                 <ul>
                     {entries.map((entry) => (
@@ -146,18 +173,33 @@ interface LibraryTab {
 }
 
 /** `owner` is the other user's @username, or null when it's your own. */
-function LibraryEmpty({ owner }: { owner: string | null }) {
+function LibraryEmpty({
+    owner,
+    completed,
+}: {
+    owner: string | null;
+    completed: boolean;
+}) {
     const { t } = useTranslation();
+    const message = completed
+        ? owner === null
+            ? t('library.empty_completed')
+            : t('library.empty_completed_of', { name: owner })
+        : owner === null
+          ? t('library.empty')
+          : t('library.empty_of', { name: owner });
+    // Games reach 100% from their own page, not from search.
+    const showSearch = owner === null && !completed;
 
     return (
         <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-rule-strong px-6 py-12 text-center">
-            <LibraryIcon className="size-9 text-ink-faint" />
-            <p className="mt-4 max-w-sm text-ink-muted">
-                {owner === null
-                    ? t('library.empty')
-                    : t('library.empty_of', { name: owner })}
-            </p>
-            {owner === null && (
+            {completed ? (
+                <TrophyIcon className="size-9 text-ink-faint" />
+            ) : (
+                <LibraryIcon className="size-9 text-ink-faint" />
+            )}
+            <p className="mt-4 max-w-sm text-ink-muted">{message}</p>
+            {showSearch && (
                 <Link
                     href={search()}
                     className={buttonClass('primary', 'md', 'mt-6')}
