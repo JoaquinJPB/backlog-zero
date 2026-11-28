@@ -38,6 +38,7 @@ final class IgdbGameMapper
             updatedAt: $this->timestamp($row['updated_at'] ?? null),
             platforms: $this->terms($row['platforms'] ?? null),
             genres: $this->terms($row['genres'] ?? null),
+            hypes: $this->nonNegativeInt($row['hypes'] ?? null),
         );
     }
 
@@ -73,6 +74,11 @@ final class IgdbGameMapper
         }
 
         return $terms;
+    }
+
+    private function nonNegativeInt(mixed $value): ?int
+    {
+        return is_int($value) && $value >= 0 ? $value : null;
     }
 
     private function string(mixed $value): ?string

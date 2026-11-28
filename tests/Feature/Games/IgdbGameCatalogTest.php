@@ -1,7 +1,9 @@
 <?php
 
 use App\Domain\Games\Contracts\GameCatalog;
+use App\Domain\Games\Exceptions\CatalogUnavailable;
 use App\Domain\Games\Igdb\IgdbGameCatalog;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -93,3 +95,84 @@ test('search results are ranked: the main game before its skins and bundles', fu
 
     expect(array_map(fn ($game) => $game->igdbId, $games))->toBe([2, 1]);
 });
+
+test('upcoming sends one query for the release window, most hyped first', function () {
+    fakeIgdbGames(igdbFixture('games-upcoming'));
+
+    $games = app(GameCatalog::class)->upcoming(
+        CarbonImmutable::parse('2026-12-01'),
+        CarbonImmutable::parse('2026-12-31'),
+        50,
+    );
+
+    expect($games)->toHaveCount(5)
+        ->and(array_map(fn ($game) => $game->hypes, $games))->toBe([140, 63, 52, 36, 16])
+        ->and($games[0]->name)->toBe('Silver Palace');
+
+    // 2026-12-01 00:00Z .. 2027-01-01 00:00Z (exclusive), so all of the 31st is included.
+    Http::assertSentCount(2); // token + games
+    Http::assertSent(fn (Request $request) => $request->url() === 'https://api.igdb.com/v4/games'
+        && str_starts_with($request->body(), 'fields name,slug,')
+        && str_contains($request->body(), ',hypes,')
+        && str_ends_with($request->body(), 'where first_release_date >= 1796083200 & first_release_date < 1798761600'
+            .' & version_parent = null & game_type = (0,4,8,9); sort hypes desc; limit 50;'));
+});
+
+test('upcoming builds the window from UTC calendar days whatever the timezone', function () {
+    fakeIgdbGames([]);
+
+    app(GameCatalog::class)->upcoming(
+        CarbonImmutable::parse('2026-12-01 23:30', 'Europe/Madrid'),
+        CarbonImmutable::parse('2026-12-31 00:15', 'America/New_York'),
+    );
+
+    Http::assertSent(fn (Request $request) => str_contains(
+        $request->body(),
+        'where first_release_date >= 1796083200 & first_release_date < 1798761600 ',
+    ));
+});
+
+test('upcoming keeps the limit between 1 and 100', function (int $limit, int $sent) {
+    fakeIgdbGames([]);
+
+    app(GameCatalog::class)->upcoming(CarbonImmutable::parse('2026-12-01'), CarbonImmutable::parse('2026-12-31'), $limit);
+
+    Http::assertSent(fn (Request $request) => str_ends_with($request->body(), "sort hypes desc; limit {$sent};"));
+})->with([
+    'zero' => [0, 1],
+    'negative' => [-10, 1],
+    'one' => [1, 1],
+    'within range' => [15, 15],
+    'maximum' => [100, 100],
+    'above maximum' => [500, 100],
+]);
+
+test('upcoming with a single day asks for that whole day', function () {
+    fakeIgdbGames([]);
+
+    app(GameCatalog::class)->upcoming(CarbonImmutable::parse('2026-12-04'), CarbonImmutable::parse('2026-12-04'));
+
+    // 2026-12-04 00:00Z .. 2026-12-05 00:00Z.
+    Http::assertSent(fn (Request $request) => str_contains(
+        $request->body(),
+        'first_release_date >= 1796342400 & first_release_date < 1796428800 ',
+    ));
+});
+
+test('upcoming with the end before the start does not hit the API', function () {
+    fakeIgdbGames([]);
+
+    $games = app(GameCatalog::class)->upcoming(CarbonImmutable::parse('2026-12-31'), CarbonImmutable::parse('2026-12-01'));
+
+    expect($games)->toBe([]);
+    Http::assertNothingSent();
+});
+
+test('upcoming turns IGDB failures into CatalogUnavailable', function () {
+    Http::fake([
+        'id.twitch.tv/*' => Http::response(igdbFixture('token')),
+        'api.igdb.com/v4/games' => Http::response('error', 503),
+    ]);
+
+    app(GameCatalog::class)->upcoming(CarbonImmutable::parse('2026-12-01'), CarbonImmutable::parse('2026-12-31'));
+})->throws(CatalogUnavailable::class);

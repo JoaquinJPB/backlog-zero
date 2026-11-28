@@ -3,6 +3,7 @@
 namespace App\Domain\Games\Data;
 
 use Carbon\CarbonImmutable;
+use InvalidArgumentException;
 
 /**
  * A game as returned by a GameCatalog, independent of the provider's format.
@@ -24,5 +25,10 @@ final readonly class CatalogGame
         public ?CarbonImmutable $updatedAt = null,
         public array $platforms = [],
         public array $genres = [],
-    ) {}
+        public ?int $hypes = null,
+    ) {
+        if ($hypes !== null && $hypes < 0) {
+            throw new InvalidArgumentException('Hypes cannot be negative.');
+        }
+    }
 }

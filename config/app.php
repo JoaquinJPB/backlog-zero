@@ -69,6 +69,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | User Timezone
+    |--------------------------------------------------------------------------
+    |
+    | The friends' group lives in Spain. Calendar dates shown to users (what
+    | "today" is for the upcoming releases window) are counted in this zone,
+    | while storage and the app clock stay in UTC. Not an env var on purpose:
+    | it describes the audience, not the deployment.
+    |
+    */
+
+    'user_timezone' => 'Europe/Madrid',
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

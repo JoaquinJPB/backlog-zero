@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $cover_image_id
  * @property Carbon|null $first_release_date
  * @property int|null $game_type_id
+ * @property int|null $hypes
  * @property Carbon|null $igdb_updated_at
  * @property Carbon $synced_at
  * @property Carbon|null $created_at
@@ -32,7 +33,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'igdb_id', 'slug', 'name', 'summary', 'cover_image_id',
-    'first_release_date', 'game_type_id', 'igdb_updated_at', 'synced_at',
+    'first_release_date', 'game_type_id', 'hypes', 'igdb_updated_at', 'synced_at',
 ])]
 #[UseFactory(GameFactory::class)]
 class Game extends Model
@@ -43,12 +44,22 @@ class Game extends Model
     public const STALE_AFTER_DAYS = 7;
 
     /**
+     * IGDB game_type ids that count as a release of their own for the
+     * upcoming-releases list: main game, standalone expansion, remake and
+     * remaster (no DLC, bundles, ports, mods...).
+     *
+     * @var list<int>
+     */
+    public const RELEASE_GAME_TYPES = [0, 4, 8, 9];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
             'first_release_date' => 'date',
+            'hypes' => 'integer',
             'igdb_updated_at' => 'datetime',
             'synced_at' => 'datetime',
         ];

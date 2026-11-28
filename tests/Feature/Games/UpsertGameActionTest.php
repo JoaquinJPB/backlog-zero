@@ -85,3 +85,16 @@ test('repeated platforms in the payload are tolerated', function () {
 
     expect($game->platforms)->toHaveCount(1);
 });
+
+test('it stores and updates the hypes of a game', function () {
+    $game = app(UpsertGameAction::class)->execute(catalogGameFromFixture('games-upcoming'));
+
+    expect($game->refresh()->hypes)->toBe(140);
+
+    $game = app(UpsertGameAction::class)->execute(
+        new CatalogGame(igdbId: 343335, slug: 'silver-palace', name: 'Silver Palace'),
+    );
+
+    expect(Game::query()->count())->toBe(1)
+        ->and($game->refresh()->hypes)->toBeNull();
+});
