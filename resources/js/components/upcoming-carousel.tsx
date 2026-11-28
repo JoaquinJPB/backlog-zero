@@ -1,7 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import GameCover from '@/components/game-cover';
-import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
+import {
+    ChevronLeftIcon,
+    ChevronRightIcon,
+    JournalIcon,
+} from '@/components/icons';
 import { useTranslation } from '@/lib/i18n';
 import { buttonClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
@@ -113,8 +117,29 @@ export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
         });
     };
 
+    const heading = (
+        <h1 id={headingId} className="font-label text-sm text-ink-muted">
+            {t('welcome.upcoming.title')}
+        </h1>
+    );
+
+    // Before the first sync (or while IGDB is down) there is nothing to
+    // list; say so instead of leaving the landing blank.
     if (games.length === 0) {
-        return null;
+        return (
+            <section
+                aria-labelledby={headingId}
+                className="border-t border-rule pt-4"
+            >
+                {heading}
+                <div className="mt-6 flex flex-col items-center rounded-xl border border-dashed border-rule-strong px-6 py-12 text-center">
+                    <JournalIcon className="size-9 text-ink-faint" />
+                    <p className="mt-4 max-w-sm text-ink-muted">
+                        {t('welcome.upcoming.empty')}
+                    </p>
+                </div>
+            </section>
+        );
     }
 
     return (
@@ -124,12 +149,7 @@ export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
         >
             <div className="flex items-end justify-between gap-4">
                 <div className="min-w-0">
-                    <h1
-                        id={headingId}
-                        className="font-label text-sm text-ink-muted"
-                    >
-                        {t('welcome.upcoming.title')}
-                    </h1>
+                    {heading}
                     <p className="mt-1 text-sm text-ink-faint">
                         {t('welcome.upcoming.subtitle')}
                     </p>
