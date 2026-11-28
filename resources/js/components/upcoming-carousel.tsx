@@ -1,11 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import GameCover from '@/components/game-cover';
-import {
-    ChevronLeftIcon,
-    ChevronRightIcon,
-    JournalIcon,
-} from '@/components/icons';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
 import { useTranslation } from '@/lib/i18n';
 import { buttonClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
@@ -62,18 +58,26 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
+ * The server picks the most hyped releases; the strip reads as a calendar,
+ * so they are shown soonest first. 'YYYY-MM-DD' sorts as plain text, and
+ * the sort is stable: same-day releases keep the server's order (most
+ * hyped first).
+ */
+function byReleaseDate(games: UpcomingGame[]): UpcomingGame[] {
+    return [...games].sort((a, b) =>
+        a.release_date === b.release_date
+            ? 0
+            : a.release_date < b.release_date
+              ? -1
+              : 1,
+    );
+}
+
+/**
  * The landing's "Próximos estrenos" row: covers in a native scroll-snap
  * strip (swipe, trackpad, Tab between links) plus previous/next buttons
  * that page through it and switch off at either end.
  */
-// The server picks the most hyped releases; the strip reads as a calendar,
-// so they are shown soonest first. The sort is stable: same-day releases
-// keep the server's order (most hyped first).
-function byReleaseDate(games: UpcomingGame[]): UpcomingGame[] {
-    return [...games].sort((a, b) =>
-        a.release_date.localeCompare(b.release_date),
-    );
-}
 
 export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
     const { t } = useTranslation();
@@ -132,8 +136,8 @@ export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
         </h1>
     );
 
-    // Before the first sync (or while IGDB is down) there is nothing to
-    // list; say so instead of leaving the landing blank.
+    // Nothing stored in the window yet (e.g. before the first sync); say so
+    // instead of leaving the landing blank.
     if (games.length === 0) {
         return (
             <section
@@ -142,8 +146,7 @@ export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
             >
                 {heading}
                 <div className="mt-6 flex flex-col items-center rounded-xl border border-dashed border-rule-strong px-6 py-12 text-center">
-                    <JournalIcon className="size-9 text-ink-faint" />
-                    <p className="mt-4 max-w-sm text-ink-muted">
+                    <p className="max-w-sm text-ink-muted">
                         {t('welcome.upcoming.empty')}
                     </p>
                 </div>

@@ -16,7 +16,7 @@ return [
             'countdown' => '{0} Sale hoy|{1} Sale mañana|[2,*] En :count días',
             'previous' => 'Ver estrenos anteriores',
             'next' => 'Ver más estrenos',
-            'empty' => 'Todavía no hay estrenos cargados. Estamos pidiendo la lista a IGDB: vuelve en un rato.',
+            'empty' => 'Todavía no hay estrenos que mostrar. Vuelve en un rato.',
         ],
     ],
 
