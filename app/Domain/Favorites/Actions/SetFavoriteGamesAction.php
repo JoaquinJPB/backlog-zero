@@ -17,6 +17,11 @@ final class SetFavoriteGamesAction
     public function execute(User $user, FavoriteGamesData $data): void
     {
         DB::transaction(function () use ($user, $data): void {
+            // Serialises concurrent saves of the same user (two tabs): without
+            // it both deletes run first and the second insert hits the
+            // unique (user, position) index.
+            User::query()->whereKey($user->id)->lockForUpdate()->first();
+
             FavoriteGame::query()->whereBelongsTo($user)->delete();
 
             $now = now();

@@ -111,9 +111,12 @@ export default function FavoriteGamePicker({
                 });
         }, DEBOUNCE_MS);
 
+        // An aborted request skips its `finally`; clear the flag here so a
+        // search cut short (term shortened, dialog closed) never sticks.
         return () => {
             clearTimeout(handle);
             controller.abort();
+            setSearching(false);
         };
     }, [term, searchMin]);
 
@@ -146,6 +149,7 @@ export default function FavoriteGamePicker({
                 setResults([]);
                 setSearched('');
                 setFailed(false);
+                setSearching(false);
             }}
             className={cn(
                 panelClass,

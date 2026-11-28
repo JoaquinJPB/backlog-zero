@@ -47,6 +47,8 @@ export default function FavoriteGamesEditor({
 
     function setGames(next: GameSummary[]): void {
         form.setData('games', next);
+        // Errors point at slots (games.N) that just moved or went away.
+        form.clearErrors();
     }
 
     /**
@@ -77,118 +79,122 @@ export default function FavoriteGamesEditor({
         });
     }
 
+    // The picker is a sibling of the form, not a child: Enter in its search
+    // box would otherwise submit the favourites (implicit submission).
     return (
-        <form
-            onSubmit={submit}
-            aria-labelledby="favorites-title"
-            className={cn(panelClass, 'mt-6 space-y-5 p-5 sm:p-6')}
-        >
-            <div>
-                <h2 id="favorites-title" className="text-lg font-semibold">
-                    {t('favorites.title')}
-                </h2>
-                <p className={hintClass}>
-                    {t('favorites.settings_hint', { max })}
-                </p>
-            </div>
+        <>
+            <form
+                onSubmit={submit}
+                aria-labelledby="favorites-title"
+                className={cn(panelClass, 'mt-6 space-y-5 p-5 sm:p-6')}
+            >
+                <div>
+                    <h2 id="favorites-title" className="text-lg font-semibold">
+                        {t('favorites.title')}
+                    </h2>
+                    <p className={hintClass}>
+                        {t('favorites.settings_hint', { max })}
+                    </p>
+                </div>
 
-            <ol className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5">
-                {Array.from({ length: max }, (_, index) => {
-                    const game = games.at(index);
+                <ol className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5">
+                    {Array.from({ length: max }, (_, index) => {
+                        const game = games.at(index);
 
-                    if (game === undefined) {
+                        if (game === undefined) {
+                            return (
+                                <li key={`empty-${index}`}>
+                                    <EmptySlot
+                                        ref={
+                                            index === games.length
+                                                ? addRef
+                                                : undefined
+                                        }
+                                        first={index === games.length}
+                                        onAdd={() => setPickerOpen(true)}
+                                    />
+                                </li>
+                            );
+                        }
+
                         return (
-                            <li key={`empty-${index}`}>
-                                <EmptySlot
-                                    ref={
-                                        index === games.length
-                                            ? addRef
-                                            : undefined
-                                    }
-                                    first={index === games.length}
-                                    onAdd={() => setPickerOpen(true)}
+                            <li key={game.slug} className="min-w-0">
+                                <GameCover
+                                    imageId={game.cover_image_id}
+                                    name={game.name}
+                                    size="big"
                                 />
+                                <div className="mt-1.5 -ml-1.5 flex items-center">
+                                    <button
+                                        type="button"
+                                        disabled={index === 0}
+                                        onClick={() => move(index, -1)}
+                                        aria-label={t('favorites.move_left', {
+                                            name: game.name,
+                                        })}
+                                        className={iconButtonClass}
+                                    >
+                                        <ChevronLeftIcon className="size-4" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={index === games.length - 1}
+                                        onClick={() => move(index, 1)}
+                                        aria-label={t('favorites.move_right', {
+                                            name: game.name,
+                                        })}
+                                        className={iconButtonClass}
+                                    >
+                                        <ChevronRightIcon className="size-4" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setGames(
+                                                games.filter(
+                                                    (other) =>
+                                                        other.slug !==
+                                                        game.slug,
+                                                ),
+                                            );
+                                            refocus();
+                                        }}
+                                        aria-label={t('favorites.remove', {
+                                            name: game.name,
+                                        })}
+                                        className={cn(
+                                            iconButtonClass,
+                                            'ml-auto hover:bg-red/10 hover:text-red',
+                                        )}
+                                    >
+                                        <CloseIcon className="size-4" />
+                                    </button>
+                                </div>
+                                <p className="mt-1 line-clamp-2 text-sm leading-snug font-semibold">
+                                    {game.name}
+                                </p>
                             </li>
                         );
-                    }
+                    })}
+                </ol>
 
-                    return (
-                        <li key={game.slug} className="min-w-0">
-                            <GameCover
-                                imageId={game.cover_image_id}
-                                name={game.name}
-                                size="big"
-                            />
-                            <div className="mt-1.5 -ml-1.5 flex items-center">
-                                <button
-                                    type="button"
-                                    disabled={index === 0}
-                                    onClick={() => move(index, -1)}
-                                    aria-label={t('favorites.move_left', {
-                                        name: game.name,
-                                    })}
-                                    className={iconButtonClass}
-                                >
-                                    <ChevronLeftIcon className="size-4" />
-                                </button>
-                                <button
-                                    type="button"
-                                    disabled={index === games.length - 1}
-                                    onClick={() => move(index, 1)}
-                                    aria-label={t('favorites.move_right', {
-                                        name: game.name,
-                                    })}
-                                    className={iconButtonClass}
-                                >
-                                    <ChevronRightIcon className="size-4" />
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setGames(
-                                            games.filter(
-                                                (other) =>
-                                                    other.slug !== game.slug,
-                                            ),
-                                        );
-                                        refocus();
-                                    }}
-                                    aria-label={t('favorites.remove', {
-                                        name: game.name,
-                                    })}
-                                    className={cn(
-                                        iconButtonClass,
-                                        'ml-auto hover:bg-red/10 hover:text-red',
-                                    )}
-                                >
-                                    <CloseIcon className="size-4" />
-                                </button>
-                            </div>
-                            <p className="mt-1 line-clamp-2 text-sm leading-snug font-semibold">
-                                {game.name}
-                            </p>
-                        </li>
-                    );
-                })}
-            </ol>
+                {error !== undefined && (
+                    <p role="alert" className={errorClass}>
+                        {error}
+                    </p>
+                )}
 
-            {error !== undefined && (
-                <p role="alert" className={errorClass}>
-                    {error}
-                </p>
-            )}
-
-            <div className="border-t border-rule pt-5">
-                <button
-                    ref={submitRef}
-                    type="submit"
-                    disabled={form.processing || !form.isDirty}
-                    className={buttonClass('primary', 'md', 'w-full')}
-                >
-                    {t('favorites.submit')}
-                </button>
-            </div>
-
+                <div className="border-t border-rule pt-5">
+                    <button
+                        ref={submitRef}
+                        type="submit"
+                        disabled={form.processing || !form.isDirty}
+                        className={buttonClass('primary', 'md', 'w-full')}
+                    >
+                        {t('favorites.submit')}
+                    </button>
+                </div>
+            </form>
             <FavoriteGamePicker
                 open={pickerOpen}
                 searchMin={searchMin}
@@ -200,7 +206,7 @@ export default function FavoriteGamesEditor({
                 }}
                 onClose={() => setPickerOpen(false)}
             />
-        </form>
+        </>
     );
 }
 

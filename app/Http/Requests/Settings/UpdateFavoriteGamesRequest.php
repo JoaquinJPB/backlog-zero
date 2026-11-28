@@ -13,6 +13,14 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class UpdateFavoriteGamesRequest extends FormRequest
 {
+    /**
+     * A list over the limit fails on `games` and stops there, before
+     * `games.*` runs one `exists` query per slug.
+     *
+     * @var bool
+     */
+    protected $stopOnFirstFailure = true;
+
     public function authorize(): bool
     {
         return $this->user() !== null;

@@ -137,12 +137,30 @@ test('more than five favourites are rejected', function () {
     expect(favoriteSlugs($this->user))->toBe([]);
 });
 
+test('an oversized list stops at the limit without checking every slug', function () {
+    $slugs = array_map(fn (int $i): string => "missing-{$i}", range(1, 50));
+
+    DB::enableQueryLog();
+
+    $this->actingAs($this->user)
+        ->put(route('settings.favorites.update'), ['games' => $slugs])
+        ->assertSessionHasErrors('games')
+        ->assertSessionDoesntHaveErrors('games.0');
+
+    $existsQueries = array_filter(
+        DB::getQueryLog(),
+        fn (array $query): bool => str_contains($query['query'], '"games"') && str_contains($query['query'], 'count'),
+    );
+
+    expect($existsQueries)->toBe([]);
+});
+
 test('repeated and unknown games are rejected', function () {
     Game::factory()->create(['slug' => 'hades']);
 
     $this->actingAs($this->user)
         ->put(route('settings.favorites.update'), ['games' => ['hades', 'hades']])
-        ->assertSessionHasErrors(['games.0', 'games.1']);
+        ->assertSessionHasErrors(['games.0' => 'Ese juego ya está en tus favoritos.']);
 
     $this->actingAs($this->user)
         ->put(route('settings.favorites.update'), ['games' => ['no-such-game']])
