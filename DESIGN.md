@@ -401,7 +401,7 @@ Journal figures and the profile scoreboard: a `dl` whose value (`font-score`, 36
 
 ### Flash and Notices
 
-Flash messages enter with `flash-in` (220ms, from 6px above). Success: 40% gold border, 10% gold wash, Pale Gold text, gold check icon. Error: 40% red border, 10% red wash, Pale Red text, red alert icon, `role="alert"`. 8px radius, 16px × 12px padding.
+Flash messages enter with `flash-in` (220ms, from 6px above). Success: 40% gold border, 10% gold wash, Pale Gold text, gold check icon. Error: 40% red border, 10% red wash, Pale Red text, red alert icon, `role="alert"`. 8px radius, 16px × 12px padding. `FlashMessages` sits at the top of the page, except on the game page (signed in), where the library form shows it inside the panel, right above its buttons. The cover's backlight stays clear, and since the form is taller than a phone screen and submits with `preserveScroll`, the message lands where the button just tapped was.
 
 ### Confirm Dialog
 

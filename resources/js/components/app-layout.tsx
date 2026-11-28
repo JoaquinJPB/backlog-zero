@@ -5,7 +5,7 @@ import {
     DesktopNav,
     MobileTabBar,
 } from '@/components/app-nav';
-import { AlertIcon, CheckIcon } from '@/components/icons';
+import FlashMessages from '@/components/flash-messages';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
@@ -14,6 +14,8 @@ interface AppLayoutProps {
     children: ReactNode;
     /** Content width: `default` for pages, `narrow` for forms. */
     width?: 'default' | 'narrow';
+    /** The page places `<FlashMessages />` itself, next to its form. */
+    inlineFlash?: boolean;
 }
 
 const IGDB_URL = 'https://www.igdb.com';
@@ -21,8 +23,9 @@ const IGDB_URL = 'https://www.igdb.com';
 export default function AppLayout({
     children,
     width = 'default',
+    inlineFlash = false,
 }: AppLayoutProps) {
-    const { props, flash } = usePage();
+    const { props } = usePage();
     const signedIn = props.auth.user !== null;
 
     return (
@@ -35,12 +38,7 @@ export default function AppLayout({
                     width === 'narrow' ? 'max-w-xl' : 'max-w-6xl',
                 )}
             >
-                {flash.error !== undefined && (
-                    <Flash tone="error" message={flash.error} />
-                )}
-                {flash.success !== undefined && (
-                    <Flash tone="success" message={flash.success} />
-                )}
+                {!inlineFlash && <FlashMessages />}
                 {children}
             </main>
 
@@ -81,36 +79,6 @@ function Wordmark({ name }: { name: string }) {
                 <span className="text-gold">{rest.join(' ')}</span>
             )}
         </span>
-    );
-}
-
-function Flash({
-    tone,
-    message,
-}: {
-    tone: 'error' | 'success';
-    message: string;
-}) {
-    const Icon = tone === 'error' ? AlertIcon : CheckIcon;
-
-    return (
-        <p
-            role={tone === 'error' ? 'alert' : 'status'}
-            className={cn(
-                'mb-6 flex animate-flash-in items-start gap-3 rounded-lg border px-4 py-3 text-sm font-medium',
-                tone === 'error'
-                    ? 'border-red/40 bg-red/10 text-[#ffb3b3]'
-                    : 'border-gold/40 bg-gold/10 text-[#ffe7a0]',
-            )}
-        >
-            <Icon
-                className={cn(
-                    'mt-px size-[18px] shrink-0',
-                    tone === 'error' ? 'text-red' : 'text-gold',
-                )}
-            />
-            {message}
-        </p>
     );
 }
 

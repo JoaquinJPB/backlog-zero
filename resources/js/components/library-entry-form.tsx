@@ -7,6 +7,7 @@ import {
     update,
 } from '@/actions/App/Http/Controllers/Library/LibraryEntryController';
 import ConfirmDialog from '@/components/confirm-dialog';
+import FlashMessages from '@/components/flash-messages';
 import { TrophyIcon } from '@/components/icons';
 import Select from '@/components/select';
 import { StarRatingInput } from '@/components/star-rating';
@@ -251,6 +252,11 @@ export default function LibraryEntryForm({
                         </div>
                     )}
                 </div>
+
+                {/* Right above the buttons: with preserveScroll the form is
+                    often taller than a phone screen, and the flash must land
+                    where the person just tapped. */}
+                <FlashMessages className="" />
 
                 <div className="flex flex-col-reverse gap-3 border-t border-rule pt-5 sm:flex-row sm:items-center sm:justify-between">
                     {entry !== null ? (
