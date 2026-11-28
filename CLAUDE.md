@@ -54,6 +54,7 @@ The project owner started it; **friends now contribute through GitHub**. These r
 - Props types live in `resources/js/types/*.ts` and **mirror the PHP side by hand**: a `// Mirrors App\Http\Resources\…` (or `…\Enums\…`) comment marks each one, and both sides change in the same PR.
 - URLs and forms use the Wayfinder helpers (`@/routes/…`, `@/actions/…`), never hard-coded paths. They are generated (gitignored) by the Vite plugin or `sail artisan wayfinder:generate`.
 - Styling: Tailwind 4 with the theme tokens from `DESIGN.md` (`cabinet`, `ink`, `gold`, …) and the shared class recipes in `@/lib/ui` (`buttonClass`, …); merge classes with `cn()` from `@/lib/utils`. No component library: plain elements plus those recipes.
+- **Never `window.alert/confirm/prompt`.** Confirmations use `ConfirmDialog` (`@/components/confirm-dialog`): a native `<dialog>` with `showModal()`, controlled by an `open` prop. Destructive actions pass `tone="danger"` (focus starts on Cancelar, `destructive` button), `processing` + `processingLabel` while the request runs, and a title that names the thing affected. Usage: `library-entry-form.tsx`.
 - Design source of truth: `DESIGN.md` (visual system) and `PRODUCT.md` (users, purpose, tone). Design work goes through the `impeccable` skill, whose state lives in `.impeccable/`.
 
 ### i18n
