@@ -8,6 +8,10 @@ return [
         'tagline' => 'Tu diario de videojuegos: a qué juegas, qué terminas y qué te pareció.',
     ],
 
+    'dialog' => [
+        'cancel' => 'Cancelar',
+    ],
+
     'welcome' => [
         'title' => 'Inicio',
         'upcoming' => [
@@ -138,7 +142,10 @@ return [
         'add' => 'Añadir a mi biblioteca',
         'save' => 'Guardar',
         'remove' => 'Quitar de mi biblioteca',
-        'remove_confirm' => '¿Seguro que quieres quitar este juego de tu biblioteca? Se perderán su nota y fechas.',
+        'remove_confirm_title' => '¿Quitar :name de tu biblioteca?',
+        'remove_confirm' => 'Se perderán el estado, la nota, la plataforma y las fechas que guardaste. No se puede deshacer.',
+        'remove_confirm_action' => 'Quitar',
+        'remove_confirm_processing' => 'Quitando…',
         'added' => 'Juego añadido a tu biblioteca.',
         'saved' => 'Cambios guardados.',
         'removed' => 'Juego quitado de tu biblioteca.',

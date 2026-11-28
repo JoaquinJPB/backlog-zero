@@ -78,6 +78,7 @@ export default function ShowGame({ game, library }: ShowGameProps) {
                                     // Remount after add/remove so the form resets.
                                     key={library.entry?.id ?? 'new'}
                                     gameSlug={game.slug}
+                                    gameName={game.name}
                                     entry={library.entry}
                                     platforms={library.platforms}
                                 />
