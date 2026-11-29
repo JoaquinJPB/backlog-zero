@@ -15,7 +15,8 @@ use Inertia\Response;
 
 /**
  * A user's library, filterable by status, most recently touched first.
- * Without a filter it lists played games only (the backlog is left out);
+ * Without a filter it lists played games only (the backlog and the wishlist
+ * are left out, as is any future non-played status);
  * ?completed=1 lists only games at 100%. ?sort= picks a LibrarySort.
  * Serves both /library (the signed-in user's) and /u/{username}/library.
  */
@@ -33,8 +34,15 @@ class ShowLibraryController extends Controller
         $completedOnly = $request->completedOnly();
         $sort = $request->sortOrder();
 
-        $counts = $stats->countsByStatus($user);
-        $counts['all'] -= $counts[GameStatus::Backlog->value];
+        $byStatus = $stats->countsByStatus($user);
+        $counts = [
+            // "Todos" means what you've played: every other status has its own tab.
+            'all' => array_sum(array_map(
+                fn (GameStatus $played): int => $byStatus[$played->value],
+                GameStatus::played(),
+            )),
+            ...$byStatus,
+        ];
         $counts['completed'] = LibraryEntry::query()
             ->where('user_id', $user->id)
             ->where('completed', true)
@@ -46,7 +54,7 @@ class ShowLibraryController extends Controller
             ->when(
                 $status !== null,
                 fn ($query) => $query->where('library_entries.status', $status),
-                // "All" is what you've played: the backlog has its own tab.
+                // "All" is what you've played: the backlog and the wishlist have their own tabs.
                 fn ($query) => $query->whereIn('library_entries.status', GameStatus::played()),
             )
             ->when($completedOnly, fn ($query) => $query->where('library_entries.completed', true))

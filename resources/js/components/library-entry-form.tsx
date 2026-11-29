@@ -22,7 +22,13 @@ import {
 } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import type { GameStatus, LibraryEntry, PlatformOption } from '@/types/library';
-import { allowsFinishDate, GAME_STATUSES } from '@/types/library';
+import {
+    allowsCompletion,
+    allowsFinishDate,
+    allowsRating,
+    allowsStartDate,
+    GAME_STATUSES,
+} from '@/types/library';
 
 interface LibraryEntryFormProps {
     gameSlug: string;
@@ -71,8 +77,11 @@ export default function LibraryEntryForm({
         form.setData((data) => ({
             ...data,
             status,
-            // A backlog game can't be at 100% (the server rejects it too).
-            completed: status === 'backlog' ? false : data.completed,
+            // Untouched games have no 100%, rating or start date (the
+            // server rejects them too), so switching to one clears them.
+            completed: allowsCompletion(status) ? data.completed : false,
+            rating: allowsRating(status) ? data.rating : null,
+            started_on: allowsStartDate(status) ? data.started_on : '',
             // Finishing pre-fills today; statuses without an end clear it.
             finished_on: allowsFinishDate(status)
                 ? data.finished_on || (status === 'finished' ? today() : '')
@@ -133,7 +142,7 @@ export default function LibraryEntryForm({
                     <legend className={labelClass}>
                         {t('library.status_label')}
                     </legend>
-                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                         {GAME_STATUSES.map((status) => (
                             <StatusOption
                                 key={status}
@@ -148,22 +157,24 @@ export default function LibraryEntryForm({
                     <FieldError message={form.errors.status} />
                 </fieldset>
 
-                <div>
-                    <span className={labelClass}>
-                        {t('library.rating_label')}
-                    </span>
-                    <div className="mt-2">
-                        <StarRatingInput
-                            value={form.data.rating}
-                            onChange={(rating) =>
-                                form.setData('rating', rating)
-                            }
-                        />
+                {allowsRating(form.data.status) && (
+                    <div className="animate-rise">
+                        <span className={labelClass}>
+                            {t('library.rating_label')}
+                        </span>
+                        <div className="mt-2">
+                            <StarRatingInput
+                                value={form.data.rating}
+                                onChange={(rating) =>
+                                    form.setData('rating', rating)
+                                }
+                            />
+                        </div>
+                        <FieldError message={form.errors.rating} />
                     </div>
-                    <FieldError message={form.errors.rating} />
-                </div>
+                )}
 
-                {form.data.status !== 'backlog' && (
+                {allowsCompletion(form.data.status) && (
                     <div className="animate-rise">
                         <CompletedToggle
                             checked={form.data.completed}
@@ -206,52 +217,67 @@ export default function LibraryEntryForm({
                     </div>
                 )}
 
-                <div className="grid gap-5 sm:grid-cols-2">
-                    <div>
-                        <label htmlFor="started_on" className={labelClass}>
-                            {t('library.started_on_label')}
-                        </label>
-                        <input
-                            id="started_on"
-                            type="date"
-                            max={today()}
-                            value={form.data.started_on}
-                            onChange={(event) =>
-                                form.setData('started_on', event.target.value)
-                            }
-                            aria-invalid={form.errors.started_on !== undefined}
-                            className={fieldClass}
-                        />
-                        <FieldError message={form.errors.started_on} />
-                    </div>
-                    {showFinishDate && (
+                {/* Only played games have dates (the end date needs a
+                    played status too, so the whole row goes). Each cell
+                    rises on its own, not the row: from an unplayed status
+                    both cells appear together, and a rising row would add
+                    its 6px to the end date's. */}
+                {allowsStartDate(form.data.status) && (
+                    <div className="grid gap-5 sm:grid-cols-2">
                         <div className="animate-rise">
-                            <label htmlFor="finished_on" className={labelClass}>
-                                {form.data.status === 'abandoned'
-                                    ? t('library.abandoned_on_label')
-                                    : t('library.finished_on_label')}
+                            <label htmlFor="started_on" className={labelClass}>
+                                {t('library.started_on_label')}
                             </label>
                             <input
-                                id="finished_on"
+                                id="started_on"
                                 type="date"
-                                min={form.data.started_on || undefined}
                                 max={today()}
-                                value={form.data.finished_on}
+                                value={form.data.started_on}
                                 onChange={(event) =>
                                     form.setData(
-                                        'finished_on',
+                                        'started_on',
                                         event.target.value,
                                     )
                                 }
                                 aria-invalid={
-                                    form.errors.finished_on !== undefined
+                                    form.errors.started_on !== undefined
                                 }
                                 className={fieldClass}
                             />
-                            <FieldError message={form.errors.finished_on} />
+                            <FieldError message={form.errors.started_on} />
                         </div>
-                    )}
-                </div>
+                        {showFinishDate && (
+                            <div className="animate-rise">
+                                <label
+                                    htmlFor="finished_on"
+                                    className={labelClass}
+                                >
+                                    {form.data.status === 'abandoned'
+                                        ? t('library.abandoned_on_label')
+                                        : t('library.finished_on_label')}
+                                </label>
+                                <input
+                                    id="finished_on"
+                                    type="date"
+                                    min={form.data.started_on || undefined}
+                                    max={today()}
+                                    value={form.data.finished_on}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'finished_on',
+                                            event.target.value,
+                                        )
+                                    }
+                                    aria-invalid={
+                                        form.errors.finished_on !== undefined
+                                    }
+                                    className={fieldClass}
+                                />
+                                <FieldError message={form.errors.finished_on} />
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 {/* Right above the buttons: with preserveScroll the form is
                     often taller than a phone screen, and the flash must land

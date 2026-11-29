@@ -178,6 +178,7 @@ return [
             'finished' => 'Terminado',
             'abandoned' => 'Abandonado',
             'backlog' => 'Pendiente',
+            'wishlist' => 'Deseado',
         ],
     ],
 

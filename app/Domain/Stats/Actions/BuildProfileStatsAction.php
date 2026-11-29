@@ -29,7 +29,11 @@ final class BuildProfileStatsAction
         $histogram = $this->histogram($this->library->ratingCounts($user));
 
         return new ProfileStats(
-            libraryCount: $counts['all'],
+            // Wished games aren't yours yet, so they don't count as library size.
+            libraryCount: array_sum(array_map(
+                fn (GameStatus $status): int => $counts[$status->value],
+                GameStatus::inLibrary(),
+            )),
             finishedCount: $counts[GameStatus::Finished->value],
             finishedThisYear: $finishedPerYear[now()->year] ?? 0,
             playingCount: $counts[GameStatus::Playing->value],

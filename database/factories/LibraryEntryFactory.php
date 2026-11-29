@@ -49,13 +49,31 @@ class LibraryEntryFactory extends Factory
         ]);
     }
 
+    public function wishlist(): static
+    {
+        return $this->state(fn (array $attributes) => ['status' => GameStatus::Wishlist]);
+    }
+
     public function completed(): static
     {
         return $this->finished()->state(fn (array $attributes) => ['completed' => true]);
     }
 
+    /**
+     * Only played games take a rating, so an unplayed entry (the default
+     * backlog) becomes "playing"; a played status is kept, in any call order.
+     */
     public function rated(int $rating): static
     {
-        return $this->state(fn (array $attributes) => ['rating' => $rating]);
+        return $this->state(function (array $attributes) use ($rating): array {
+            $status = $attributes['status'] instanceof GameStatus
+                ? $attributes['status']
+                : GameStatus::from($attributes['status']);
+
+            return [
+                'rating' => $rating,
+                'status' => $status->allowsRating() ? $status : GameStatus::Playing,
+            ];
+        });
     }
 }

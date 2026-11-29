@@ -25,8 +25,10 @@ return [
     'prohibited' => 'El campo :attribute no está permitido.',
 
     'library' => [
+        'rating_not_allowed' => 'Solo los juegos que has jugado pueden tener nota.',
+        'start_date_not_allowed' => 'Solo los juegos que has jugado pueden tener fecha de inicio.',
         'finish_date_not_allowed' => 'Solo los juegos terminados o abandonados pueden tener fecha de fin.',
-        'completed_not_allowed' => 'Un juego pendiente no puede estar al 100 %.',
+        'completed_not_allowed' => 'Solo los juegos que has jugado pueden estar al 100 %.',
     ],
 
     'username' => [

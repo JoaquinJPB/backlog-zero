@@ -27,7 +27,7 @@ Not a public catalogue or a social network: a private, friends-only logbook. Gam
 
 ## Capabilities and Constraints
 
-- Statuses: playing, finished, abandoned, backlog. Ratings are integers 1–10, entered as half stars and shown as the whole number out of 10.
+- Statuses: playing, finished, abandoned, backlog, wishlist (a game you want but don't have yet; it stays out of the played views). Only games you played (playing, finished, abandoned) carry a rating, a start date or the 100% mark. Ratings are integers 1–10, entered as half stars and shown as the whole number out of 10.
 - Pages: landing (public, for guests and signed-in users: a carousel of the 15 most hyped releases of the next 30 days, soonest first), game search, game page with the library form, library with status tabs, journal per year with filters, profile with stats, journal and library for any signed-in user at `/u/{username}` (guests are kept out), friends list (`/friends`), profile settings, username onboarding.
 - All user-facing strings are Spanish and live in `lang/es/*.php`.
 - Stack: Laravel 13 + Inertia 3 + React 19 + Tailwind 4. No UI component library.

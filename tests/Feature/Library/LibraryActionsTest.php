@@ -123,7 +123,7 @@ test('the database rejects invalid ratings, statuses and date order', function (
 })->with([
     'rating 11' => [['rating' => 11]],
     'rating 0' => [['rating' => 0]],
-    'unknown status' => [['status' => 'wishlist']],
+    'unknown status' => [['status' => 'dropped']],
     'start after finish' => [['started_on' => '2026-02-02', 'finished_on' => '2026-02-01']],
 ])->throws(QueryException::class);
 

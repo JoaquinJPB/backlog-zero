@@ -11,12 +11,15 @@ use stdClass;
 
 /**
  * Public, read-only aggregates over a user's library, for the Stats module
- * and the library tabs. "Played" means any status except backlog.
+ * and the library tabs. "Played" means any GameStatus::played() status.
  */
 final class LibraryStatsQuery
 {
     /**
-     * @return array<string, int> 'all' plus one key per status value
+     * Callers sum the statuses they mean by "all" (GameStatus::played(),
+     * GameStatus::inLibrary()), so there is no catch-all total here.
+     *
+     * @return array<string, int> one key per status value, zero when unused
      */
     public function countsByStatus(User $user): array
     {
@@ -26,7 +29,7 @@ final class LibraryStatsQuery
             ->groupBy('status')
             ->pluck('total', 'status');
 
-        $counts = ['all' => (int) $byStatus->sum()];
+        $counts = [];
 
         foreach (GameStatus::cases() as $case) {
             $counts[$case->value] = (int) ($byStatus[$case->value] ?? 0);

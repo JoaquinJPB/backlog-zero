@@ -1,10 +1,12 @@
 import type { GameSummary } from '@/types/games';
 
+// Mirrors App\Domain\Library\Enums\GameStatus, in case order.
 export const GAME_STATUSES = [
     'playing',
     'finished',
     'abandoned',
     'backlog',
+    'wishlist',
 ] as const;
 
 export type GameStatus = (typeof GAME_STATUSES)[number];
@@ -49,9 +51,29 @@ export interface PlatformOption {
     name: string;
 }
 
+// Mirrors App\Domain\Library\Enums\GameStatus::allowsFinishDate().
 export function allowsFinishDate(status: GameStatus): boolean {
     return status === 'finished' || status === 'abandoned';
 }
+
+// Mirrors App\Domain\Library\Enums\GameStatus::played(): games you actually
+// played (not the backlog, not the wishlist).
+export const PLAYED_STATUSES: readonly GameStatus[] = [
+    'playing',
+    'finished',
+    'abandoned',
+];
+
+export function isPlayed(status: GameStatus): boolean {
+    return PLAYED_STATUSES.includes(status);
+}
+
+// Mirrors App\Domain\Library\Enums\GameStatus::allowsCompletion(),
+// ::allowsRating() and ::allowsStartDate(): a game you haven't touched has no
+// 100%, no rating and no start date.
+export const allowsCompletion = isPlayed;
+export const allowsRating = isPlayed;
+export const allowsStartDate = isPlayed;
 
 // Mirrors App\Http\Resources\Library\PlayingNowResource.
 export interface PlayingNowCard {

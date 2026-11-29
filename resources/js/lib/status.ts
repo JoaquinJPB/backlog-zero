@@ -34,4 +34,12 @@ export const STATUS_INK: Record<GameStatus, StatusInk> = {
         border: 'border-lilac/45',
         dot: 'bg-lilac',
     },
+    // Wished games aren't yours yet: they recede into the violet grey the
+    // system already uses to close a list, instead of taking a lit ink.
+    wishlist: {
+        text: 'text-ink-muted',
+        bg: 'bg-ink-muted/12',
+        border: 'border-ink-muted/45',
+        dot: 'bg-ink-muted',
+    },
 };

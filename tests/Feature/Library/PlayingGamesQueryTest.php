@@ -40,14 +40,15 @@ test('nobody playing anything gives an empty list', function () {
     expect(app(PlayingGamesQuery::class)->forEveryone($this->viewer))->toBe([]);
 });
 
-test('only playing entries count; backlog, finished and abandoned are left out', function () {
+test('only playing entries count; backlog, wishlist, finished and abandoned are left out', function () {
     $player = User::factory()->create();
     $playing = LibraryEntry::factory()->playing()->for($player)->create();
     LibraryEntry::factory()->for($player)->create(['status' => GameStatus::Backlog]);
+    LibraryEntry::factory()->for($player)->create(['status' => GameStatus::Wishlist]);
     LibraryEntry::factory()->finished()->for($player)->create();
     LibraryEntry::factory()->for($player)->create(['status' => GameStatus::Abandoned]);
 
-    foreach ([GameStatus::Backlog, GameStatus::Abandoned] as $status) {
+    foreach ([GameStatus::Backlog, GameStatus::Wishlist, GameStatus::Abandoned] as $status) {
         LibraryEntry::factory()->for(User::factory()->create())->create(['status' => $status]);
     }
     LibraryEntry::factory()->finished()->for(User::factory()->create())->create();

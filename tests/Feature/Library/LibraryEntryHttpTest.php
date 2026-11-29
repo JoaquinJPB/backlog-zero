@@ -6,6 +6,7 @@ use App\Domain\Library\Enums\GameStatus;
 use App\Domain\Library\Models\LibraryEntry;
 use App\Domain\Users\Models\User;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -79,7 +80,7 @@ test('invalid entries are rejected with field errors', function (array $payload,
     expect(LibraryEntry::query()->count())->toBe(0);
 })->with([
     'missing status' => [[], 'status'],
-    'unknown status' => [['status' => 'wishlist'], 'status'],
+    'unknown status' => [['status' => 'dropped'], 'status'],
     'rating too high' => [['status' => 'playing', 'rating' => 11], 'rating'],
     'rating zero' => [['status' => 'playing', 'rating' => 0], 'rating'],
     'foreign platform' => [['status' => 'playing', 'platform_id' => 999_999], 'platform_id'],
@@ -88,6 +89,12 @@ test('invalid entries are rejected with field errors', function (array $payload,
     'finish date while playing' => [['status' => 'playing', 'finished_on' => '2026-11-01'], 'finished_on'],
     'finish before start' => [['status' => 'finished', 'started_on' => '2026-11-10', 'finished_on' => '2026-11-01'], 'finished_on'],
     '100% in the backlog' => [['status' => 'backlog', 'completed' => true], 'completed'],
+    '100% in the wishlist' => [['status' => 'wishlist', 'completed' => true], 'completed'],
+    'finish date while wished' => [['status' => 'wishlist', 'finished_on' => '2026-11-01'], 'finished_on'],
+    'rating in the backlog' => [['status' => 'backlog', 'rating' => 8], 'rating'],
+    'rating in the wishlist' => [['status' => 'wishlist', 'rating' => 8], 'rating'],
+    'start date in the backlog' => [['status' => 'backlog', 'started_on' => '2026-11-01'], 'started_on'],
+    'start date in the wishlist' => [['status' => 'wishlist', 'started_on' => '2026-11-01'], 'started_on'],
     '100% not a boolean' => [['status' => 'finished', 'completed' => 'yes please'], 'completed'],
     'future finish' => [['status' => 'finished', 'finished_on' => '2026-11-28'], 'finished_on'],
 ]);
@@ -124,6 +131,75 @@ test('owners can unmark 100% when they update their entry', function () {
 test('the database rejects a backlog entry at 100%', function () {
     LibraryEntry::factory()->for($this->user)->for($this->game)->create(['completed' => true]);
 })->throws(QueryException::class, 'library_entries_completed_played');
+
+test('the database rejects a wishlist entry at 100%', function () {
+    LibraryEntry::factory()->wishlist()->for($this->user)->for($this->game)->create(['completed' => true]);
+})->throws(QueryException::class, 'library_entries_completed_played');
+
+test('the database rejects a rating or a start date on unplayed entries', function (string $status, array $attributes, string $constraint) {
+    $entry = LibraryEntry::factory()->for($this->user)->for($this->game)->create(['status' => $status]);
+
+    // Raw update: skips the DTO and the Form Request, so only the CHECK is left.
+    expect(fn () => DB::table('library_entries')->where('id', $entry->id)->update($attributes))
+        ->toThrow(QueryException::class, $constraint);
+})->with([
+    'backlog rated' => ['backlog', ['rating' => 8], 'library_entries_rating_played'],
+    'wishlist rated' => ['wishlist', ['rating' => 8], 'library_entries_rating_played'],
+    'backlog started' => ['backlog', ['started_on' => '2026-11-01'], 'library_entries_started_played'],
+    'wishlist started' => ['wishlist', ['started_on' => '2026-11-01'], 'library_entries_started_played'],
+]);
+
+test('empty rating and start date are accepted on unplayed entries', function (string $status, mixed $startedOn) {
+    $this->actingAs($this->user)
+        ->post(route('library.store', $this->game), ['status' => $status, 'rating' => null, 'started_on' => $startedOn])
+        ->assertSessionHasNoErrors();
+
+    $entry = LibraryEntry::query()->sole();
+    expect($entry->rating)->toBeNull()
+        ->and($entry->started_on)->toBeNull();
+})->with([
+    'backlog, blank date' => ['backlog', ''],
+    'backlog, null date' => ['backlog', null],
+    'wishlist, blank date' => ['wishlist', ''],
+]);
+
+test('rating and start date on an unplayed entry get Spanish messages', function () {
+    $this->actingAs($this->user)
+        ->post(route('library.store', $this->game), ['status' => 'backlog', 'rating' => 8, 'started_on' => '2026-11-01'])
+        ->assertSessionHasErrors([
+            'rating' => __('validation.library.rating_not_allowed'),
+            'started_on' => __('validation.library.start_date_not_allowed'),
+        ]);
+});
+
+test('an unknown status only reports the status error', function () {
+    $this->actingAs($this->user)
+        ->post(route('library.store', $this->game), ['status' => 'dropped', 'rating' => 8, 'started_on' => '2026-11-01', 'finished_on' => '2026-11-02', 'completed' => true])
+        ->assertSessionHasErrors('status')
+        ->assertSessionDoesntHaveErrors(['rating', 'started_on', 'completed', 'finished_on']);
+});
+
+test('a user wishes for a game and sees it on the game page', function () {
+    $this->actingAs($this->user)
+        ->post(route('library.store', $this->game), ['status' => 'wishlist'])
+        ->assertRedirect(route('games.show', $this->game))
+        ->assertInertiaFlash('success', __('ui.library.added'));
+
+    expect(LibraryEntry::query()->sole()->status)->toBe(GameStatus::Wishlist);
+
+    $this->get(route('games.show', $this->game))
+        ->assertInertia(fn (Assert $page) => $page->where('library.entry.status', 'wishlist'));
+});
+
+test('owners can move an entry to the wishlist', function () {
+    $entry = LibraryEntry::factory()->for($this->user)->for($this->game)->create(['status' => 'backlog']);
+
+    $this->actingAs($this->user)
+        ->patch(route('library.update', $entry), ['status' => 'wishlist'])
+        ->assertSessionHasNoErrors();
+
+    expect($entry->fresh()?->status)->toBe(GameStatus::Wishlist);
+});
 
 test('a platform listed for another game is not accepted', function () {
     $other = Platform::factory()->create();

@@ -38,6 +38,7 @@ test('only finished or abandoned games can have a finish date', function (GameSt
     'abandoned' => [GameStatus::Abandoned, true],
     'playing' => [GameStatus::Playing, false],
     'backlog' => [GameStatus::Backlog, false],
+    'wishlist' => [GameStatus::Wishlist, false],
 ]);
 
 test('only played games can be at 100%', function (GameStatus $status, bool $allowed) {
@@ -51,7 +52,41 @@ test('only played games can be at 100%', function (GameStatus $status, bool $all
     'playing' => [GameStatus::Playing, true],
     'abandoned' => [GameStatus::Abandoned, true],
     'backlog' => [GameStatus::Backlog, false],
+    'wishlist' => [GameStatus::Wishlist, false],
 ]);
+
+test('only played games can be rated', function (GameStatus $status, bool $allowed) {
+    $build = fn () => new LibraryEntryData(status: $status, rating: 7);
+
+    $allowed
+        ? expect($build()->toAttributes()['rating'])->toBe(7)
+        : expect($build)->toThrow(InvalidArgumentException::class, "can't be rated");
+})->with([
+    'playing' => [GameStatus::Playing, true],
+    'finished' => [GameStatus::Finished, true],
+    'abandoned' => [GameStatus::Abandoned, true],
+    'backlog' => [GameStatus::Backlog, false],
+    'wishlist' => [GameStatus::Wishlist, false],
+]);
+
+test('only played games can have a start date', function (GameStatus $status, bool $allowed) {
+    $build = fn () => new LibraryEntryData(status: $status, startedOn: CarbonImmutable::parse('2026-01-05'));
+
+    $allowed
+        ? expect($build()->toAttributes()['started_on'])->toBe('2026-01-05')
+        : expect($build)->toThrow(InvalidArgumentException::class, "can't have a start date");
+})->with([
+    'playing' => [GameStatus::Playing, true],
+    'finished' => [GameStatus::Finished, true],
+    'abandoned' => [GameStatus::Abandoned, true],
+    'backlog' => [GameStatus::Backlog, false],
+    'wishlist' => [GameStatus::Wishlist, false],
+]);
+
+test('an unplayed game without rating or dates is valid', function (GameStatus $status) {
+    expect((new LibraryEntryData(status: $status))->toAttributes())
+        ->toMatchArray(['rating' => null, 'started_on' => null, 'finished_on' => null, 'completed' => false]);
+})->with([GameStatus::Backlog, GameStatus::Wishlist]);
 
 test('the start date cannot be after the finish date', function () {
     new LibraryEntryData(
@@ -62,5 +97,5 @@ test('the start date cannot be after the finish date', function () {
 })->throws(InvalidArgumentException::class, 'Start date');
 
 test('status values match the database check constraint', function () {
-    expect(GameStatus::values())->toBe(['playing', 'finished', 'abandoned', 'backlog']);
+    expect(GameStatus::values())->toBe(['playing', 'finished', 'abandoned', 'backlog', 'wishlist']);
 });
