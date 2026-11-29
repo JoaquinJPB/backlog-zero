@@ -30,7 +30,12 @@ export interface UpcomingGame {
     slug: string;
     name: string;
     cover_image_id: string | null;
-    /** Local calendar date, 'YYYY-MM-DD'. */
+    /** IGDB's release day as a UTC calendar date, 'YYYY-MM-DD'. */
     release_date: string;
+    /**
+     * Whole days from today (in the users' timezone, `app.user_timezone`)
+     * to the release; 0 = out today, never negative.
+     */
+    days_until: number;
     platforms: string[];
 }

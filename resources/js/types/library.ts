@@ -91,3 +91,15 @@ export interface PlayingNowCard {
         cover_image_id: string | null;
     }>;
 }
+
+// Mirrors App\Http\Resources\Library\UpcomingWishlistGameResource.
+export interface UpcomingWishlistGame {
+    slug: string;
+    name: string;
+    cover_image_id: string | null;
+    /** YYYY-MM-DD: IGDB's UTC day, a plain calendar date. */
+    release_date: string;
+    /** Whole days from today in the users' timezone, 0 (out today) to 90.
+     * Computed by the server; don't recompute it in the browser. */
+    days_until: number;
+}

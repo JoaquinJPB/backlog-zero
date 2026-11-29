@@ -17,7 +17,7 @@ return [
         'upcoming' => [
             'title' => 'Próximos estrenos',
             'subtitle' => 'Lo más esperado de los próximos 30 días, según IGDB.',
-            'countdown' => '{0} Sale hoy|{1} Sale mañana|[2,*] En :count días',
+            'countdown' => '{0} Sale hoy|{1} Mañana|[2,*] En :count días',
             'previous' => 'Ver estrenos anteriores',
             'next' => 'Ver más estrenos',
             'empty' => 'Todavía no hay estrenos que mostrar. Vuelve en un rato.',
@@ -30,6 +30,13 @@ return [
             'position' => ':current/:total',
             'showing' => 'Juego :current de :total: :name',
             'cta_title' => '¿A qué juegas?',
+        ],
+        'wishlist' => [
+            'title' => 'Deseados en camino',
+            'subtitle' => 'Los juegos que quieres y salen en los próximos 90 días.',
+            'countdown' => '{0} Sale hoy|{1} Mañana|[2,*] En :count días',
+            'previous' => 'Ver deseados anteriores',
+            'next' => 'Ver más deseados',
         ],
     ],
 

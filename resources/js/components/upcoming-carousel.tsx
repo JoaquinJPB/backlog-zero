@@ -1,48 +1,13 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { useId } from 'react';
 import GameCover from '@/components/game-cover';
+import ReleaseDate from '@/components/release-date';
 import StripArrows from '@/components/strip-arrows';
 import { useTranslation } from '@/lib/i18n';
 import { useScrollStrip } from '@/lib/scroll-strip';
 import { cn } from '@/lib/utils';
 import { show } from '@/routes/games';
 import type { UpcomingGame } from '@/types/games';
-
-const DAY_MS = 86_400_000;
-
-/**
- * 'YYYY-MM-DD' as a local calendar date. `new Date('YYYY-MM-DD')` parses as
- * UTC midnight, which is the day before west of Greenwich.
- */
-function parseLocalDate(date: string): Date {
-    const [year, month, day] = date.split('-').map(Number);
-
-    return new Date(year, month - 1, day);
-}
-
-/** Whole days from today (local) to the date; never negative. */
-function daysUntil(date: string): number {
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-    // Rounding absorbs the 23/25 h days around a DST change.
-    return Math.max(
-        0,
-        Math.round((parseLocalDate(date).getTime() - today.getTime()) / DAY_MS),
-    );
-}
-
-/** "vie, 5 dic", with the day numeral split out so it can be set as a score. */
-function releaseDateParts(
-    date: string,
-    locale: string,
-): Intl.DateTimeFormatPart[] {
-    return new Intl.DateTimeFormat(locale, {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-    }).formatToParts(parseLocalDate(date));
-}
 
 /**
  * The server picks the most hyped releases; the strip reads as a calendar,
@@ -135,8 +100,7 @@ export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
 
 function UpcomingCard({ game }: { game: UpcomingGame }) {
     const { tc } = useTranslation();
-    const { locale } = usePage().props;
-    const days = daysUntil(game.release_date);
+    const days = game.days_until;
 
     return (
         <li className="w-36 shrink-0 snap-start sm:w-40 lg:w-44">
@@ -162,18 +126,7 @@ function UpcomingCard({ game }: { game: UpcomingGame }) {
                     {game.name}
                 </p>
                 <p className="mt-1 text-xs text-ink-muted">
-                    <time dateTime={game.release_date}>
-                        {releaseDateParts(game.release_date, locale).map(
-                            (part, i) =>
-                                part.type === 'day' ? (
-                                    <span key={i} className="font-score">
-                                        {part.value}
-                                    </span>
-                                ) : (
-                                    part.value
-                                ),
-                        )}
-                    </time>
+                    <ReleaseDate date={game.release_date} />
                 </p>
                 {game.platforms.length > 0 && (
                     <p className="mt-0.5 truncate text-xs text-ink-faint">
