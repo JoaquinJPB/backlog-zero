@@ -218,10 +218,13 @@ export default function LibraryEntryForm({
                 )}
 
                 {/* Only played games have dates (the end date needs a
-                    played status too, so the whole row goes). */}
+                    played status too, so the whole row goes). Each cell
+                    rises on its own, not the row: from an unplayed status
+                    both cells appear together, and a rising row would add
+                    its 6px to the end date's. */}
                 {allowsStartDate(form.data.status) && (
-                    <div className="grid animate-rise gap-5 sm:grid-cols-2">
-                        <div>
+                    <div className="grid gap-5 sm:grid-cols-2">
+                        <div className="animate-rise">
                             <label htmlFor="started_on" className={labelClass}>
                                 {t('library.started_on_label')}
                             </label>

@@ -61,8 +61,9 @@ export default function LibraryPage({
     };
     const tabsRef = useRef<HTMLElement>(null);
 
-    // On phones the tabs scroll sideways: bring the current one into view
-    // (horizontally only, so the page itself never jumps).
+    // Below lg the tabs scroll sideways (seven pills wrap into an orphan
+    // row on tablets): bring the current one into view, horizontally only
+    // so the page never jumps, clear of the nav's gutter padding.
     useEffect(() => {
         const nav = tabsRef.current;
         const current = nav?.querySelector<HTMLElement>(
@@ -77,7 +78,9 @@ export default function LibraryPage({
         const tabBox = current.getBoundingClientRect();
 
         if (tabBox.left < navBox.left || tabBox.right > navBox.right) {
-            nav.scrollLeft += tabBox.left - navBox.left - 16;
+            const gutter = parseFloat(getComputedStyle(nav).paddingLeft);
+
+            nav.scrollLeft += tabBox.left - navBox.left - gutter;
         }
     }, [status, completed]);
 
@@ -152,7 +155,7 @@ export default function LibraryPage({
 
             <nav
                 ref={tabsRef}
-                className="-mx-4 mt-5 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-1 sm:-mx-1 sm:flex-wrap sm:px-1"
+                className="-mx-4 mt-5 flex [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain px-4 py-1 sm:-mx-6 sm:px-6 lg:-mx-1 lg:flex-wrap lg:px-1"
                 aria-label={t('library.status_label')}
             >
                 {tabs.map((tab) => (
