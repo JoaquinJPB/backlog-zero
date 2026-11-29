@@ -1,18 +1,14 @@
 import { Link, usePage } from '@inertiajs/react';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useId } from 'react';
 import GameCover from '@/components/game-cover';
-import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
+import StripArrows from '@/components/strip-arrows';
 import { useTranslation } from '@/lib/i18n';
-import { buttonClass } from '@/lib/ui';
+import { useScrollStrip } from '@/lib/scroll-strip';
 import { cn } from '@/lib/utils';
 import { show } from '@/routes/games';
 import type { UpcomingGame } from '@/types/games';
 
 const DAY_MS = 86_400_000;
-/** Share of the visible width one button press scrolls. */
-const PAGE_FRACTION = 0.85;
-/** Sub-pixel slack so a fully scrolled row counts as the end. */
-const EDGE_SLACK = 2;
 
 /**
  * 'YYYY-MM-DD' as a local calendar date. `new Date('YYYY-MM-DD')` parses as
@@ -48,15 +44,6 @@ function releaseDateParts(
     }).formatToParts(parseLocalDate(date));
 }
 
-// aria-disabled instead of disabled: a disabled button drops keyboard
-// focus to <body> when the strip reaches an end.
-const EDGE_BUTTON_CLASS =
-    'size-10 px-0 aria-disabled:pointer-events-none aria-disabled:opacity-45';
-
-function prefersReducedMotion(): boolean {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
 /**
  * The server picks the most hyped releases; the strip reads as a calendar,
  * so they are shown soonest first. 'YYYY-MM-DD' sorts as plain text, and
@@ -82,58 +69,17 @@ function byReleaseDate(games: UpcomingGame[]): UpcomingGame[] {
 export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
     const { t } = useTranslation();
     const headingId = useId();
-    const scrollerRef = useRef<HTMLOListElement>(null);
-    const [canPrev, setCanPrev] = useState(false);
-    const [canNext, setCanNext] = useState(false);
-
-    const updateEdges = useCallback(() => {
-        const el = scrollerRef.current;
-
-        if (el === null) {
-            return;
-        }
-
-        setCanPrev(el.scrollLeft > EDGE_SLACK);
-        setCanNext(
-            el.scrollLeft + el.clientWidth < el.scrollWidth - EDGE_SLACK,
-        );
-    }, []);
-
-    useEffect(() => {
-        const el = scrollerRef.current;
-
-        if (el === null) {
-            return;
-        }
-
-        updateEdges();
-        el.addEventListener('scroll', updateEdges, { passive: true });
-        const observer = new ResizeObserver(updateEdges);
-        observer.observe(el);
-
-        return () => {
-            el.removeEventListener('scroll', updateEdges);
-            observer.disconnect();
-        };
-    }, [updateEdges, games.length]);
-
-    const page = (direction: -1 | 1) => {
-        const el = scrollerRef.current;
-
-        if (el === null) {
-            return;
-        }
-
-        el.scrollBy({
-            left: direction * el.clientWidth * PAGE_FRACTION,
-            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        });
-    };
+    const {
+        ref: scrollerRef,
+        canPrev,
+        canNext,
+        page,
+    } = useScrollStrip<HTMLOListElement>(games.length);
 
     const heading = (
-        <h1 id={headingId} className="font-label text-sm text-ink-muted">
+        <h2 id={headingId} className="font-label text-sm text-ink-muted">
             {t('welcome.upcoming.title')}
-        </h1>
+        </h2>
     );
 
     // Nothing stored in the window yet (e.g. before the first sync); say so
@@ -166,34 +112,13 @@ export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
                         {t('welcome.upcoming.subtitle')}
                     </p>
                 </div>
-                <div className="flex shrink-0 gap-1">
-                    <button
-                        type="button"
-                        onClick={() => canPrev && page(-1)}
-                        aria-disabled={!canPrev}
-                        aria-label={t('welcome.upcoming.previous')}
-                        className={buttonClass(
-                            'secondary',
-                            'sm',
-                            EDGE_BUTTON_CLASS,
-                        )}
-                    >
-                        <ChevronLeftIcon className="size-5" />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => canNext && page(1)}
-                        aria-disabled={!canNext}
-                        aria-label={t('welcome.upcoming.next')}
-                        className={buttonClass(
-                            'secondary',
-                            'sm',
-                            EDGE_BUTTON_CLASS,
-                        )}
-                    >
-                        <ChevronRightIcon className="size-5" />
-                    </button>
-                </div>
+                <StripArrows
+                    canPrev={canPrev}
+                    canNext={canNext}
+                    onPage={page}
+                    previousLabel={t('welcome.upcoming.previous')}
+                    nextLabel={t('welcome.upcoming.next')}
+                />
             </div>
 
             <ol
