@@ -14,6 +14,14 @@ The project owner started it; **friends now contribute through GitHub**. These r
 - Small, focused commits with Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`, `ci:`, `docs:`). **No `Co-Authored-By` / Claude attribution trailer.**
 - **Never push or force-push unless the person asks.** With several contributors, work on a **feature branch and open a PR** to `main`; don't push straight to `main`. CI must be green before merging.
 - Before saying a task is done: `sail composer test`, `sail npm run check` and `sail npm run types:check` pass, and new behavior has tests.
+- **Claude sessions: every request that changes code goes through the project subagents** (see "Claude Code setup"). This is a standing request from the owner: delegate without asking first, whatever the size of the change. The main session plans, routes, passes each agent the context it needs and checks the results; it doesn't write the code itself.
+    1. **Implement** with the agent that owns the area: `backend` for PHP, migrations, routes, jobs and commands; `frontend` for pages, components, styles and `lang/es` strings. A change touching both runs `backend` first, then `frontend` with the resulting API (routes, props, types).
+    2. **Tests**: `test-writer` adds or fixes the Pest tests for the new behavior if the implementing agent didn't.
+    3. **Checks**: `sail composer test`, `sail npm run check` and `sail npm run types:check` pass.
+    4. **Docs**: the main session itself (no subagent: it already knows what changed and why) updates the Markdown the change made stale, without asking: this file ("What exists" + its status date, header links, roadmap, gotchas, commands), `README.md` (setup, env var table), `DESIGN.md` / `PRODUCT.md` for visual or product changes. Then `sail npm run check:fix`. Skip it when nothing documented changed.
+    5. **Review, always last**: `api-contract` if routes, controllers, Form Requests, Resources, enums or `resources/js/types` changed, then `code-reviewer` on the diff, before saying it's done or committing. Report the findings and send the CRITICAL/HIGH fixes back to the owning agent (ask before larger fixes).
+
+    Docs-only changes (Markdown, comments) are exempt.
 
 ## Environment
 
