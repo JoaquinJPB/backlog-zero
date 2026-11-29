@@ -18,7 +18,8 @@ The project owner started it; **friends now contribute through GitHub**. These r
     1. **Implement** with the agent that owns the area: `backend` for PHP, migrations, routes, jobs and commands; `frontend` for pages, components, styles and `lang/es` strings. A change touching both runs `backend` first, then `frontend` with the resulting API (routes, props, types).
     2. **Tests**: `test-writer` adds or fixes the Pest tests for the new behavior if the implementing agent didn't.
     3. **Checks**: `sail composer test`, `sail npm run check` and `sail npm run types:check` pass.
-    4. **Review, always last**: `api-contract` if routes, controllers, Form Requests, Resources, enums or `resources/js/types` changed, then `code-reviewer` on the diff, before saying it's done or committing. Report the findings and send the CRITICAL/HIGH fixes back to the owning agent (ask before larger fixes).
+    4. **Docs**: the main session itself (no subagent: it already knows what changed and why) updates the Markdown the change made stale, without asking: this file ("What exists" + its status date, header links, roadmap, gotchas, commands), `README.md` (setup, env var table), `DESIGN.md` / `PRODUCT.md` for visual or product changes. Then `sail npm run check:fix`. Skip it when nothing documented changed.
+    5. **Review, always last**: `api-contract` if routes, controllers, Form Requests, Resources, enums or `resources/js/types` changed, then `code-reviewer` on the diff, before saying it's done or committing. Report the findings and send the CRITICAL/HIGH fixes back to the owning agent (ask before larger fixes).
 
     Docs-only changes (Markdown, comments) are exempt.
 
