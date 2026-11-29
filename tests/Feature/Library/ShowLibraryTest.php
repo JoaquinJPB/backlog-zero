@@ -28,7 +28,7 @@ test('the library lists only my entries, most recently updated first', function 
             ->has('entries', 2)
             ->where('entries.0.id', $newer->id)
             ->where('entries.1.id', $older->id)
-            ->where('counts', ['all' => 2, 'playing' => 1, 'finished' => 1, 'abandoned' => 0, 'backlog' => 0, 'completed' => 0])
+            ->where('counts', ['all' => 2, 'playing' => 1, 'finished' => 1, 'abandoned' => 0, 'backlog' => 0, 'wishlist' => 0, 'completed' => 0])
         );
 });
 
@@ -43,6 +43,20 @@ test('the unfiltered library leaves out the backlog', function () {
             ->where('entries.0.id', $playing->id)
             ->where('counts.all', 1)
             ->where('counts.backlog', 1)
+        );
+});
+
+test('the unfiltered library leaves out the wishlist', function () {
+    $playing = LibraryEntry::factory()->playing()->for($this->user)->create();
+    LibraryEntry::factory()->for($this->user)->wishlist()->create();
+
+    $this->actingAs($this->user)
+        ->get(route('library.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('entries', 1)
+            ->where('entries.0.id', $playing->id)
+            ->where('counts.all', 1)
+            ->where('counts.wishlist', 1)
         );
 });
 
@@ -77,6 +91,24 @@ test('the backlog tab still lists backlog games', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->has('entries', 1)
             ->where('entries.0.id', $backlog->id)
+        );
+});
+
+test('the wishlist tab lists only wished games', function () {
+    $wished = LibraryEntry::factory()->for($this->user)->wishlist()->create();
+    LibraryEntry::factory()->playing()->for($this->user)->create();
+    LibraryEntry::factory()->for($this->user)->create(['status' => 'backlog']);
+    LibraryEntry::factory()->for(User::factory())->wishlist()->create(); // someone else's
+
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['status' => 'wishlist']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('status', 'wishlist')
+            ->has('entries', 1)
+            ->where('entries.0.id', $wished->id)
+            ->where('counts.wishlist', 1)
+            ->where('counts.all', 1)
         );
 });
 
@@ -122,7 +154,7 @@ test('the library can be filtered by status', function () {
 
 test('unknown status filters are rejected', function () {
     $this->actingAs($this->user)
-        ->get(route('library.index', ['status' => 'wishlist']))
+        ->get(route('library.index', ['status' => 'dropped']))
         ->assertSessionHasErrors('status');
 });
 
@@ -171,7 +203,7 @@ test("someone else's library shows that user's entries, not the viewer's", funct
             ])
             ->has('entries', 1)
             ->where('entries.0.id', $mine->id)
-            ->where('counts', ['all' => 1, 'playing' => 0, 'finished' => 1, 'abandoned' => 0, 'backlog' => 0, 'completed' => 0])
+            ->where('counts', ['all' => 1, 'playing' => 0, 'finished' => 1, 'abandoned' => 0, 'backlog' => 0, 'wishlist' => 0, 'completed' => 0])
         );
 });
 

@@ -38,7 +38,7 @@ class SaveLibraryEntryRequest extends FormRequest
             'nullable',
             'date_format:'.self::DATE_FORMAT,
             'before_or_equal:today',
-            Rule::prohibitedIf(fn (): bool => ! ($this->status()?->allowsFinishDate() ?? false)),
+            Rule::prohibitedIf(fn (): bool => ! ($this->status()?->allowsFinishDate() ?? true)),
         ];
 
         if ($this->filled('started_on')) {
@@ -47,7 +47,12 @@ class SaveLibraryEntryRequest extends FormRequest
 
         return [
             'status' => ['required', Rule::enum(GameStatus::class)],
-            'rating' => ['nullable', 'integer', 'between:'.LibraryEntryData::MIN_RATING.','.LibraryEntryData::MAX_RATING],
+            'rating' => [
+                'nullable',
+                'integer',
+                'between:'.LibraryEntryData::MIN_RATING.','.LibraryEntryData::MAX_RATING,
+                Rule::prohibitedIf(fn (): bool => ! ($this->status()?->allowsRating() ?? true)),
+            ],
             'completed' => [
                 'boolean',
                 Rule::prohibitedIf(fn (): bool => $this->boolean('completed') && ! ($this->status()?->allowsCompletion() ?? true)),
@@ -57,7 +62,12 @@ class SaveLibraryEntryRequest extends FormRequest
                 'integer',
                 Rule::exists('game_platform', 'platform_id')->where('game_id', $this->game()->id),
             ],
-            'started_on' => ['nullable', 'date_format:'.self::DATE_FORMAT, 'before_or_equal:today'],
+            'started_on' => [
+                'nullable',
+                'date_format:'.self::DATE_FORMAT,
+                'before_or_equal:today',
+                Rule::prohibitedIf(fn (): bool => ! ($this->status()?->allowsStartDate() ?? true)),
+            ],
             'finished_on' => $finishedOn,
         ];
     }
@@ -68,6 +78,8 @@ class SaveLibraryEntryRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'rating.prohibited' => __('validation.library.rating_not_allowed'),
+            'started_on.prohibited' => __('validation.library.start_date_not_allowed'),
             'finished_on.prohibited' => __('validation.library.finish_date_not_allowed'),
             'completed.prohibited' => __('validation.library.completed_not_allowed'),
         ];

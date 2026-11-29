@@ -53,13 +53,43 @@ test('counts every status and finished games per year', function () {
         ->and($stats->finishedPerYear)->toBe([2026 => 2, 2024 => 1]);
 });
 
-test('the average and histogram use rated games that were played, not the backlog', function () {
+test('wished games are not part of the library count, the backlog is', function () {
+    entryFor($this->user, 'finished');
+    entryFor($this->user, 'backlog');
+    entryFor($this->user, 'wishlist');
+    entryFor($this->user, 'wishlist');
+
+    $stats = app(BuildProfileStatsAction::class)->execute($this->user);
+
+    expect($stats->libraryCount)->toBe(2)
+        ->and($stats->backlogCount)->toBe(1)
+        ->and($stats->finishedCount)->toBe(1);
+});
+
+test('wished games stay out of top platforms, genres and played games', function () {
+    $ps5 = Platform::factory()->create(['name' => 'PlayStation 5']);
+    $rpg = Genre::factory()->create(['name' => 'Role-playing (RPG)']);
+    $wished = Game::factory()->create();
+    $wished->genres()->attach($rpg);
+
+    entryFor($this->user, 'wishlist', [
+        'game_id' => $wished->id,
+        'platform_id' => $ps5->id,
+    ]);
+
+    $stats = app(BuildProfileStatsAction::class)->execute($this->user);
+
+    expect($stats->topPlatforms)->toBe([])
+        ->and($stats->topGenres)->toBe([])
+        ->and(app(LibraryStatsQuery::class)->played($this->user, perPage: 10)->total())->toBe(0);
+});
+
+test('the average and histogram count every rated game, skipping unrated ones', function () {
     entryFor($this->user, 'finished', ['rating' => 10]);
     entryFor($this->user, 'finished', ['rating' => 7]);
     entryFor($this->user, 'abandoned', ['rating' => 2]);
     entryFor($this->user, 'playing', ['rating' => 7]);
     entryFor($this->user, 'finished'); // unrated
-    entryFor($this->user, 'backlog', ['rating' => 1]);
 
     $stats = app(BuildProfileStatsAction::class)->execute($this->user);
 

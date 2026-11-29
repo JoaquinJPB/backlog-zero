@@ -29,6 +29,14 @@ final readonly class LibraryEntryData
             throw new InvalidArgumentException('Rating must be between 1 and 10.');
         }
 
+        if ($rating !== null && ! $status->allowsRating()) {
+            throw new InvalidArgumentException("A {$status->value} game can't be rated.");
+        }
+
+        if ($startedOn !== null && ! $status->allowsStartDate()) {
+            throw new InvalidArgumentException("A {$status->value} game can't have a start date.");
+        }
+
         if ($finishedOn !== null && ! $status->allowsFinishDate()) {
             throw new InvalidArgumentException("A {$status->value} game can't have a finish date.");
         }
