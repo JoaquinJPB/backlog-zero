@@ -15,3 +15,12 @@ test('the release date is sent as YYYY-MM-DD', function () {
 
     expect((new UpcomingGameResource($game))->resolve(Request::create('/'))['release_date'])->toBe('2026-12-04');
 });
+
+test('days until is never negative when the users\' midnight passes after the list was read', function () {
+    // Listed as out today on 1 December, resolved once Madrid is already on 2 December.
+    config(['app.user_timezone' => 'Europe/Madrid']);
+    $this->travelTo('2026-12-01 23:30:00');
+    $game = Game::factory()->create(['first_release_date' => '2026-12-01']);
+
+    expect((new UpcomingGameResource($game))->resolve(Request::create('/'))['days_until'])->toBe(0);
+});

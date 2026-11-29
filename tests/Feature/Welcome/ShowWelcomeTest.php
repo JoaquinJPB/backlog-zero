@@ -5,6 +5,7 @@ use App\Domain\Games\Actions\SyncUpcomingGamesAction;
 use App\Domain\Games\Jobs\SyncUpcomingGamesJob;
 use App\Domain\Games\Models\Game;
 use App\Domain\Games\Models\Platform;
+use App\Domain\Games\Queries\UpcomingGamesQuery;
 use App\Domain\Users\Models\User;
 use Illuminate\Bus\UniqueLock;
 use Illuminate\Support\Facades\Cache;
@@ -51,6 +52,7 @@ test('the landing lists upcoming releases from the local catalog', function () {
                 'name' => 'Hollow Crown: Ashes of Veyra',
                 'cover_image_id' => 'co9zq4',
                 'release_date' => '2026-12-04',
+                'days_until' => 3,
                 // Sorted by platform name; the name stands in for a missing abbreviation.
                 'platforms' => ['Arcade', 'PS5'],
             ]])
@@ -78,6 +80,7 @@ test('games without a cover or platforms still render', function () {
                 'name' => 'Quiet Harbor',
                 'cover_image_id' => null,
                 'release_date' => '2026-12-30',
+                'days_until' => 29,
                 'platforms' => [],
             ]])
         );
@@ -116,6 +119,25 @@ test('the landing leaves out past releases, far releases and DLC', function () {
     $this->get(route('home'))
         ->assertInertia(fn (Assert $page) => $page->where('upcoming', []));
 });
+
+test('upcoming releases carry whole days until release in the users\' timezone', function (string $now, string $releaseDate, int $days) {
+    markUpcomingAsSynced();
+    config(['app.user_timezone' => 'Europe/Madrid']);
+    $this->travelTo($now);
+    Game::factory()->create(['game_type_id' => 0, 'first_release_date' => $releaseDate]);
+
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('upcoming', 1)
+            ->where('upcoming.0.days_until', $days)
+        );
+})->with([
+    'out today' => ['2026-12-01 12:00:00', '2026-12-01', 0],
+    'tomorrow, late in the day' => ['2026-12-01 22:59:00', '2026-12-02', 1],
+    // 23:30 UTC is already 2 December in Madrid: tomorrow (UTC) is out today.
+    'past midnight in Madrid' => ['2026-12-01 23:30:00', '2026-12-02', 0],
+    'last day of the window' => ['2026-12-01 12:00:00', '2026-12-31', UpcomingGamesQuery::WINDOW_DAYS],
+]);
 
 test('the landing is public for guests and signed-in users', function (bool $signedIn) {
     markUpcomingAsSynced();
