@@ -200,7 +200,7 @@ The system refuses the category default of a cover grid on blue-grey slate with 
 **Key Characteristics:**
 
 - Dark cabinet ground (#110f18) with two raised layers and violet-tinted hairline rules.
-- One ink per status: gold finished, cyan playing, red abandoned, lilac backlog.
+- One ink per status: gold finished, cyan playing, red abandoned, lilac backlog, muted grey wishlist.
 - Ratings shown as whole score numerals out of 10 in the status ink (five stars is 10, four and a half is 9).
 - Ruled rows, ordinals and big figures instead of cards and stat tiles.
 - Anybody wide/heavy for display and every number; Hanken Grotesk for all UI text.
@@ -226,6 +226,7 @@ A violet-black cabinet with violet-tinted inks, lit by four status inks that eac
 - **Tilt Red** (#ff6464): abandoned games (strike-through, stamp, journal figure, checkbox accent), errors, invalid field borders, the danger button.
 - **Pale Red** (#ffb3b3): text of the error flash on a 10% red wash.
 - **Backlog Lilac** (#ab9dff): the "backlog" status only.
+- **Muted Ink** (#aaa3c6): as a status ink, the "wishlist" status only — a game you want but don't own yet withdraws instead of taking a colour, and the four colour inks each already have exactly one job.
 
 ### Chart
 
