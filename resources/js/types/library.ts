@@ -52,3 +52,20 @@ export interface PlatformOption {
 export function allowsFinishDate(status: GameStatus): boolean {
     return status === 'finished' || status === 'abandoned';
 }
+
+// Mirrors App\Http\Resources\Library\PlayingNowResource.
+export interface PlayingNowCard {
+    user: {
+        id: number;
+        username: string;
+        name: string;
+        avatar_url: string | null;
+    };
+    /** 1 to 5, most recently started first; never empty (users playing
+     * nothing get no card). */
+    games: Array<{
+        slug: string;
+        name: string;
+        cover_image_id: string | null;
+    }>;
+}

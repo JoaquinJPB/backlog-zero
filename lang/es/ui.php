@@ -22,6 +22,15 @@ return [
             'next' => 'Ver más estrenos',
             'empty' => 'Todavía no hay estrenos que mostrar. Vuelve en un rato.',
         ],
+        'playing' => [
+            'title' => 'A qué juega la gente',
+            'previous' => 'Ver anteriores',
+            'next' => 'Ver a más gente',
+            'next_game' => 'Ver el siguiente juego de @:username (:current/:total)',
+            'position' => ':current/:total',
+            'showing' => 'Juego :current de :total: :name',
+            'cta_title' => '¿A qué juegas?',
+        ],
     ],
 
     'nav' => [
