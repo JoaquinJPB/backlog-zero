@@ -5,6 +5,7 @@ namespace App\Domain\Games\Queries;
 use App\Domain\Games\Actions\SyncUpcomingGamesAction;
 use App\Domain\Games\Models\Game;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -69,6 +70,25 @@ final class UpcomingGamesQuery
         return CarbonImmutable::parse(
             CarbonImmutable::now(is_string($userTimezone) ? $userTimezone : null)->toDateString(),
         );
+    }
+
+    /**
+     * Whole calendar days from today() to a release date (0 = out today).
+     * Only the date part is used: the stored value is IGDB's UTC day, read
+     * as a plain day at midnight in the app timezone like today().
+     *
+     * Never negative. Lists are filtered with today() when the query runs and
+     * resources call this a moment later; if the users' midnight falls in
+     * between, a game listed as "out today" would otherwise come out as -1.
+     * It was released and is still on the list, so 0 is the honest answer.
+     *
+     * @return int<0, max>
+     */
+    public static function daysUntil(CarbonInterface $releaseDate): int
+    {
+        $day = CarbonImmutable::parse($releaseDate->toDateString());
+
+        return max(0, (int) self::today()->diffInDays($day, false));
     }
 
     /**
