@@ -14,8 +14,10 @@ import type { User } from '@/types/auth';
 import type { PlayingNowCard } from '@/types/library';
 
 // One card is a 72px row: a 40×56 cover plus 8px padding top and bottom.
+// 280px wide so titles survive the "1/3 ›" button; on narrow phones it gives
+// way so a slice of the next card still shows (4rem = 16px edge + 12px gap + 36px of the next card).
 const CARD_CLASS =
-    'flex h-18 w-60 items-center gap-3.5 rounded-lg border py-2 pr-1.5 pl-2';
+    'flex h-18 w-[min(17.5rem,calc(100vw-4rem))] items-center gap-3.5 rounded-lg border py-2 pr-1.5 pl-2';
 
 // The avatar sits on the cover's bottom-right corner, cut out of it by a
 // ring in the card's own fill.
