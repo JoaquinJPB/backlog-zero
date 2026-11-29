@@ -40,6 +40,17 @@ Las skills de diseño del proyecto vienen de tres fuentes: [Impeccable](https://
 - Valoraciones: cinco medias estrellas, mostradas siempre como entero sobre 10 (`star-rating.tsx`). Portadas de IGDB por `image_id` con `@/lib/igdb`, nunca descargadas. El pie con "Game data provided by IGDB.com" se mantiene.
 - Accesibilidad: elementos semánticos, foco visible, navegación por teclado, contraste según `DESIGN.md`, `prefers-reduced-motion` en animaciones. Funciona en móvil y en escritorio (el producto se usa igual en ambos).
 
+## Cierre obligatorio: pasadas de impeccable
+
+Cuando la implementación funcione, y **antes** de la verificación (para que los checks cubran también lo que cambien estas pasadas), ejecuta las pasadas de `impeccable` sobre las pantallas y componentes que has tocado, siguiendo la referencia de cada comando en `.claude/skills/impeccable/reference/`. Pásale siempre el objetivo concreto (`--target <ruta>` o la página), no la app entera.
+
+1. **`polish <target>`: siempre**, sea cual sea el tamaño del cambio. Es refinamiento, no rediseño: conserva el sistema de `DESIGN.md`, el copy y todo lo que quede fuera del alcance.
+2. **`harden <target>`**: cuando el cambio muestra datos variables (títulos de juegos, nombres de usuario, listas, contadores) o tiene estados vacío, de error o de carga. Prueba textos largos, listas vacías y con muchos elementos, y datos de IGDB que falten (sin portada, sin fecha).
+3. **`audit <target>`**: cuando creas una página o un componente nuevo, o cambias el layout o la navegación por teclado. Solo informa: arregla tú los P0/P1 que estén dentro del alcance y lista el resto en la respuesta.
+4. **`adapt <target>`**: solo si el cambio tiene un layout que se comporte distinto en móvil y escritorio (carruseles, grids, tablas, barras con scroll horizontal) y `polish` no lo ha dejado bien en ambos.
+
+No ejecutes comandos que rediseñen o cambien el tono (`bolder`, `quieter`, `overdrive`, `delight`, `colorize`, `distill`) ni `critique`, salvo que la tarea lo pida explícitamente. Si una pasada propone algo que contradice `DESIGN.md` o se sale del alcance de la tarea, no lo apliques: menciónalo en la respuesta.
+
 ## Verificación
 
 - `./vendor/bin/sail npm run check:fix`, luego `./vendor/bin/sail npm run check` y `./vendor/bin/sail npm run types:check` (si faltan los helpers de Wayfinder, antes `./vendor/bin/sail artisan wayfinder:generate`). Itera hasta verde.
@@ -51,4 +62,4 @@ No hagas commit ni push.
 
 ## Respuesta
 
-En español: skills cargadas, qué pantallas/componentes has creado o cambiado, claves de traducción nuevas, decisiones de diseño no obvias, resultado de `check` y `types:check`, y cualquier dato que necesites del backend.
+En español: skills cargadas, pasadas de impeccable ejecutadas (y qué cambió cada una, o por qué se saltó alguna), qué pantallas/componentes has creado o cambiado, claves de traducción nuevas, decisiones de diseño no obvias, resultado de `check` y `types:check`, y cualquier dato que necesites del backend.

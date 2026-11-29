@@ -129,7 +129,7 @@ sail npm run types:check   # tsc --noEmit (run a build or `sail artisan wayfinde
 - `.claude/` is gitignored except our own subagents. Third-party skills and agents are listed in `scripts/claude-setup.json` and installed with `sail npm run claude:setup` (re-run after a fresh clone or when the manifest changes).
 - Project subagents (versioned, `.claude/agents/`; each one is whitelisted by name in `.gitignore`):
     - `backend`: endpoints, domain logic, migrations. Flags API changes for `api-contract`.
-    - `frontend`: pages and components; always preloads the design skills `impeccable`, `emil-design-eng` and `taste-skill` (sources: impeccable.style, emilkowalski/skills, leonxlnx/taste-skill); the other Emil skills load on demand.
+    - `frontend`: pages and components; always preloads the design skills `impeccable`, `emil-design-eng` and `taste-skill` (sources: impeccable.style, emilkowalski/skills, leonxlnx/taste-skill); the other Emil skills load on demand. Before its checks it always runs `impeccable polish` on what it touched, plus `harden`, `audit` or `adapt` when the change calls for them.
     - `test-writer`: writes and runs Pest tests until they pass.
     - `api-contract` (read-only): checks frontend calls and TS types against routes, Form Requests and Resources.
     - `code-reviewer` (read-only): reviews the diff before a commit or PR.
