@@ -134,17 +134,12 @@ function FinishedCard({ entry }: { entry: RecentlyFinishedEntry }) {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                    <div className="flex min-w-0 items-center justify-between gap-2">
-                        <Link
-                            href={profileUrl}
-                            className="block min-w-0 truncate font-score text-xs text-ink-muted transition-colors duration-150 hover:text-ink"
-                        >
-                            @{user.username}
-                        </Link>
-                        {/* In the score slot the stamp would leave the
-                            title a few letters; up here it costs nothing. */}
-                        {abandoned && <AbandonedStamp className="-my-0.5" />}
-                    </div>
+                    <Link
+                        href={profileUrl}
+                        className="block w-fit max-w-full truncate font-score text-xs text-ink-muted transition-colors duration-150 hover:text-ink"
+                    >
+                        @{user.username}
+                    </Link>
                     <div className="mt-0.5 flex min-w-0 items-center gap-1">
                         <Link
                             href={gameUrl}
@@ -178,15 +173,20 @@ function FinishedCard({ entry }: { entry: RecentlyFinishedEntry }) {
                     </p>
                 </div>
 
-                {/* Abandoned games show the stamp, never a score (DESIGN.md,
-                    Abandoned Row). */}
-                {!abandoned && entry.rating !== null && (
-                    <Score
-                        rating={entry.rating}
-                        status={entry.status}
-                        size="sm"
-                        className="shrink-0"
-                    />
+                {/* Abandoned games hold the stamp in the score slot, never a
+                    score (DESIGN.md, Abandoned Row); the condensed `sm` stamp
+                    leaves the title most of its width. */}
+                {abandoned ? (
+                    <AbandonedStamp size="sm" />
+                ) : (
+                    entry.rating !== null && (
+                        <Score
+                            rating={entry.rating}
+                            status={entry.status}
+                            size="sm"
+                            className="shrink-0"
+                        />
+                    )
                 )}
             </div>
         </li>
