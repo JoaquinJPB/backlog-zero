@@ -67,6 +67,21 @@ export function pillClass(active: boolean, className?: string): string {
 /** A quiet raised panel: the only container shape the app uses. */
 export const panelClass = 'rounded-xl border border-rule bg-cabinet-raised/70';
 
+// Home strips (playing now, recently finished): one card is a 72px row, a
+// 40×56 cover plus 8px padding top and bottom. 280px wide so titles survive
+// the "1/3 ›" button; on narrow phones it gives way so a slice of the next
+// card still shows (4rem = 16px edge + 12px gap + 36px of the next card).
+export const stripCardClass =
+    'flex h-18 w-[min(17.5rem,calc(100vw-4rem))] items-center gap-3.5 rounded-lg border py-2 pr-1.5 pl-2';
+
+// The avatar sits on the cover's bottom-right corner, cut out of it by a
+// ring in the card's own fill.
+export const stripAvatarClass = 'size-6 text-xs ring-2 ring-cabinet-raised';
+
+/** A cover inside a `group` link: lifts 2px on hover, still under reduced motion. */
+export const pressableCoverClass =
+    'transition-[transform,opacity] duration-200 ease-out group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0';
+
 export function formatDate(
     date: string,
     options: Intl.DateTimeFormatOptions = { dateStyle: 'medium' },

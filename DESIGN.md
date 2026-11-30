@@ -384,7 +384,7 @@ Built with `buttonClass(variant, size)` from `resources/js/lib/ui.ts`; never res
 
 ### Abandoned Row (signature)
 
-Abandoning never erases a game. The title is struck through in red (2px decoration) and drops to Muted Ink; the cover goes grayscale at 55% opacity; the score slot holds `AbandonedStamp`, a red 2px-bordered `font-label` stamp at 10px, rotated -3°, with a 3px radius.
+Abandoning never erases a game. The title is struck through in red (2px decoration) and drops to Muted Ink; the cover goes grayscale at 55% opacity; the score slot holds `AbandonedStamp`, a red 2px-bordered `font-label` stamp at 10px, rotated -3°, with a 3px radius. In the home's 72px strip cards the stamp uses its compact `sm` size (narrowed to 75% stretch, 0.04em tracking, 4px side padding) so the username and title keep their width.
 
 ### Jugando Ahora
 
