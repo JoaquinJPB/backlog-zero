@@ -35,7 +35,7 @@ Not a public catalogue or a social network: a private, friends-only logbook. Gam
 
 ## Brand Commitments
 
-Only the name, **Backlog Zero**. Logo, favicon and visual identity are open. Copy is Spanish, casual and close, written for friends.
+The name, **Backlog Zero**, and the pixel-art logo used as favicon (a cream gamepad in front of a checklist and game covers, gold outline on the dark cabinet background; `public/favicon*`, `public/apple-touch-icon.png`). Wider visual identity is open. Copy is Spanish, casual and close, written for friends.
 
 ## Evidence on Hand
 
