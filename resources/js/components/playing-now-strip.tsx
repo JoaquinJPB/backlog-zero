@@ -6,25 +6,17 @@ import { ChevronRightIcon, PlusIcon } from '@/components/icons';
 import StripArrows from '@/components/strip-arrows';
 import { useTranslation } from '@/lib/i18n';
 import { useScrollStrip } from '@/lib/scroll-strip';
-import { buttonClass } from '@/lib/ui';
+import {
+    buttonClass,
+    pressableCoverClass,
+    stripAvatarClass,
+    stripCardClass,
+} from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { search, show as gameShow } from '@/routes/games';
 import { show as profileShow } from '@/routes/profile';
 import type { User } from '@/types/auth';
 import type { PlayingNowCard } from '@/types/library';
-
-// One card is a 72px row: a 40×56 cover plus 8px padding top and bottom.
-// 280px wide so titles survive the "1/3 ›" button; on narrow phones it gives
-// way so a slice of the next card still shows (4rem = 16px edge + 12px gap + 36px of the next card).
-const CARD_CLASS =
-    'flex h-18 w-[min(17.5rem,calc(100vw-4rem))] items-center gap-3.5 rounded-lg border py-2 pr-1.5 pl-2';
-
-// The avatar sits on the cover's bottom-right corner, cut out of it by a
-// ring in the card's own fill.
-const AVATAR_CLASS = 'size-6 text-xs ring-2 ring-cabinet-raised';
-
-const PRESSABLE_COVER =
-    'transition-[transform,opacity] duration-200 ease-out group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0';
 
 /**
  * The landing's "who is playing what" row, above the upcoming releases and
@@ -112,7 +104,7 @@ function PlayerCard({ card }: { card: PlayingNowCard }) {
         <li className="shrink-0 snap-start">
             <div
                 className={cn(
-                    CARD_CLASS,
+                    stripCardClass,
                     'relative border-rule bg-cabinet-raised/70',
                 )}
             >
@@ -131,7 +123,7 @@ function PlayerCard({ card }: { card: PlayingNowCard }) {
                             name={game.name}
                             size="xs"
                             className={cn(
-                                PRESSABLE_COVER,
+                                pressableCoverClass,
                                 'starting:opacity-0',
                             )}
                         />
@@ -145,7 +137,7 @@ function PlayerCard({ card }: { card: PlayingNowCard }) {
                         <Avatar
                             url={user.avatar_url}
                             name={user.name}
-                            className={AVATAR_CLASS}
+                            className={stripAvatarClass}
                         />
                     </Link>
                 </div>
@@ -215,14 +207,14 @@ function PromptCard({ viewer }: { viewer: User }) {
             <Link
                 href={search()}
                 className={cn(
-                    CARD_CLASS,
+                    stripCardClass,
                     'group border-dashed border-rule-strong pr-3 transition-colors duration-150 hover:border-ink-faint hover:bg-cabinet-raised/70',
                 )}
             >
                 <span className="relative shrink-0">
                     <span
                         className={cn(
-                            PRESSABLE_COVER,
+                            pressableCoverClass,
                             'grid h-14 w-10 place-items-center rounded-[5px] bg-cabinet-high text-gold ring-1 ring-white/8',
                         )}
                     >
@@ -232,7 +224,7 @@ function PromptCard({ viewer }: { viewer: User }) {
                         url={viewer.avatar_url}
                         name={viewer.name}
                         className={cn(
-                            AVATAR_CLASS,
+                            stripAvatarClass,
                             'absolute -right-2 -bottom-1.5 ring-cabinet',
                         )}
                     />

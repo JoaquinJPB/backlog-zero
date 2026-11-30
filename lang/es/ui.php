@@ -31,6 +31,12 @@ return [
             'showing' => 'Juego :current de :total: :name',
             'cta_title' => '¿A qué juegas?',
         ],
+        'finished' => [
+            'title' => 'Terminados recientemente',
+            'previous' => 'Ver terminados anteriores',
+            'next' => 'Ver más terminados',
+            'days_ago' => '{0} Hoy|{1} Ayer|[2,*] Hace :count días',
+        ],
         'wishlist' => [
             'title' => 'Deseados en camino',
             'subtitle' => 'Los juegos que quieres y salen en los próximos 90 días.',

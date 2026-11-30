@@ -103,3 +103,22 @@ export interface UpcomingWishlistGame {
      * Computed by the server; don't recompute it in the browser. */
     days_until: number;
 }
+
+// Mirrors App\Http\Resources\Library\RecentlyFinishedResource.
+export interface RecentlyFinishedEntry {
+    /** Same public profile fields as PlayingNowResource. */
+    user: PlayingNowCard['user'];
+    game: PlayingNowCard['games'][number];
+    /** Only games with a finish date reach this list. */
+    status: Extract<GameStatus, 'finished' | 'abandoned'>;
+    /** 1-10: half stars; null when unrated. */
+    rating: number | null;
+    /** 100%: every achievement. */
+    completed: boolean;
+    platform: string | null;
+    /** YYYY-MM-DD, never in the future. */
+    finished_on: string;
+    /** Whole days since the finish date in the users' timezone, 0 = today.
+     * Computed by the server; don't recompute it in the browser. */
+    days_ago: number;
+}
