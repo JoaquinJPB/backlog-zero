@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Library;
 
+use App\Domain\Library\Data\LibraryEntryData;
 use App\Domain\Library\Enums\GameStatus;
 use App\Domain\Library\Enums\LibrarySort;
 use App\Domain\Users\Models\User;
@@ -25,6 +26,7 @@ class ShowLibraryRequest extends FormRequest
             'status' => ['nullable', Rule::enum(GameStatus::class)],
             'completed' => ['nullable', 'boolean'],
             'sort' => ['nullable', Rule::enum(LibrarySort::class)],
+            'rating' => ['nullable', 'integer', 'between:'.LibraryEntryData::MIN_RATING.','.LibraryEntryData::MAX_RATING],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }
@@ -60,6 +62,16 @@ class ShowLibraryRequest extends FormRequest
     public function completedOnly(): bool
     {
         return $this->boolean('completed');
+    }
+
+    /**
+     * Only games rated exactly this (1-10): the profile's histogram bars link here.
+     */
+    public function ratingFilter(): ?int
+    {
+        $rating = $this->input('rating');
+
+        return is_numeric($rating) ? (int) $rating : null;
     }
 
     public function sortOrder(): LibrarySort

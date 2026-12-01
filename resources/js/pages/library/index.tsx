@@ -3,8 +3,14 @@ import type { ReactNode } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/components/app-layout';
 import GameRow from '@/components/game-row';
-import { LibraryIcon, SearchIcon, TrophyIcon } from '@/components/icons';
+import {
+    CloseIcon,
+    LibraryIcon,
+    SearchIcon,
+    TrophyIcon,
+} from '@/components/icons';
 import PaginationNav from '@/components/pagination-nav';
+import { formatScore } from '@/components/score';
 import Select from '@/components/select';
 import type { Pagination } from '@/components/pagination-nav';
 import { useTranslation } from '@/lib/i18n';
@@ -14,13 +20,14 @@ import { cn } from '@/lib/utils';
 import { search } from '@/routes/games';
 import { index, show } from '@/routes/library';
 import type { GameStatus, LibraryEntry, LibrarySort } from '@/types/library';
-import type { RouteQueryOptions } from '@/wayfinder';
+import type { RouteDefinition, RouteQueryOptions } from '@/wayfinder';
 import {
     DEFAULT_LIBRARY_SORT,
     GAME_STATUSES,
     LIBRARY_SORTS,
 } from '@/types/library';
 
+// Mirrors App\Http\Controllers\Library\ShowLibraryController::__invoke().
 interface LibraryPageProps {
     owner: {
         name: string;
@@ -30,6 +37,8 @@ interface LibraryPageProps {
     status: GameStatus | null;
     /** Only games at 100% (the "Completista" tab). */
     completed: boolean;
+    /** Only games rated exactly this (1-10); the counts follow it. */
+    rating: number | null;
     sort: LibrarySort;
     counts: Record<GameStatus | 'all' | 'completed', number>;
     entries: LibraryEntry[];
@@ -40,6 +49,7 @@ export default function LibraryPage({
     owner,
     status,
     completed,
+    rating,
     sort,
     counts,
     entries,
@@ -51,14 +61,14 @@ export default function LibraryPage({
     const title = isOwn
         ? t('library.title')
         : t('library.title_of', { name: `@${owner.username}` });
-    // Tabs and sort stay on the library being looked at, and each keeps
-    // the other: switching tab keeps the order, re-sorting keeps the tab.
+    // Tabs, sort and rating stay on the library being looked at, and each
+    // keeps the others: switching tab keeps the order and the rating,
+    // re-sorting keeps the tab and the rating, and so on. No `page`: any
+    // change starts again from the first page.
     const sortQuery = sort === DEFAULT_LIBRARY_SORT ? {} : { sort };
-    const libraryRoute = (query: RouteQueryOptions['query']) => {
-        const options = { query: { ...query, ...sortQuery } };
-
-        return isOwn ? index(options) : show(owner.username, options);
-    };
+    const ratingQuery = rating === null ? {} : { rating };
+    const libraryRoute = (query: RouteQueryOptions['query']) =>
+        isOwn ? index({ query }) : show(owner.username, { query });
     const tabsRef = useRef<HTMLElement>(null);
 
     // Below lg the tabs scroll sideways (seven pills wrap into an orphan
@@ -128,18 +138,34 @@ export default function LibraryPage({
           ? 'finished'
           : null;
 
-    function changeSort(next: LibrarySort): void {
-        const tabQuery = tabs.find((tab) => tab.current)?.query ?? {};
-        const query =
-            next === DEFAULT_LIBRARY_SORT
-                ? tabQuery
-                : { ...tabQuery, sort: next };
-        const url = isOwn
-            ? index({ query }).url
-            : show(owner.username, { query }).url;
+    const currentTab = tabs.find((tab) => tab.current) ?? tabs[0];
 
-        router.get(url, {}, { preserveScroll: true, replace: true });
+    function visit(query: RouteQueryOptions['query']): void {
+        router.get(
+            libraryRoute(query).url,
+            {},
+            { preserveScroll: true, replace: true },
+        );
     }
+
+    function changeSort(next: LibrarySort): void {
+        visit({
+            ...currentTab.query,
+            ...(next === DEFAULT_LIBRARY_SORT ? {} : { sort: next }),
+            ...ratingQuery,
+        });
+    }
+
+    function changeRating(next: string): void {
+        visit({
+            ...currentTab.query,
+            ...sortQuery,
+            ...(next === '' ? {} : { rating: Number(next) }),
+        });
+    }
+
+    // Clearing the rating keeps the tab and the order, like the select's "Todas".
+    const withoutRating = libraryRoute({ ...currentTab.query, ...sortQuery });
 
     return (
         <AppLayout>
@@ -161,7 +187,11 @@ export default function LibraryPage({
                 {tabs.map((tab) => (
                     <Link
                         key={tab.id}
-                        href={libraryRoute(tab.query)}
+                        href={libraryRoute({
+                            ...tab.query,
+                            ...sortQuery,
+                            ...ratingQuery,
+                        })}
                         aria-current={tab.current ? 'page' : undefined}
                         preserveScroll
                         className={pillClass(tab.current)}
@@ -178,8 +208,25 @@ export default function LibraryPage({
                 ))}
             </nav>
 
-            <div className="flex items-center justify-end border-b border-rule py-4">
-                <label className="flex min-w-0 flex-1 items-center justify-end gap-3 text-sm font-semibold text-ink-muted">
+            <div className="flex items-center justify-end gap-3 border-b border-rule py-4 sm:gap-6">
+                <label className="flex shrink-0 items-center gap-3 text-sm font-semibold text-ink-muted">
+                    <span>{t('library.rating_filter_label')}</span>
+                    <Select
+                        value={rating === null ? '' : String(rating)}
+                        onChange={(event) => changeRating(event.target.value)}
+                        className="mt-0 h-10 w-28"
+                    >
+                        <option value="">
+                            {t('library.rating_filter_all')}
+                        </option>
+                        {RATINGS.map((value) => (
+                            <option key={value} value={value}>
+                                {formatScore(value)}
+                            </option>
+                        ))}
+                    </Select>
+                </label>
+                <label className="flex min-w-0 flex-1 items-center justify-end gap-3 text-sm font-semibold text-ink-muted sm:flex-none">
                     <span className="max-sm:sr-only">
                         {t('library.sort_label')}
                     </span>
@@ -204,6 +251,9 @@ export default function LibraryPage({
                 <LibraryEmpty
                     owner={isOwn ? null : `@${owner.username}`}
                     completed={completed}
+                    rating={rating}
+                    tab={currentTab.id === 'all' ? null : currentTab.label}
+                    clearRatingHref={withoutRating}
                 />
             ) : (
                 <ul>
@@ -222,6 +272,9 @@ export default function LibraryPage({
     );
 }
 
+/** Highest first: the filter is mostly used to find the best ones. */
+const RATINGS = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+
 interface LibraryTab {
     id: string;
     label: string;
@@ -232,15 +285,49 @@ interface LibraryTab {
     marker: ReactNode;
 }
 
-/** `owner` is the other user's @username, or null when it's your own. */
+/**
+ * `owner` is the other user's @username, or null when it's your own.
+ * `tab` is the current tab's label, or null on "Todos".
+ */
 function LibraryEmpty({
     owner,
     completed,
+    rating,
+    tab,
+    clearRatingHref,
 }: {
     owner: string | null;
     completed: boolean;
+    rating: number | null;
+    tab: string | null;
+    clearRatingHref: RouteDefinition<'get'>;
 }) {
     const { t } = useTranslation();
+
+    // The filter emptied the list, not the library: say so and offer the way back.
+    if (rating !== null) {
+        const score = formatScore(rating);
+
+        return (
+            <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-rule-strong px-6 py-12 text-center">
+                <LibraryIcon className="size-9 text-ink-faint" />
+                <p className="mt-4 max-w-sm text-ink-muted">
+                    {tab === null
+                        ? t('library.empty_rating', { score })
+                        : t('library.empty_rating_in', { score, tab })}
+                </p>
+                <Link
+                    href={clearRatingHref}
+                    preserveScroll
+                    className={buttonClass('secondary', 'md', 'mt-6')}
+                >
+                    <CloseIcon className="size-[18px]" />
+                    {t('library.rating_filter_clear')}
+                </Link>
+            </div>
+        );
+    }
+
     const message = completed
         ? owner === null
             ? t('library.empty_completed')

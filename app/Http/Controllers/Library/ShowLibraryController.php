@@ -17,7 +17,9 @@ use Inertia\Response;
  * A user's library, filterable by status, most recently touched first.
  * Without a filter it lists played games only (the backlog and the wishlist
  * are left out, as is any future non-played status);
- * ?completed=1 lists only games at 100%. ?sort= picks a LibrarySort.
+ * ?completed=1 lists only games at 100%. ?rating=N (1-10) keeps only games
+ * rated exactly N and combines with any tab; the tab counts follow it, so
+ * each count is what that tab would list. ?sort= picks a LibrarySort.
  * Serves both /library (the signed-in user's) and /u/{username}/library.
  */
 class ShowLibraryController extends Controller
@@ -32,9 +34,10 @@ class ShowLibraryController extends Controller
 
         $status = $request->statusFilter();
         $completedOnly = $request->completedOnly();
+        $rating = $request->ratingFilter();
         $sort = $request->sortOrder();
 
-        $byStatus = $stats->countsByStatus($user);
+        $byStatus = $stats->countsByStatus($user, $rating);
         $counts = [
             // "Todos" means what you've played: every other status has its own tab.
             'all' => array_sum(array_map(
@@ -46,6 +49,7 @@ class ShowLibraryController extends Controller
         $counts['completed'] = LibraryEntry::query()
             ->where('user_id', $user->id)
             ->where('completed', true)
+            ->when($rating !== null, fn ($query) => $query->where('rating', $rating))
             ->count();
 
         // Columns are qualified: some sorts join games, which has its own id and timestamps.
@@ -58,6 +62,7 @@ class ShowLibraryController extends Controller
                 fn ($query) => $query->whereIn('library_entries.status', GameStatus::played()),
             )
             ->when($completedOnly, fn ($query) => $query->where('library_entries.completed', true))
+            ->when($rating !== null, fn ($query) => $query->where('library_entries.rating', $rating))
             ->with(['game.platforms', 'platform']);
 
         $entries = $sort->apply($query)
@@ -72,6 +77,7 @@ class ShowLibraryController extends Controller
             ],
             'status' => $status?->value,
             'completed' => $completedOnly,
+            'rating' => $rating,
             'sort' => $sort->value,
             'counts' => $counts,
             'entries' => LibraryEntryResource::collection($entries->getCollection())->resolve($request),

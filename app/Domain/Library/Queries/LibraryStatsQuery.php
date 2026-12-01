@@ -18,12 +18,15 @@ final class LibraryStatsQuery
     /**
      * Callers sum the statuses they mean by "all" (GameStatus::played(),
      * GameStatus::inLibrary()), so there is no catch-all total here.
+     * With a rating, only entries rated exactly that are counted (the
+     * library's rating filter), so unplayed statuses count zero.
      *
      * @return array<string, int> one key per status value, zero when unused
      */
-    public function countsByStatus(User $user): array
+    public function countsByStatus(User $user, ?int $rating = null): array
     {
         $byStatus = $this->entries($user)
+            ->when($rating !== null, fn (Builder $query) => $query->where('library_entries.rating', $rating))
             ->toBase()
             ->selectRaw('status, COUNT(*) AS total')
             ->groupBy('status')
