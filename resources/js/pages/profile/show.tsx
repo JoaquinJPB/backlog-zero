@@ -165,6 +165,14 @@ export default function ProfilePage({
                     <RatingHistogram
                         histogram={stats.rating_histogram}
                         average={stats.average_rating}
+                        // "Todos" tab with ?rating=N lists exactly what each bar counts.
+                        libraryHref={(rating) =>
+                            isOwn
+                                ? libraryIndex({ query: { rating } })
+                                : libraryOf(profile.username, {
+                                      query: { rating },
+                                  })
+                        }
                     />
                     <Completed
                         count={stats.counts.completed}
@@ -488,9 +496,11 @@ function Scoreboard({ stats }: { stats: ProfileStats }) {
 function RatingHistogram({
     histogram,
     average,
+    libraryHref,
 }: {
     histogram: number[];
     average: number | null;
+    libraryHref: (rating: number) => RouteDefinition<'get'>;
 }) {
     const { t, tc } = useTranslation();
     const rated = histogram.reduce((sum, count) => sum + count, 0);
@@ -523,21 +533,14 @@ function RatingHistogram({
 
             <ol className="mt-8 flex h-48 items-end gap-1 sm:gap-1.5">
                 {histogram.map((count, index) => {
-                    const label = t('profile.rating_bar', {
-                        score: formatScore(index + 1),
-                        count,
-                    });
-
-                    return (
-                        <li
-                            key={index}
-                            title={label}
-                            className="flex h-full flex-1 flex-col items-center justify-end gap-1.5"
-                        >
-                            <span className="sr-only">{label}</span>
+                    const rating = index + 1;
+                    const score = formatScore(rating);
+                    const label = t('profile.rating_bar', { score, count });
+                    const bar = (
+                        <>
                             <span
                                 aria-hidden="true"
-                                className="font-score text-xs text-ink-faint"
+                                className="font-score text-xs text-ink-faint transition-colors duration-150 group-hover:text-ink"
                             >
                                 {count > 0 ? count : ''}
                             </span>
@@ -552,6 +555,35 @@ function RatingHistogram({
                                     minHeight: 3,
                                 }}
                             />
+                        </>
+                    );
+
+                    return (
+                        <li
+                            key={index}
+                            title={label}
+                            className="flex h-full flex-1 flex-col items-center justify-end"
+                        >
+                            {count > 0 ? (
+                                // The whole column is the target, not just the
+                                // bar: a rating of 1 is a 3px sliver.
+                                <Link
+                                    href={libraryHref(rating)}
+                                    aria-label={tc(
+                                        'profile.rating_bar_link',
+                                        count,
+                                        { score },
+                                    )}
+                                    className="group flex h-full w-full flex-col items-center justify-end gap-1.5 rounded-t-md px-0.5 pt-1 transition-colors duration-150 hover:bg-cabinet-raised active:bg-cabinet-high"
+                                >
+                                    {bar}
+                                </Link>
+                            ) : (
+                                <span className="flex h-full w-full flex-col items-center justify-end gap-1.5 px-0.5 pt-1">
+                                    <span className="sr-only">{label}</span>
+                                    {bar}
+                                </span>
+                            )}
                         </li>
                     );
                 })}

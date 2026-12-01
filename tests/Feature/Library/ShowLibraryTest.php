@@ -323,3 +323,116 @@ test('unknown sort orders are rejected', function () {
         ->get(route('library.index', ['sort' => 'random']))
         ->assertSessionHasErrors('sort');
 });
+
+test('the library can be filtered by exact rating', function () {
+    $eight = LibraryEntry::factory()->finished()->rated(8)->for($this->user)->create();
+    LibraryEntry::factory()->finished()->rated(7)->for($this->user)->create();
+    LibraryEntry::factory()->finished()->for($this->user)->create(); // unrated
+    LibraryEntry::factory()->finished()->rated(8)->create(); // someone else's
+
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['rating' => 8]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('rating', 8)
+            ->where('status', null)
+            ->has('entries', 1)
+            ->where('entries.0.id', $eight->id)
+        );
+});
+
+test('without a rating filter the rating prop is null', function () {
+    $this->actingAs($this->user)
+        ->get(route('library.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('rating', null));
+});
+
+test('the rating filter works on someone else\'s library', function () {
+    $mine = LibraryEntry::factory()->finished()->rated(9)->for($this->user)->create();
+    LibraryEntry::factory()->finished()->rated(5)->for($this->user)->create();
+    $visitor = User::factory()->create();
+    LibraryEntry::factory()->finished()->rated(9)->for($visitor)->create();
+
+    $this->actingAs($visitor)
+        ->get(route('library.show', [$this->user->username, 'rating' => 9]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('rating', 9)
+            ->where('owner.username', $this->user->username)
+            ->has('entries', 1)
+            ->where('entries.0.id', $mine->id)
+        );
+});
+
+test('invalid rating filters are rejected', function (mixed $rating) {
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['rating' => $rating]))
+        ->assertSessionHasErrors('rating');
+})->with([0, 11, -3, 'abc', '7.5']);
+
+test('the rating filter combines with the status tab', function () {
+    $playing = LibraryEntry::factory()->playing()->rated(6)->for($this->user)->create();
+    LibraryEntry::factory()->finished()->rated(6)->for($this->user)->create();
+    LibraryEntry::factory()->playing()->rated(4)->for($this->user)->create();
+
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['status' => 'playing', 'rating' => 6]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('status', 'playing')
+            ->where('rating', 6)
+            ->has('entries', 1)
+            ->where('entries.0.id', $playing->id)
+        );
+});
+
+test('the tab counts follow the rating filter', function () {
+    LibraryEntry::factory()->playing()->rated(6)->for($this->user)->create();
+    LibraryEntry::factory()->completed()->rated(6)->for($this->user)->create();
+    LibraryEntry::factory()->completed()->rated(9)->for($this->user)->create();
+    LibraryEntry::factory()->for($this->user)->create(); // backlog
+    LibraryEntry::factory()->for($this->user)->wishlist()->create();
+
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['rating' => 6]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('counts', ['all' => 2, 'playing' => 1, 'finished' => 1, 'abandoned' => 0, 'backlog' => 0, 'wishlist' => 0, 'completed' => 1])
+        );
+});
+
+test('the rating filter combines with the completionist tab and the sort', function () {
+    $older = LibraryEntry::factory()->completed()->rated(10)->for($this->user)->create(['created_at' => now()->subYear()]);
+    $newer = LibraryEntry::factory()->completed()->rated(10)->for($this->user)->create(['created_at' => now()->subDay()]);
+    LibraryEntry::factory()->finished()->rated(10)->for($this->user)->create(); // not at 100%
+    LibraryEntry::factory()->completed()->rated(8)->for($this->user)->create();
+
+    expect(librarySortedIds($this->user, ['completed' => 1, 'rating' => 10, 'sort' => 'added']))
+        ->toBe([$newer->id, $older->id]);
+
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['completed' => 1, 'rating' => 10, 'sort' => 'added']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('completed', true)
+            ->where('rating', 10)
+            ->where('sort', 'added')
+        );
+});
+
+test('pagination keeps the rating filter', function () {
+    LibraryEntry::factory()->count(50)->playing()->rated(7)->for($this->user)->create();
+    LibraryEntry::factory()->count(3)->playing()->rated(3)->for($this->user)->create();
+
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['rating' => 7]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('entries', 48)
+            ->where('pagination.last_page', 2)
+            ->where('pagination.next_url', fn (?string $url) => str_contains((string) $url, 'rating=7') && str_contains((string) $url, 'page=2'))
+        );
+
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['rating' => 7, 'page' => 2]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('entries', 2)
+            ->where('pagination.prev_url', fn (?string $url) => str_contains((string) $url, 'rating=7'))
+        );
+});
