@@ -6,6 +6,7 @@ use App\Domain\Library\Enums\GameStatus;
 use App\Domain\Library\Enums\LibrarySort;
 use App\Domain\Library\Models\LibraryEntry;
 use App\Domain\Library\Queries\LibraryStatsQuery;
+use App\Domain\Library\Support\GameTitleSearch;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Library\ShowLibraryRequest;
 use App\Http\Resources\Library\LibraryEntryResource;
@@ -19,7 +20,9 @@ use Inertia\Response;
  * are left out, as is any future non-played status);
  * ?completed=1 lists only games at 100%. ?rating=N (1-10) keeps only games
  * rated exactly N and combines with any tab; the tab counts follow it, so
- * each count is what that tab would list. ?sort= picks a LibrarySort.
+ * each count is what that tab would list. ?q= keeps only games whose title
+ * contains it (GameTitleSearch) and, like the rating, the counts follow it.
+ * ?sort= picks a LibrarySort.
  * Serves both /library (the signed-in user's) and /u/{username}/library.
  */
 class ShowLibraryController extends Controller
@@ -36,8 +39,9 @@ class ShowLibraryController extends Controller
         $completedOnly = $request->completedOnly();
         $rating = $request->ratingFilter();
         $sort = $request->sortOrder();
+        $search = $request->searchQuery();
 
-        $byStatus = $stats->countsByStatus($user, $rating);
+        $byStatus = $stats->countsByStatus($user, $rating, $search);
         $counts = [
             // "Todos" means what you've played: every other status has its own tab.
             'all' => array_sum(array_map(
@@ -46,14 +50,14 @@ class ShowLibraryController extends Controller
             )),
             ...$byStatus,
         ];
-        $counts['completed'] = LibraryEntry::query()
-            ->where('user_id', $user->id)
-            ->where('completed', true)
-            ->when($rating !== null, fn ($query) => $query->where('rating', $rating))
+        $counts['completed'] = GameTitleSearch::apply(LibraryEntry::query(), $search)
+            ->where('library_entries.user_id', $user->id)
+            ->where('library_entries.completed', true)
+            ->when($rating !== null, fn ($query) => $query->where('library_entries.rating', $rating))
             ->count();
 
         // Columns are qualified: some sorts join games, which has its own id and timestamps.
-        $query = LibraryEntry::query()
+        $query = GameTitleSearch::apply(LibraryEntry::query(), $search)
             ->where('library_entries.user_id', $user->id)
             ->when(
                 $status !== null,
@@ -78,6 +82,7 @@ class ShowLibraryController extends Controller
             'status' => $status?->value,
             'completed' => $completedOnly,
             'rating' => $rating,
+            'q' => $search,
             'sort' => $sort->value,
             'counts' => $counts,
             'entries' => LibraryEntryResource::collection($entries->getCollection())->resolve($request),
