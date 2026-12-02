@@ -53,6 +53,7 @@ export default function Score({
                     SIZES[size],
                     className,
                 )}
+                role="img"
                 aria-label={t('library.rating_none')}
             >
                 –
