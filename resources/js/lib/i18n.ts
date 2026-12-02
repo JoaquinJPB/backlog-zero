@@ -22,6 +22,9 @@ function lookup(translations: Translations, key: string): string | undefined {
 /**
  * Same semantics as Laravel's __(): `:name` placeholders are replaced and a
  * missing key falls back to the key itself, so gaps are visible, not blank.
+ * Placeholders are replaced in the order given, so pass user-typed text
+ * (a search term) last: a ":tab" inside it then stays literal. The value
+ * goes through a function so `$&`, `$1`… in it are not replacement patterns.
  */
 export function translate(
     translations: Translations,
@@ -31,7 +34,8 @@ export function translate(
     const line = lookup(translations, key) ?? key;
 
     return Object.entries(replacements).reduce(
-        (text, [name, value]) => text.replaceAll(`:${name}`, String(value)),
+        (text, [name, value]) =>
+            text.replaceAll(`:${name}`, () => String(value)),
         line,
     );
 }
