@@ -390,6 +390,10 @@ Abandoning never erases a game. The title is struck through in red (2px decorati
 
 The journal's now-playing block: 12px radius, 35% cyan border on a 6% cyan wash, a `font-label` cyan heading with an 8px cyan dot, then compact rows (40×56 cover, title, platform) with a 10% cyan hover. The only place cyan is a surface.
 
+### Lo Han Jugado
+
+The game page's group block, below the library form in the right column (same `max-w-2xl`). Header: section title with the group average as a `Score` one step larger than the row scores (`text-3xl`, `sm:text-4xl`) and "· N notas" in Caption; no average when nobody rated. Rows follow `FriendRow`/`GameRow`: hairline-ruled, no cards, Cabinet Raised hover, each row one link to the profile (64px). Avatar, @username in `font-score` (gold on hover), a small muted `font-label` "Tú" on the viewer's own row (always first), then a metadata line with `StatusBadge`, platform and finish date; the 100% trophy after the name. The score sits on the right in the status ink, an en dash when unrated so the column reads as a column. Abandoned rows show `AbandonedStamp` (md) instead of badge and score; the person's name is never struck. Below the list a muted line "3 lo tienen pendiente · 2 lo quieren" with the figures in `font-score`. Hidden for guests and when there is nothing to show; with only pending/wished counts, just that line.
+
 ### Figures
 
 Journal figures and the profile scoreboard: a `dl` whose value (`font-score`, 36–60px) sits above its caption, each cell topped by a 1px rule. Ink by meaning: gold for finished and averages, red for abandoned when non-zero, Faint Ink for zero. The average adds a small star display from lg.
