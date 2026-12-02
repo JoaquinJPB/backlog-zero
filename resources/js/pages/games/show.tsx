@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import AppLayout from '@/components/app-layout';
 import GameCover from '@/components/game-cover';
+import GamePlayersBlock from '@/components/game-players';
 import { ExternalIcon } from '@/components/icons';
 import LibraryEntryForm from '@/components/library-entry-form';
 import Score from '@/components/score';
@@ -10,7 +11,11 @@ import { igdbImageUrl } from '@/lib/igdb';
 import { useTranslation } from '@/lib/i18n';
 import { formatDate } from '@/lib/ui';
 import type { GameDetail } from '@/types/games';
-import type { LibraryEntry, PlatformOption } from '@/types/library';
+import type {
+    GamePlayers,
+    LibraryEntry,
+    PlatformOption,
+} from '@/types/library';
 
 interface GameLibraryProps {
     entry: LibraryEntry | null;
@@ -21,9 +26,11 @@ interface ShowGameProps {
     game: GameDetail;
     /** Null for guests. */
     library: GameLibraryProps | null;
+    /** Who in the group played it. Null for guests. */
+    players: GamePlayers | null;
 }
 
-export default function ShowGame({ game, library }: ShowGameProps) {
+export default function ShowGame({ game, library, players }: ShowGameProps) {
     const { t } = useTranslation();
     const entry = library?.entry ?? null;
 
@@ -84,6 +91,16 @@ export default function ShowGame({ game, library }: ShowGameProps) {
                                     platforms={library.platforms}
                                 />
                             </div>
+                        )}
+
+                        {/* After the form: logging your own play stays the
+                            first thing under the game info, and the group's
+                            take reads as what comes next. */}
+                        {players !== null && (
+                            <GamePlayersBlock
+                                players={players}
+                                className="mt-10 max-w-2xl"
+                            />
                         )}
                     </div>
                 </div>

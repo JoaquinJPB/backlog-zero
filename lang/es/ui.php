@@ -91,6 +91,14 @@ return [
         'genres' => 'Géneros',
         'no_summary' => 'Todavía no hay descripción para este juego.',
         'view_on_igdb' => 'Ver en IGDB',
+        'players' => [
+            'title' => 'Lo han jugado',
+            'average' => 'Nota media del grupo',
+            'rated_count' => '{1} 1 nota|[2,*] :count notas',
+            'you' => 'Tú',
+            'backlog_count' => '{1} 1 lo tiene pendiente|[2,*] :count lo tienen pendiente',
+            'wishlist_count' => '{1} 1 lo quiere|[2,*] :count lo quieren',
+        ],
         'search' => [
             'nav' => 'Buscar juegos',
             'title' => 'Buscar juegos',

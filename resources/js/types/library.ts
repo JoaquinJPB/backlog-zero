@@ -122,3 +122,35 @@ export interface RecentlyFinishedEntry {
      * Computed by the server; don't recompute it in the browser. */
     days_ago: number;
 }
+
+// Mirrors App\Http\Resources\Library\GamePlayerResource.
+export interface GamePlayer {
+    /** Same public profile fields as PlayingNowResource. */
+    user: PlayingNowCard['user'];
+    /** Only played entries are listed (backlog and wishlist are counted). */
+    status: Extract<GameStatus, 'playing' | 'finished' | 'abandoned'>;
+    /** 1-10: half stars; null when unrated. */
+    rating: number | null;
+    /** 100%: every achievement. */
+    completed: boolean;
+    platform: string | null;
+    /** YYYY-MM-DD. */
+    started_on: string | null;
+    /** YYYY-MM-DD; only finished and abandoned entries have one. */
+    finished_on: string | null;
+}
+
+// Mirrors App\Http\Resources\Library\GamePlayersResource.
+export interface GamePlayers {
+    summary: {
+        /** Mean of the ratings, abandoned games left out; null when nobody
+         * rated it. A JSON number, so 9.0 arrives as 9. */
+        average_rating: number | null;
+        rated_count: number;
+        backlog_count: number;
+        wishlist_count: number;
+    };
+    /** Viewer first, then finished, playing, abandoned; rating desc. Sorted
+     * by the server; don't re-sort it. */
+    entries: GamePlayer[];
+}
