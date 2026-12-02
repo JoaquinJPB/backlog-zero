@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import type { ReactNode } from 'react';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import type { FormEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/components/app-layout';
 import GameRow from '@/components/game-row';
 import {
@@ -14,18 +14,16 @@ import { formatScore } from '@/components/score';
 import Select from '@/components/select';
 import type { Pagination } from '@/components/pagination-nav';
 import { useTranslation } from '@/lib/i18n';
+import { filtersQuery, useLibraryFilters } from '@/lib/library-filters';
+import type { LibraryFilters } from '@/lib/library-filters';
 import { STATUS_INK } from '@/lib/status';
-import { buttonClass, pillClass } from '@/lib/ui';
+import { buttonClass, fieldClass, pillClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { search } from '@/routes/games';
 import { index, show } from '@/routes/library';
 import type { GameStatus, LibraryEntry, LibrarySort } from '@/types/library';
 import type { RouteDefinition, RouteQueryOptions } from '@/wayfinder';
-import {
-    DEFAULT_LIBRARY_SORT,
-    GAME_STATUSES,
-    LIBRARY_SORTS,
-} from '@/types/library';
+import { GAME_STATUSES, LIBRARY_SORTS } from '@/types/library';
 
 // Mirrors App\Http\Controllers\Library\ShowLibraryController::__invoke().
 interface LibraryPageProps {
@@ -39,6 +37,8 @@ interface LibraryPageProps {
     completed: boolean;
     /** Only games rated exactly this (1-10); the counts follow it. */
     rating: number | null;
+    /** Title search, trimmed; null when there is none. The counts follow it. */
+    q: string | null;
     sort: LibrarySort;
     counts: Record<GameStatus | 'all' | 'completed', number>;
     entries: LibraryEntry[];
@@ -50,25 +50,27 @@ export default function LibraryPage({
     status,
     completed,
     rating,
+    q,
     sort,
     counts,
     entries,
     pagination,
 }: LibraryPageProps) {
-    const { t } = useTranslation();
+    const { t, tc } = useTranslation();
     const { auth } = usePage().props;
     const isOwn = auth.user?.username === owner.username;
     const title = isOwn
         ? t('library.title')
         : t('library.title_of', { name: `@${owner.username}` });
-    // Tabs, sort and rating stay on the library being looked at, and each
-    // keeps the others: switching tab keeps the order and the rating,
-    // re-sorting keeps the tab and the rating, and so on. No `page`: any
+    // Tabs, sort, rating and search stay on the library being looked at,
+    // and each keeps the others: switching tab keeps the order, the rating
+    // and the search, re-sorting keeps the tab, and so on. No `page`: any
     // change starts again from the first page.
-    const sortQuery = sort === DEFAULT_LIBRARY_SORT ? {} : { sort };
-    const ratingQuery = rating === null ? {} : { rating };
-    const libraryRoute = (query: RouteQueryOptions['query']) =>
-        isOwn ? index({ query }) : show(owner.username, { query });
+    const libraryRoute = (filters: LibraryFilters, term: string) => {
+        const query = filtersQuery(filters, term);
+
+        return isOwn ? index({ query }) : show(owner.username, { query });
+    };
     const tabsRef = useRef<HTMLElement>(null);
 
     // Below lg the tabs scroll sideways (seven pills wrap into an orphan
@@ -140,32 +142,52 @@ export default function LibraryPage({
 
     const currentTab = tabs.find((tab) => tab.current) ?? tabs[0];
 
-    function visit(query: RouteQueryOptions['query']): void {
-        router.get(
-            libraryRoute(query).url,
-            {},
-            { preserveScroll: true, replace: true },
-        );
+    // The search field: filters as you type (debounced), Enter sends at once.
+    // State is preserved so the field keeps focus and what's being typed.
+    const searchRef = useRef<HTMLInputElement>(null);
+    const {
+        term,
+        setTerm,
+        liveTerm,
+        requested,
+        searching,
+        applyFilters,
+        searchNow,
+    } = useLibraryFilters({ status, completed, sort, rating, q, libraryRoute });
+
+    function clearRating(): void {
+        applyFilters({ rating: null });
+        // The button goes away with the empty state: keep focus on the
+        // filter it just reset.
+        document.getElementById(RATING_SELECT_ID)?.focus();
     }
 
-    function changeSort(next: LibrarySort): void {
-        visit({
-            ...currentTab.query,
-            ...(next === DEFAULT_LIBRARY_SORT ? {} : { sort: next }),
-            ...ratingQuery,
-        });
+    function submitSearch(event: FormEvent<HTMLFormElement>): void {
+        event.preventDefault();
+        searchNow(liveTerm);
     }
 
-    function changeRating(next: string): void {
-        visit({
-            ...currentTab.query,
-            ...sortQuery,
-            ...(next === '' ? {} : { rating: Number(next) }),
-        });
+    function clearSearch(): void {
+        setTerm('');
+        searchRef.current?.focus();
+        searchNow('');
     }
 
-    // Clearing the rating keeps the tab and the order, like the select's "Todas".
-    const withoutRating = libraryRoute({ ...currentTab.query, ...sortQuery });
+    function searchKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
+        // Firefox doesn't clear search fields on Escape; the others do.
+        if (event.key === 'Escape' && term !== '') {
+            event.preventDefault();
+            clearSearch();
+        }
+    }
+
+    // Hrefs are built from the props plus the field as typed (the same on
+    // the server and on first render, where the field holds `q`).
+    const shown: LibraryFilters = { tab: currentTab.query, sort, rating };
+    // Clearing the rating keeps the tab, the order and the search, like the
+    // select's "Todas"; clearing the search keeps the tab, order and rating.
+    const withoutRating = libraryRoute({ ...shown, rating: null }, liveTerm);
+    const withoutSearch = libraryRoute(shown, '');
 
     return (
         <AppLayout>
@@ -187,13 +209,14 @@ export default function LibraryPage({
                 {tabs.map((tab) => (
                     <Link
                         key={tab.id}
-                        href={libraryRoute({
-                            ...tab.query,
-                            ...sortQuery,
-                            ...ratingQuery,
-                        })}
+                        href={libraryRoute(
+                            { ...shown, tab: tab.query },
+                            liveTerm,
+                        )}
+                        onClick={onPlainClick(() =>
+                            applyFilters({ tab: tab.query }, { push: true }),
+                        )}
                         aria-current={tab.current ? 'page' : undefined}
-                        preserveScroll
                         className={pillClass(tab.current)}
                     >
                         {tab.marker}
@@ -208,43 +231,114 @@ export default function LibraryPage({
                 ))}
             </nav>
 
-            <div className="flex items-center justify-end gap-3 border-b border-rule py-4 sm:gap-6">
-                <label className="flex shrink-0 items-center gap-3 text-sm font-semibold text-ink-muted">
-                    <span>{t('library.rating_filter_label')}</span>
-                    <Select
-                        value={rating === null ? '' : String(rating)}
-                        onChange={(event) => changeRating(event.target.value)}
-                        className="mt-0 h-10 w-28"
-                    >
-                        <option value="">
-                            {t('library.rating_filter_all')}
-                        </option>
-                        {RATINGS.map((value) => (
-                            <option key={value} value={value}>
-                                {formatScore(value)}
+            {/* Search gets its own full-width row below lg (the selects row is
+                already full on phones); from lg it shares the row, on the left. */}
+            <div className="flex flex-col gap-3 border-b border-rule py-4 lg:flex-row lg:items-center lg:gap-6">
+                <form
+                    role="search"
+                    onSubmit={submitSearch}
+                    className="min-w-0 lg:max-w-sm lg:flex-1"
+                >
+                    <label htmlFor="library-search" className="sr-only">
+                        {t('library.search_label')}
+                    </label>
+                    <div className="group relative">
+                        <SearchIcon
+                            className={cn(
+                                'pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-ink-faint transition-colors duration-150 group-focus-within:text-gold',
+                                searching &&
+                                    'animate-pulse text-gold motion-reduce:animate-none',
+                            )}
+                        />
+                        <input
+                            ref={searchRef}
+                            id="library-search"
+                            type="search"
+                            value={term}
+                            onChange={(event) => setTerm(event.target.value)}
+                            onKeyDown={searchKeyDown}
+                            placeholder={t('library.search_placeholder')}
+                            maxLength={SEARCH_MAX_LENGTH}
+                            autoComplete="off"
+                            spellCheck={false}
+                            enterKeyHint="search"
+                            className={cn(
+                                fieldClass,
+                                'mt-0 h-10 truncate pl-10 [&::-webkit-search-cancel-button]:appearance-none',
+                                term !== '' && 'pr-11',
+                            )}
+                        />
+                        {term !== '' && (
+                            <button
+                                type="button"
+                                onClick={clearSearch}
+                                aria-label={t('library.search_clear')}
+                                className="absolute top-1/2 right-0.5 grid size-9 -translate-y-1/2 place-items-center rounded-md text-ink-muted transition-colors duration-150 hover:bg-cabinet-high hover:text-ink"
+                            >
+                                <CloseIcon className="size-4" />
+                            </button>
+                        )}
+                    </div>
+                    <p aria-live="polite" className="sr-only">
+                        {q === null
+                            ? ''
+                            : tc('library.search_results', currentTab.count, {
+                                  query: q,
+                              })}
+                    </p>
+                </form>
+                <div className="flex items-center justify-end gap-3 sm:gap-6 lg:ml-auto">
+                    <label className="flex shrink-0 items-center gap-3 text-sm font-semibold text-ink-muted">
+                        <span>{t('library.rating_filter_label')}</span>
+                        <Select
+                            id={RATING_SELECT_ID}
+                            value={
+                                requested.rating === null
+                                    ? ''
+                                    : String(requested.rating)
+                            }
+                            onChange={(event) =>
+                                applyFilters({
+                                    rating:
+                                        event.target.value === ''
+                                            ? null
+                                            : Number(event.target.value),
+                                })
+                            }
+                            className="mt-0 h-10 w-28"
+                        >
+                            <option value="">
+                                {t('library.rating_filter_all')}
                             </option>
-                        ))}
-                    </Select>
-                </label>
-                <label className="flex min-w-0 flex-1 items-center justify-end gap-3 text-sm font-semibold text-ink-muted sm:flex-none">
-                    <span className="max-sm:sr-only">
-                        {t('library.sort_label')}
-                    </span>
-                    <Select
-                        value={sort}
-                        onChange={(event) =>
-                            changeSort(event.target.value as LibrarySort)
-                        }
-                        wrapperClassName="min-w-0 flex-1 sm:flex-none"
-                        className="mt-0 h-10 sm:min-w-60"
-                    >
-                        {LIBRARY_SORTS.map((value) => (
-                            <option key={value} value={value}>
-                                {t(`library.sorts.${value}`)}
-                            </option>
-                        ))}
-                    </Select>
-                </label>
+                            {RATINGS.map((value) => (
+                                <option key={value} value={value}>
+                                    {formatScore(value)}
+                                </option>
+                            ))}
+                        </Select>
+                    </label>
+                    <label className="flex min-w-0 flex-1 items-center justify-end gap-3 text-sm font-semibold text-ink-muted sm:flex-none">
+                        <span className="max-sm:sr-only">
+                            {t('library.sort_label')}
+                        </span>
+                        <Select
+                            value={requested.sort}
+                            onChange={(event) =>
+                                applyFilters({
+                                    sort: event.target.value as LibrarySort,
+                                })
+                            }
+                            wrapperClassName="min-w-0 flex-1 sm:flex-none"
+                            className="mt-0 h-10 sm:min-w-60"
+                        >
+                            {LIBRARY_SORTS.map((value) => (
+                                <option key={value} value={value}>
+                                    {t(`library.sorts.${value}`)}
+                                </option>
+                            ))}
+                        </Select>
+                    </label>
+                </div>
             </div>
 
             {entries.length === 0 ? (
@@ -252,11 +346,20 @@ export default function LibraryPage({
                     owner={isOwn ? null : `@${owner.username}`}
                     completed={completed}
                     rating={rating}
+                    query={q}
                     tab={currentTab.id === 'all' ? null : currentTab.label}
                     clearRatingHref={withoutRating}
+                    onClearRating={onPlainClick(clearRating)}
+                    clearSearchHref={withoutSearch}
+                    onClearSearch={onPlainClick(clearSearch)}
                 />
             ) : (
-                <ul>
+                <ul
+                    className={cn(
+                        'transition-opacity duration-200',
+                        searching && 'opacity-50',
+                    )}
+                >
                     {entries.map((entry) => (
                         <GameRow
                             key={entry.id}
@@ -272,8 +375,32 @@ export default function LibraryPage({
     );
 }
 
+const RATING_SELECT_ID = 'library-rating';
+
+// Mirrors App\Http\Requests\Library\ShowLibraryRequest::SEARCH_MAX_LENGTH.
+const SEARCH_MAX_LENGTH = 100;
+
 /** Highest first: the filter is mostly used to find the best ones. */
 const RATINGS = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+
+// Links keep a real href (new tab, copy link) and only plain clicks are
+// taken over, so they go through applyFilters.
+function onPlainClick(action: () => void) {
+    return (event: MouseEvent): void => {
+        if (
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+        action();
+    };
+}
 
 interface LibraryTab {
     id: string;
@@ -293,37 +420,66 @@ function LibraryEmpty({
     owner,
     completed,
     rating,
+    query,
     tab,
     clearRatingHref,
+    onClearRating,
+    clearSearchHref,
+    onClearSearch,
 }: {
     owner: string | null;
     completed: boolean;
     rating: number | null;
+    query: string | null;
     tab: string | null;
     clearRatingHref: RouteDefinition<'get'>;
+    onClearRating: (event: MouseEvent) => void;
+    clearSearchHref: RouteDefinition<'get'>;
+    onClearSearch: (event: MouseEvent) => void;
 }) {
     const { t } = useTranslation();
 
-    // The filter emptied the list, not the library: say so and offer the way back.
-    if (rating !== null) {
-        const score = formatScore(rating);
+    // A filter emptied the list, not the library: say which, and offer a
+    // way back from each one that's on (search first: it's the one typed).
+    if (rating !== null || query !== null) {
+        const score = rating === null ? '' : formatScore(rating);
+        const key = [
+            'library.empty',
+            query === null ? '' : '_search',
+            rating === null ? '' : '_rating',
+            tab === null ? '' : '_in',
+        ].join('');
+        const Icon = query === null ? LibraryIcon : SearchIcon;
 
         return (
             <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-rule-strong px-6 py-12 text-center">
-                <LibraryIcon className="size-9 text-ink-faint" />
-                <p className="mt-4 max-w-sm text-ink-muted">
-                    {tab === null
-                        ? t('library.empty_rating', { score })
-                        : t('library.empty_rating_in', { score, tab })}
+                <Icon className="size-9 text-ink-faint" />
+                <p className="mt-4 max-w-sm wrap-anywhere text-ink-muted">
+                    {/* The typed term goes last: see translate(). */}
+                    {t(key, { score, tab: tab ?? '', query: query ?? '' })}
                 </p>
-                <Link
-                    href={clearRatingHref}
-                    preserveScroll
-                    className={buttonClass('secondary', 'md', 'mt-6')}
-                >
-                    <CloseIcon className="size-[18px]" />
-                    {t('library.rating_filter_clear')}
-                </Link>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    {query !== null && (
+                        <Link
+                            href={clearSearchHref}
+                            onClick={onClearSearch}
+                            className={buttonClass('secondary', 'md')}
+                        >
+                            <CloseIcon className="size-[18px]" />
+                            {t('library.search_clear')}
+                        </Link>
+                    )}
+                    {rating !== null && (
+                        <Link
+                            href={clearRatingHref}
+                            onClick={onClearRating}
+                            className={buttonClass('secondary', 'md')}
+                        >
+                            <CloseIcon className="size-[18px]" />
+                            {t('library.rating_filter_clear')}
+                        </Link>
+                    )}
+                </div>
             </div>
         );
     }

@@ -12,6 +12,8 @@ use Illuminate\Validation\Rule;
 
 class ShowLibraryRequest extends FormRequest
 {
+    public const SEARCH_MAX_LENGTH = 100;
+
     public function authorize(): bool
     {
         return $this->user() !== null;
@@ -27,7 +29,18 @@ class ShowLibraryRequest extends FormRequest
             'completed' => ['nullable', 'boolean'],
             'sort' => ['nullable', Rule::enum(LibrarySort::class)],
             'rating' => ['nullable', 'integer', 'between:'.LibraryEntryData::MIN_RATING.','.LibraryEntryData::MAX_RATING],
+            'q' => ['nullable', 'string', 'max:'.self::SEARCH_MAX_LENGTH],
             'page' => ['nullable', 'integer', 'min:1'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'q' => __('validation.library.search_attribute'),
         ];
     }
 
@@ -72,6 +85,23 @@ class ShowLibraryRequest extends FormRequest
         $rating = $this->input('rating');
 
         return is_numeric($rating) ? (int) $rating : null;
+    }
+
+    /**
+     * Title search, trimmed (TrimStrings already does it; this covers any
+     * caller that skips the middleware). Null when empty or only whitespace.
+     */
+    public function searchQuery(): ?string
+    {
+        $search = $this->input('q');
+
+        if (! is_string($search)) {
+            return null;
+        }
+
+        $search = trim($search);
+
+        return $search === '' ? null : $search;
     }
 
     public function sortOrder(): LibrarySort

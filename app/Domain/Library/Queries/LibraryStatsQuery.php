@@ -4,6 +4,7 @@ namespace App\Domain\Library\Queries;
 
 use App\Domain\Library\Enums\GameStatus;
 use App\Domain\Library\Models\LibraryEntry;
+use App\Domain\Library\Support\GameTitleSearch;
 use App\Domain\Users\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -19,13 +20,14 @@ final class LibraryStatsQuery
      * Callers sum the statuses they mean by "all" (GameStatus::played(),
      * GameStatus::inLibrary()), so there is no catch-all total here.
      * With a rating, only entries rated exactly that are counted (the
-     * library's rating filter), so unplayed statuses count zero.
+     * library's rating filter), so unplayed statuses count zero. With a
+     * search, only games whose title matches it (GameTitleSearch).
      *
      * @return array<string, int> one key per status value, zero when unused
      */
-    public function countsByStatus(User $user, ?int $rating = null): array
+    public function countsByStatus(User $user, ?int $rating = null, ?string $search = null): array
     {
-        $byStatus = $this->entries($user)
+        $byStatus = GameTitleSearch::apply($this->entries($user), $search)
             ->when($rating !== null, fn (Builder $query) => $query->where('library_entries.rating', $rating))
             ->toBase()
             ->selectRaw('status, COUNT(*) AS total')
