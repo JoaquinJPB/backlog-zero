@@ -79,7 +79,7 @@ test('several words are matched as one phrase', function () {
     entryForTitle($this->user, 'The Evil Within');
     entryForTitle($this->user, 'Evil Resident Tycoon');
 
-    expect(searchedIds($this->user, 'library.index', ['q' => 'resident evil', 'sort' => 'title-asc']))
+    expect(searchedIds($this->user, 'library.index', ['q' => 'resident evil', 'sort' => 'title']))
         ->toBe([$re4->id, $village->id]);
 });
 
@@ -221,6 +221,7 @@ test('the search combines with the rating, the completionist tab and the sort', 
             ->where('completed', true)
             ->where('rating', 9)
             ->where('sort', 'added')
+            ->where('dir', 'desc')
         );
 });
 
@@ -229,8 +230,10 @@ test('the search works with sorts that join the games table', function () {
     $village = entryForTitle($this->user, 'Resident Evil Village');
     entryForTitle($this->user, 'Hollow Knight');
 
-    expect(searchedIds($this->user, 'library.index', ['q' => 'resident', 'sort' => 'title-desc']))
-        ->toBe([$village->id, $re2->id]);
+    expect(searchedIds($this->user, 'library.index', ['q' => 'resident', 'sort' => 'title', 'dir' => 'desc']))
+        ->toBe([$village->id, $re2->id])
+        ->and(searchedIds($this->user, 'library.index', ['q' => 'resident', 'sort' => 'title']))
+        ->toBe([$re2->id, $village->id]);
 });
 
 test('the tab counts follow the search', function () {

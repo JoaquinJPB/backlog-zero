@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/components/app-layout';
@@ -7,6 +7,7 @@ import {
     CloseIcon,
     LibraryIcon,
     SearchIcon,
+    SortDescendingIcon,
     TrophyIcon,
 } from '@/components/icons';
 import PaginationNav from '@/components/pagination-nav';
@@ -21,7 +22,13 @@ import { buttonClass, fieldClass, pillClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { search } from '@/routes/games';
 import { index, show } from '@/routes/library';
-import type { GameStatus, LibraryEntry, LibrarySort } from '@/types/library';
+import type {
+    GameStatus,
+    LibraryEntry,
+    LibrarySort,
+    SortDefaults,
+    SortDirection,
+} from '@/types/library';
 import type { RouteDefinition, RouteQueryOptions } from '@/wayfinder';
 import { GAME_STATUSES, LIBRARY_SORTS } from '@/types/library';
 
@@ -40,6 +47,9 @@ interface LibraryPageProps {
     /** Title search, trimmed; null when there is none. The counts follow it. */
     q: string | null;
     sort: LibrarySort;
+    /** Always resolved: the sort's default when the URL has no ?dir=. */
+    dir: SortDirection;
+    sortDefaults: SortDefaults;
     counts: Record<GameStatus | 'all' | 'completed', number>;
     entries: LibraryEntry[];
     pagination: Pagination;
@@ -52,6 +62,8 @@ export default function LibraryPage({
     rating,
     q,
     sort,
+    dir,
+    sortDefaults,
     counts,
     entries,
     pagination,
@@ -62,12 +74,12 @@ export default function LibraryPage({
     const title = isOwn
         ? t('library.title')
         : t('library.title_of', { name: `@${owner.username}` });
-    // Tabs, sort, rating and search stay on the library being looked at,
-    // and each keeps the others: switching tab keeps the order, the rating
+    // Tabs, sort (with its direction), rating and search stay on the
+    // library being looked at, and each keeps the others: switching tab keeps the order, the rating
     // and the search, re-sorting keeps the tab, and so on. No `page`: any
     // change starts again from the first page.
     const libraryRoute = (filters: LibraryFilters, term: string) => {
-        const query = filtersQuery(filters, term);
+        const query = filtersQuery(filters, term, sortDefaults);
 
         return isOwn ? index({ query }) : show(owner.username, { query });
     };
@@ -134,11 +146,7 @@ export default function LibraryPage({
         },
     ];
 
-    const sortedDate = sort.startsWith('started')
-        ? 'started'
-        : sort.startsWith('finished')
-          ? 'finished'
-          : null;
+    const sortedDate = sort === 'started' || sort === 'finished' ? sort : null;
 
     const currentTab = tabs.find((tab) => tab.current) ?? tabs[0];
 
@@ -152,8 +160,52 @@ export default function LibraryPage({
         requested,
         searching,
         applyFilters,
+        flipDirection,
         searchNow,
-    } = useLibraryFilters({ status, completed, sort, rating, q, libraryRoute });
+    } = useLibraryFilters({
+        status,
+        completed,
+        sort,
+        dir,
+        sortDefaults,
+        rating,
+        q,
+        libraryRoute,
+    });
+    const directionWording = (
+        ofSort: LibrarySort,
+        ofDir: SortDirection,
+    ): string =>
+        t(`library.sort_directions.${SORT_DIRECTION_WORDING[ofSort]}.${ofDir}`);
+    const directionLabel = directionWording(requested.sort, requested.dir);
+
+    // The direction key is named after the order, and screen readers don't
+    // re-read the name of the focused element when it changes: once a flip
+    // lands, the page's live region says the new order. Anything else that
+    // lands (a search, a tab, the rating, another sort) hands the region
+    // back to the search count; this effect runs first so a sort change
+    // also drops a flip still on its way.
+    const flipPendingRef = useRef(false);
+    const [orderAnnouncement, setOrderAnnouncement] = useState<string | null>(
+        null,
+    );
+
+    useEffect(() => {
+        flipPendingRef.current = false;
+        setOrderAnnouncement(null);
+    }, [q, status, completed, rating, sort]);
+
+    useEffect(() => {
+        if (flipPendingRef.current) {
+            flipPendingRef.current = false;
+            setOrderAnnouncement(directionWording(sort, dir));
+        }
+    }, [sort, dir]);
+
+    function flipOrder(): void {
+        flipPendingRef.current = true;
+        flipDirection();
+    }
 
     function clearRating(): void {
         applyFilters({ rating: null });
@@ -183,7 +235,12 @@ export default function LibraryPage({
 
     // Hrefs are built from the props plus the field as typed (the same on
     // the server and on first render, where the field holds `q`).
-    const shown: LibraryFilters = { tab: currentTab.query, sort, rating };
+    const shown: LibraryFilters = {
+        tab: currentTab.query,
+        sort,
+        dir,
+        rating,
+    };
     // Clearing the rating keeps the tab, the order and the search, like the
     // select's "Todas"; clearing the search keeps the tab, order and rating.
     const withoutRating = libraryRoute({ ...shown, rating: null }, liveTerm);
@@ -279,15 +336,11 @@ export default function LibraryPage({
                             </button>
                         )}
                     </div>
-                    <p aria-live="polite" className="sr-only">
-                        {q === null
-                            ? ''
-                            : tc('library.search_results', currentTab.count, {
-                                  query: q,
-                              })}
-                    </p>
                 </form>
-                <div className="flex items-center justify-end gap-3 sm:gap-6 lg:ml-auto">
+                {/* One row from 375px up; on narrower phones the sort group
+                    (select + direction key) wraps below "Nota" at full width
+                    rather than squeezing the criterion out of its select. */}
+                <div className="flex flex-wrap items-center justify-end gap-3 sm:flex-nowrap sm:gap-6 lg:ml-auto">
                     <label className="flex shrink-0 items-center gap-3 text-sm font-semibold text-ink-muted">
                         <span>{t('library.rating_filter_label')}</span>
                         <Select
@@ -305,7 +358,7 @@ export default function LibraryPage({
                                             : Number(event.target.value),
                                 })
                             }
-                            className="mt-0 h-10 w-28"
+                            className="mt-0 h-10 w-24 pr-9"
                         >
                             <option value="">
                                 {t('library.rating_filter_all')}
@@ -317,19 +370,28 @@ export default function LibraryPage({
                             ))}
                         </Select>
                     </label>
-                    <label className="flex min-w-0 flex-1 items-center justify-end gap-3 text-sm font-semibold text-ink-muted sm:flex-none">
-                        <span className="max-sm:sr-only">
+                    <div
+                        role="group"
+                        aria-labelledby={SORT_LABEL_ID}
+                        className="flex min-w-0 flex-[1_1_11.5rem] items-center justify-end gap-2 sm:flex-none"
+                    >
+                        <label
+                            htmlFor={SORT_SELECT_ID}
+                            id={SORT_LABEL_ID}
+                            className="mr-1 shrink-0 text-sm font-semibold text-ink-muted max-sm:sr-only"
+                        >
                             {t('library.sort_label')}
-                        </span>
+                        </label>
                         <Select
+                            id={SORT_SELECT_ID}
                             value={requested.sort}
                             onChange={(event) =>
                                 applyFilters({
                                     sort: event.target.value as LibrarySort,
                                 })
                             }
-                            wrapperClassName="min-w-0 flex-1 sm:flex-none"
-                            className="mt-0 h-10 sm:min-w-60"
+                            wrapperClassName="min-w-0 flex-1 sm:w-44 sm:flex-none"
+                            className="mt-0 h-10 truncate pr-9"
                         >
                             {LIBRARY_SORTS.map((value) => (
                                 <option key={value} value={value}>
@@ -337,8 +399,41 @@ export default function LibraryPage({
                                 </option>
                             ))}
                         </Select>
-                    </label>
+                        {/* Named after the order on screen now, not the action:
+                            aria-pressed would need an "on" state, and which
+                            direction is the default changes with the sort.
+                            The hint says what pressing does; the live region
+                            below says the order it landed on. */}
+                        <button
+                            type="button"
+                            onClick={flipOrder}
+                            aria-label={directionLabel}
+                            aria-describedby={SORT_DIRECTION_HINT_ID}
+                            title={directionLabel}
+                            className="grid size-10 shrink-0 place-items-center rounded-md border border-rule-strong bg-cabinet text-ink-muted transition-[color,border-color,transform] duration-150 ease-out outline-none select-none hover:border-ink-faint hover:text-ink focus-visible:border-gold focus-visible:ring-3 focus-visible:ring-gold/20 active:scale-[0.97]"
+                        >
+                            <SortDescendingIcon
+                                className={cn(
+                                    'size-5 transition-transform duration-200 ease-out-expo motion-reduce:transition-none',
+                                    requested.dir === 'asc' && '-scale-y-100',
+                                )}
+                            />
+                        </button>
+                        <span id={SORT_DIRECTION_HINT_ID} hidden>
+                            {t('library.sort_direction_hint')}
+                        </span>
+                    </div>
                 </div>
+                {/* One polite region for the whole filter bar: the search
+                    count, or the new order right after a direction flip. */}
+                <p aria-live="polite" className="sr-only">
+                    {orderAnnouncement ??
+                        (q === null
+                            ? ''
+                            : tc('library.search_results', currentTab.count, {
+                                  query: q,
+                              }))}
+                </p>
             </div>
 
             {entries.length === 0 ? (
@@ -376,6 +471,21 @@ export default function LibraryPage({
 }
 
 const RATING_SELECT_ID = 'library-rating';
+const SORT_SELECT_ID = 'library-sort';
+const SORT_LABEL_ID = 'library-sort-label';
+const SORT_DIRECTION_HINT_ID = 'library-sort-direction-hint';
+
+/** Which wording names each sort's direction (`library.sort_directions.*`). */
+const SORT_DIRECTION_WORDING: Record<LibrarySort, 'date' | 'rating' | 'title'> =
+    {
+        recent: 'date',
+        added: 'date',
+        started: 'date',
+        finished: 'date',
+        rating: 'rating',
+        title: 'title',
+        release: 'date',
+    };
 
 // Mirrors App\Http\Requests\Library\ShowLibraryRequest::SEARCH_MAX_LENGTH.
 const SEARCH_MAX_LENGTH = 100;

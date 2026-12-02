@@ -1,14 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { router } from '@inertiajs/react';
-import type { GameStatus, LibrarySort } from '@/types/library';
+import type {
+    GameStatus,
+    LibrarySort,
+    SortDefaults,
+    SortDirection,
+} from '@/types/library';
 import { DEFAULT_LIBRARY_SORT } from '@/types/library';
 import type { RouteDefinition, RouteQueryOptions } from '@/wayfinder';
 
 /*
  * The library page's search and filter state: the search field (debounced
- * as you type, immediate on Enter / clear) and the tab, sort and rating
- * changes, all sent as partial Inertia visits that preserve state and scroll.
+ * as you type, immediate on Enter / clear) and the tab, sort, direction and
+ * rating changes, all sent as partial Inertia visits that preserve state and
+ * scroll.
  *
  * Invariants a change here must keep:
  *
@@ -22,10 +28,11 @@ import type { RouteDefinition, RouteQueryOptions } from '@/wayfinder';
  *     navigations. It relies on Inertia firing `before` synchronously inside
  *     `router.get`; if that ever becomes async, our own visits would clear
  *     the timer too (harmless) but leaving the page would still work.
- *   - `filtersRef`: the tab, sort and rating last asked for. A timer that
- *     fires, or a second change made before the first lands, builds on this,
- *     never on the props of the render it came from (they can be a visit
- *     behind). `requested` mirrors it as state so the selects show it.
+ *   - `filtersRef`: the tab, sort, direction and rating last asked for. A
+ *     timer that fires, or a second change made before the first lands,
+ *     builds on this, never on the props of the render it came from (they
+ *     can be a visit behind). `requested` mirrors it as state so the selects
+ *     and the direction button show it.
  *   - `shownRef`: the filters on screen (the latest props). A visit that
  *     fails or is dropped falls back to these.
  *   - `sentRef`: the last term asked for (on screen or on its way). A
@@ -38,6 +45,10 @@ import type { RouteDefinition, RouteQueryOptions } from '@/wayfinder';
  *   - `inFlightTermRef`: the term of our latest visit once it has started
  *     and until it finishes or is cancelled; lets `searchNow` re-ask a term
  *     whose request never arrived.
+ *
+ * - Sort and direction: changing the sort without a direction resets it to
+ *   that sort's default (`sortDefaults`), and the URL only carries `dir` when
+ *   it differs from that default, like `sort` only when it isn't `recent`.
  *
  * - Restoring on failure: `onCancel`, `onError`, `onHttpException` and
  *   `onNetworkError` put `requested` back to `shownRef`, but only for the
@@ -55,20 +66,26 @@ import type { RouteDefinition, RouteQueryOptions } from '@/wayfinder';
 
 const SEARCH_DEBOUNCE_MS = 300;
 
-/** The tab, sort and rating a library URL is built from (the search aside). */
+/**
+ * The tab, sort, direction and rating a library URL is built from (the
+ * search aside). `dir` is always resolved, never "the default".
+ */
 export interface LibraryFilters {
     tab: RouteQueryOptions['query'];
     sort: LibrarySort;
+    dir: SortDirection;
     rating: number | null;
 }
 
 export function filtersQuery(
-    { tab, sort, rating }: LibraryFilters,
+    { tab, sort, dir, rating }: LibraryFilters,
     term: string,
+    sortDefaults: SortDefaults,
 ): RouteQueryOptions['query'] {
     return {
         ...tab,
         ...(sort === DEFAULT_LIBRARY_SORT ? {} : { sort }),
+        ...(dir === sortDefaults[sort] ? {} : { dir }),
         ...(rating === null ? {} : { rating }),
         ...(term === '' ? {} : { q: term }),
     };
@@ -90,6 +107,9 @@ interface UseLibraryFiltersOptions {
     status: GameStatus | null;
     completed: boolean;
     sort: LibrarySort;
+    dir: SortDirection;
+    /** Each sort's direction when none is asked for. */
+    sortDefaults: SortDefaults;
     rating: number | null;
     q: string | null;
     /** The URL of the library being looked at with these filters and term. */
@@ -105,15 +125,20 @@ interface LibraryFiltersApi {
     setTerm: Dispatch<SetStateAction<string>>;
     /** `term` trimmed: what a search or filter change sends. */
     liveTerm: string;
-    /** The tab, sort and rating last asked for (what the selects show). */
+    /** The tab, sort, direction and rating last asked for (what the
+     * selects and the direction button show). */
     requested: LibraryFilters;
     /** A search of ours is on its way. */
     searching: boolean;
-    /** Changes tab, sort or rating, keeping the rest and the typed term. */
+    /** Changes tab, sort, direction or rating, keeping the rest and the
+     * typed term. A new sort without a `dir` takes that sort's default. */
     applyFilters: (
         change: Partial<LibraryFilters>,
         options?: { push?: boolean },
     ) => void;
+    /** Flips the direction last asked for (not the one on screen, which
+     * can be a visit behind), keeping everything else. */
+    flipDirection: () => void;
     /** Searches `next` now, skipping the debounce (Enter, clear). */
     searchNow: (next: string) => void;
 }
@@ -122,6 +147,8 @@ export function useLibraryFilters({
     status,
     completed,
     sort,
+    dir,
+    sortDefaults,
     rating,
     q,
     libraryRoute,
@@ -134,6 +161,7 @@ export function useLibraryFilters({
     const filtersRef = useRef<LibraryFilters>({
         tab: tabQuery(status, completed),
         sort,
+        dir,
         rating,
     });
     const [requested, setRequested] = useState<LibraryFilters>(
@@ -153,11 +181,16 @@ export function useLibraryFilters({
     // and forward remount the page): then they're what's on screen and
     // what the next visit builds on.
     useEffect(() => {
-        const onScreen = { tab: tabQuery(status, completed), sort, rating };
+        const onScreen = {
+            tab: tabQuery(status, completed),
+            sort,
+            dir,
+            rating,
+        };
 
         shownRef.current = onScreen;
         requestFilters(onScreen);
-    }, [status, completed, sort, rating]);
+    }, [status, completed, sort, dir, rating]);
 
     function cancelPendingSearch(): void {
         if (timerRef.current !== null) {
@@ -244,22 +277,36 @@ export function useLibraryFilters({
         }
     }
 
-    // Tab, sort and rating changes (and "Quitar el filtro de nota") take
-    // the field as typed, not the last search sent, and drop the timer so it
-    // can't fire later with the old filters and cancel this visit. State is
-    // preserved like a search's: anything typed while this one is on its way
-    // stays in the field, and its search builds on these filters.
+    // Tab, sort, direction and rating changes (and "Quitar el filtro de
+    // nota") take the field as typed, not the last search sent, and drop the
+    // timer so it can't fire later with the old filters and cancel this
+    // visit. State is preserved like a search's: anything typed while this
+    // one is on its way stays in the field, and its search builds on these
+    // filters.
     function applyFilters(
         change: Partial<LibraryFilters>,
         { push = false }: { push?: boolean } = {},
     ): void {
         cancelPendingSearch();
         const filters = { ...filtersRef.current, ...change };
+
+        // A new sort starts from its own natural direction (A to Z, newest
+        // first...), not the one the previous sort was flipped to.
+        if (change.dir === undefined && change.sort !== undefined) {
+            filters.dir = sortDefaults[change.sort];
+        }
+
         requestFilters(filters);
         sentRef.current = liveTerm;
         // Any search on its way is cancelled by this visit.
         setSearching(false);
         visitLibrary(filters, liveTerm, { push });
+    }
+
+    function flipDirection(): void {
+        applyFilters({
+            dir: filtersRef.current.dir === 'asc' ? 'desc' : 'asc',
+        });
     }
 
     function runSearch(next: string): void {
@@ -337,6 +384,7 @@ export function useLibraryFilters({
         requested,
         searching,
         applyFilters,
+        flipDirection,
         searchNow,
     };
 }

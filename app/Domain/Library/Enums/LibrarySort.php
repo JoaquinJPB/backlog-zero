@@ -6,24 +6,45 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Orders a user's library. Entries missing the sorted value (no start
- * date, no rating...) always go last, whatever the direction; ties fall
- * back to the most recently touched entry.
+ * What a user's library is ordered by; the direction is a SortDirection.
+ * Entries missing the sorted value (no start date, no rating...) always go
+ * last, whatever the direction; ties fall back to the most recently touched
+ * entry, then the id, so pagination is deterministic.
  */
 enum LibrarySort: string
 {
     case Recent = 'recent';
     case Added = 'added';
-    case StartedDesc = 'started-desc';
-    case StartedAsc = 'started-asc';
-    case FinishedDesc = 'finished-desc';
-    case FinishedAsc = 'finished-asc';
-    case RatingDesc = 'rating-desc';
-    case RatingAsc = 'rating-asc';
-    case TitleAsc = 'title-asc';
-    case TitleDesc = 'title-desc';
-    case ReleaseDesc = 'release-desc';
-    case ReleaseAsc = 'release-asc';
+    case Started = 'started';
+    case Finished = 'finished';
+    case Rating = 'rating';
+    case Title = 'title';
+    case Release = 'release';
+
+    /**
+     * The direction used when none is asked for: A to Z for titles,
+     * newest / highest first for everything else.
+     */
+    public function defaultDirection(): SortDirection
+    {
+        return $this === self::Title ? SortDirection::Asc : SortDirection::Desc;
+    }
+
+    /**
+     * Each criterion's default direction, keyed by criterion value.
+     *
+     * @return array<string, string>
+     */
+    public static function defaultDirections(): array
+    {
+        $directions = [];
+
+        foreach (self::cases() as $sort) {
+            $directions[$sort->value] = $sort->defaultDirection()->value;
+        }
+
+        return $directions;
+    }
 
     /**
      * @template TModel of Model
@@ -31,21 +52,25 @@ enum LibrarySort: string
      * @param  Builder<TModel>  $query  over library_entries
      * @return Builder<TModel>
      */
-    public function apply(Builder $query): Builder
+    public function apply(Builder $query, SortDirection $direction): Builder
     {
+        // Only ever one of two literals: safe to interpolate into orderByRaw.
+        $dir = $direction->value;
+
+        if ($this === self::Recent) {
+            // Activity is the tiebreak itself, so it follows the direction too.
+            return $query
+                ->orderBy('library_entries.updated_at', $dir)
+                ->orderBy('library_entries.id', $dir);
+        }
+
         match ($this) {
-            self::Recent => null,
-            self::Added => $query->orderByDesc('library_entries.created_at'),
-            self::StartedDesc => $query->orderByRaw('library_entries.started_on desc nulls last'),
-            self::StartedAsc => $query->orderByRaw('library_entries.started_on asc nulls last'),
-            self::FinishedDesc => $query->orderByRaw('library_entries.finished_on desc nulls last'),
-            self::FinishedAsc => $query->orderByRaw('library_entries.finished_on asc nulls last'),
-            self::RatingDesc => $query->orderByRaw('library_entries.rating desc nulls last'),
-            self::RatingAsc => $query->orderByRaw('library_entries.rating asc nulls last'),
-            self::TitleAsc => $this->joinGames($query)->orderByRaw('lower(games.name) asc'),
-            self::TitleDesc => $this->joinGames($query)->orderByRaw('lower(games.name) desc'),
-            self::ReleaseDesc => $this->joinGames($query)->orderByRaw('games.first_release_date desc nulls last'),
-            self::ReleaseAsc => $this->joinGames($query)->orderByRaw('games.first_release_date asc nulls last'),
+            self::Added => $query->orderBy('library_entries.created_at', $dir),
+            self::Started => $query->orderByRaw("library_entries.started_on {$dir} nulls last"),
+            self::Finished => $query->orderByRaw("library_entries.finished_on {$dir} nulls last"),
+            self::Rating => $query->orderByRaw("library_entries.rating {$dir} nulls last"),
+            self::Title => $this->joinGames($query)->orderByRaw("lower(games.name) {$dir}"),
+            self::Release => $this->joinGames($query)->orderByRaw("games.first_release_date {$dir} nulls last"),
         };
 
         return $query
