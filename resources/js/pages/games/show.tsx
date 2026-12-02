@@ -43,27 +43,40 @@ export default function ShowGame({ game, library, players }: ShowGameProps) {
                     <Backlight imageId={game.cover_image_id} />
                 )}
 
-                <div className="relative grid gap-x-12 gap-y-8 md:grid-cols-[240px_1fr] lg:grid-cols-[264px_1fr]">
-                    <div className="flex gap-5 md:block">
+                {/* DOM order is reading order at every width: cover, title,
+                    the group's players, then everything else, with one h1.
+                    On phones the cover and title share a row and the rest
+                    stacks. From md the first wrapper dissolves
+                    (`md:contents`) into a two-column grid: title on row 1
+                    of the right column and the rest below it (rows 2-3);
+                    the cover spans rows 1-2 on the left, so row 2 takes
+                    whatever cover height the title doesn't, and the
+                    players sit under it in the `1fr` row 3 as a sidebar.
+                    Row gaps are zero there so the right column reads as one
+                    block; the players add their own top margin. */}
+                <div className="relative grid gap-x-12 gap-y-8 md:grid-cols-[240px_1fr] md:grid-rows-[auto_auto_1fr] md:gap-y-0 lg:grid-cols-[264px_1fr]">
+                    <div className="flex gap-5 md:contents">
                         <GameCover
                             imageId={game.cover_image_id}
                             name={game.name}
                             size="big"
                             priority
-                            className="w-32 shrink-0 shadow-[0_30px_60px_-24px_rgb(0_0_0/0.9)] sm:w-40 md:w-full"
+                            className="w-32 shrink-0 shadow-[0_30px_60px_-24px_rgb(0_0_0/0.9)] sm:w-40 md:col-start-1 md:row-span-2 md:row-start-1 md:w-full md:self-start"
                         />
-                        <div className="min-w-0 md:hidden">
+                        <div className="min-w-0 md:col-start-2 md:row-start-1">
                             <Title game={game} />
                             {entry !== null && <EntrySummary entry={entry} />}
                         </div>
                     </div>
 
-                    <div className="min-w-0">
-                        <div className="hidden md:block">
-                            <Title game={game} />
-                            {entry !== null && <EntrySummary entry={entry} />}
-                        </div>
+                    {players !== null && (
+                        <GamePlayersBlock
+                            players={players}
+                            className="min-w-0 md:col-start-1 md:row-start-3 md:mt-8"
+                        />
+                    )}
 
+                    <div className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-2">
                         <Facts game={game} />
 
                         <p className="mt-6 max-w-[68ch] leading-relaxed whitespace-pre-line text-ink-muted">
@@ -91,16 +104,6 @@ export default function ShowGame({ game, library, players }: ShowGameProps) {
                                     platforms={library.platforms}
                                 />
                             </div>
-                        )}
-
-                        {/* After the form: logging your own play stays the
-                            first thing under the game info, and the group's
-                            take reads as what comes next. */}
-                        {players !== null && (
-                            <GamePlayersBlock
-                                players={players}
-                                className="mt-10 max-w-2xl"
-                            />
                         )}
                     </div>
                 </div>
