@@ -22,7 +22,8 @@ use Inertia\Response;
  * rated exactly N and combines with any tab; the tab counts follow it, so
  * each count is what that tab would list. ?q= keeps only games whose title
  * contains it (GameTitleSearch) and, like the rating, the counts follow it.
- * ?sort= picks a LibrarySort.
+ * ?sort= picks a LibrarySort and ?dir= its SortDirection (each sort has a
+ * natural default: title A-Z, everything else newest/highest first).
  * Serves both /library (the signed-in user's) and /u/{username}/library.
  */
 class ShowLibraryController extends Controller
@@ -39,6 +40,7 @@ class ShowLibraryController extends Controller
         $completedOnly = $request->completedOnly();
         $rating = $request->ratingFilter();
         $sort = $request->sortOrder();
+        $direction = $request->sortDirection();
         $search = $request->searchQuery();
 
         $byStatus = $stats->countsByStatus($user, $rating, $search);
@@ -69,7 +71,7 @@ class ShowLibraryController extends Controller
             ->when($rating !== null, fn ($query) => $query->where('library_entries.rating', $rating))
             ->with(['game.platforms', 'platform']);
 
-        $entries = $sort->apply($query)
+        $entries = $sort->apply($query, $direction)
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
@@ -84,6 +86,8 @@ class ShowLibraryController extends Controller
             'rating' => $rating,
             'q' => $search,
             'sort' => $sort->value,
+            'dir' => $direction->value,
+            'sortDefaults' => LibrarySort::defaultDirections(),
             'counts' => $counts,
             'entries' => LibraryEntryResource::collection($entries->getCollection())->resolve($request),
             'pagination' => [

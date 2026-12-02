@@ -15,21 +15,23 @@ export type GameStatus = (typeof GAME_STATUSES)[number];
 export const LIBRARY_SORTS = [
     'recent',
     'added',
-    'started-desc',
-    'started-asc',
-    'finished-desc',
-    'finished-asc',
-    'rating-desc',
-    'rating-asc',
-    'title-asc',
-    'title-desc',
-    'release-desc',
-    'release-asc',
+    'started',
+    'finished',
+    'rating',
+    'title',
+    'release',
 ] as const;
 
 export type LibrarySort = (typeof LIBRARY_SORTS)[number];
 
 export const DEFAULT_LIBRARY_SORT: LibrarySort = 'recent';
+
+// Mirrors App\Domain\Library\Enums\SortDirection.
+export type SortDirection = 'asc' | 'desc';
+
+// Mirrors App\Domain\Library\Enums\LibrarySort::defaultDirections(): the
+// direction each criterion takes when the URL has no ?dir=.
+export type SortDefaults = Record<LibrarySort, SortDirection>;
 
 // Mirrors App\Http\Resources\Library\LibraryEntryResource.
 export interface LibraryEntry {

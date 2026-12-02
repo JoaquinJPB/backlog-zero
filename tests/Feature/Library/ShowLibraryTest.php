@@ -242,40 +242,100 @@ function librarySortedIds(User $user, array $query): array
     return $ids;
 }
 
-test('the library is sorted by recent activity by default', function () {
+test('the library is sorted by recent activity, newest first, by default', function () {
     $this->actingAs($this->user)
         ->get(route('library.index'))
-        ->assertInertia(fn (Assert $page) => $page->where('sort', 'recent'));
+        ->assertInertia(fn (Assert $page) => $page->where('sort', 'recent')->where('dir', 'desc'));
 });
 
-test('the library can be sorted by finish date, undated games last', function () {
+test('each sort exposes its default direction', function () {
+    $this->actingAs($this->user)
+        ->get(route('library.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('sortDefaults', [
+            'recent' => 'desc',
+            'added' => 'desc',
+            'started' => 'desc',
+            'finished' => 'desc',
+            'rating' => 'desc',
+            'title' => 'asc',
+            'release' => 'desc',
+        ]));
+});
+
+test('without a direction each sort uses its natural one', function (string $sort, string $dir) {
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['sort' => $sort]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('sort', $sort)->where('dir', $dir));
+})->with([
+    ['recent', 'desc'],
+    ['added', 'desc'],
+    ['started', 'desc'],
+    ['finished', 'desc'],
+    ['rating', 'desc'],
+    ['title', 'asc'],
+    ['release', 'desc'],
+]);
+
+test('an explicit direction is passed back to the page', function () {
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['sort' => 'title', 'dir' => 'desc']))
+        ->assertInertia(fn (Assert $page) => $page->where('sort', 'title')->where('dir', 'desc'));
+});
+
+test('a direction without a sort applies to recent activity', function () {
+    $old = LibraryEntry::factory()->finished()->for($this->user)->create(['updated_at' => now()->subWeek()]);
+    $new = LibraryEntry::factory()->finished()->for($this->user)->create(['updated_at' => now()]);
+
+    expect(librarySortedIds($this->user, ['dir' => 'asc']))->toBe([$old->id, $new->id]);
+});
+
+test('the library can be sorted by recent activity in both directions', function () {
+    $middle = LibraryEntry::factory()->finished()->for($this->user)->create(['updated_at' => now()->subDay()]);
+    $newest = LibraryEntry::factory()->finished()->for($this->user)->create(['updated_at' => now()]);
+    $oldest = LibraryEntry::factory()->finished()->for($this->user)->create(['updated_at' => now()->subWeek()]);
+
+    expect(librarySortedIds($this->user, ['sort' => 'recent']))->toBe([$newest->id, $middle->id, $oldest->id])
+        ->and(librarySortedIds($this->user, ['sort' => 'recent', 'dir' => 'desc']))->toBe([$newest->id, $middle->id, $oldest->id])
+        ->and(librarySortedIds($this->user, ['sort' => 'recent', 'dir' => 'asc']))->toBe([$oldest->id, $middle->id, $newest->id]);
+});
+
+test('the library can be sorted by date added in both directions', function () {
+    $first = LibraryEntry::factory()->finished()->for($this->user)->create(['created_at' => now()->subYear(), 'updated_at' => now()]);
+    $second = LibraryEntry::factory()->finished()->for($this->user)->create(['created_at' => now()->subDay(), 'updated_at' => now()->subWeek()]);
+
+    expect(librarySortedIds($this->user, ['sort' => 'added']))->toBe([$second->id, $first->id])
+        ->and(librarySortedIds($this->user, ['sort' => 'added', 'dir' => 'asc']))->toBe([$first->id, $second->id]);
+});
+
+test('the library can be sorted by finish date both ways, undated games last', function () {
     $early = LibraryEntry::factory()->finished('2026-01-10')->for($this->user)->create(['started_on' => '2026-01-01']);
     $late = LibraryEntry::factory()->finished('2026-06-10')->for($this->user)->create(['started_on' => '2026-06-01']);
     $playing = LibraryEntry::factory()->playing()->for($this->user)->create();
 
-    expect(librarySortedIds($this->user, ['sort' => 'finished-desc']))->toBe([$late->id, $early->id, $playing->id])
-        ->and(librarySortedIds($this->user, ['sort' => 'finished-asc']))->toBe([$early->id, $late->id, $playing->id]);
+    expect(librarySortedIds($this->user, ['sort' => 'finished']))->toBe([$late->id, $early->id, $playing->id])
+        ->and(librarySortedIds($this->user, ['sort' => 'finished', 'dir' => 'asc']))->toBe([$early->id, $late->id, $playing->id]);
 });
 
-test('the library can be sorted by start date, undated games last', function () {
+test('the library can be sorted by start date both ways, undated games last', function () {
     $early = LibraryEntry::factory()->playing()->for($this->user)->create(['started_on' => '2025-03-01']);
     $late = LibraryEntry::factory()->playing()->for($this->user)->create(['started_on' => '2026-03-01']);
     $undated = LibraryEntry::factory()->for($this->user)->create(['status' => 'abandoned']);
 
-    expect(librarySortedIds($this->user, ['sort' => 'started-desc']))->toBe([$late->id, $early->id, $undated->id])
-        ->and(librarySortedIds($this->user, ['sort' => 'started-asc']))->toBe([$early->id, $late->id, $undated->id]);
+    expect(librarySortedIds($this->user, ['sort' => 'started']))->toBe([$late->id, $early->id, $undated->id])
+        ->and(librarySortedIds($this->user, ['sort' => 'started', 'dir' => 'asc']))->toBe([$early->id, $late->id, $undated->id]);
 });
 
-test('the library can be sorted by rating, unrated games last', function () {
+test('the library can be sorted by rating both ways, unrated games last', function () {
     $low = LibraryEntry::factory()->finished()->rated(4)->for($this->user)->create();
     $high = LibraryEntry::factory()->finished()->rated(10)->for($this->user)->create();
     $unrated = LibraryEntry::factory()->finished()->for($this->user)->create();
 
-    expect(librarySortedIds($this->user, ['sort' => 'rating-desc']))->toBe([$high->id, $low->id, $unrated->id])
-        ->and(librarySortedIds($this->user, ['sort' => 'rating-asc']))->toBe([$low->id, $high->id, $unrated->id]);
+    expect(librarySortedIds($this->user, ['sort' => 'rating']))->toBe([$high->id, $low->id, $unrated->id])
+        ->and(librarySortedIds($this->user, ['sort' => 'rating', 'dir' => 'asc']))->toBe([$low->id, $high->id, $unrated->id]);
 });
 
-test('the library can be sorted by title, ignoring case', function () {
+test('the library can be sorted by title both ways, ignoring case', function () {
     $zelda = LibraryEntry::factory()->finished()->for($this->user)
         ->for(Game::factory()->create(['name' => 'Zelda']))->create();
     $hades = LibraryEntry::factory()->finished()->for($this->user)
@@ -283,11 +343,11 @@ test('the library can be sorted by title, ignoring case', function () {
     $celeste = LibraryEntry::factory()->finished()->for($this->user)
         ->for(Game::factory()->create(['name' => 'Celeste']))->create();
 
-    expect(librarySortedIds($this->user, ['sort' => 'title-asc']))->toBe([$celeste->id, $hades->id, $zelda->id])
-        ->and(librarySortedIds($this->user, ['sort' => 'title-desc']))->toBe([$zelda->id, $hades->id, $celeste->id]);
+    expect(librarySortedIds($this->user, ['sort' => 'title']))->toBe([$celeste->id, $hades->id, $zelda->id])
+        ->and(librarySortedIds($this->user, ['sort' => 'title', 'dir' => 'desc']))->toBe([$zelda->id, $hades->id, $celeste->id]);
 });
 
-test('the library can be sorted by release date, unreleased games last', function () {
+test('the library can be sorted by release date both ways, unreleased games last', function () {
     $old = LibraryEntry::factory()->finished()->for($this->user)
         ->for(Game::factory()->create(['first_release_date' => '1986-02-21']))->create();
     $new = LibraryEntry::factory()->finished()->for($this->user)
@@ -295,15 +355,16 @@ test('the library can be sorted by release date, unreleased games last', functio
     $undated = LibraryEntry::factory()->finished()->for($this->user)
         ->for(Game::factory()->create(['first_release_date' => null]))->create();
 
-    expect(librarySortedIds($this->user, ['sort' => 'release-desc']))->toBe([$new->id, $old->id, $undated->id])
-        ->and(librarySortedIds($this->user, ['sort' => 'release-asc']))->toBe([$old->id, $new->id, $undated->id]);
+    expect(librarySortedIds($this->user, ['sort' => 'release']))->toBe([$new->id, $old->id, $undated->id])
+        ->and(librarySortedIds($this->user, ['sort' => 'release', 'dir' => 'asc']))->toBe([$old->id, $new->id, $undated->id]);
 });
 
-test('the library can be sorted by date added', function () {
-    $first = LibraryEntry::factory()->finished()->for($this->user)->create(['created_at' => now()->subYear(), 'updated_at' => now()]);
-    $second = LibraryEntry::factory()->finished()->for($this->user)->create(['created_at' => now()->subDay(), 'updated_at' => now()->subWeek()]);
+test('ties fall back to the most recently touched entry in both directions', function () {
+    $older = LibraryEntry::factory()->finished()->rated(8)->for($this->user)->create(['updated_at' => now()->subWeek()]);
+    $newer = LibraryEntry::factory()->finished()->rated(8)->for($this->user)->create(['updated_at' => now()]);
 
-    expect(librarySortedIds($this->user, ['sort' => 'added']))->toBe([$second->id, $first->id]);
+    expect(librarySortedIds($this->user, ['sort' => 'rating', 'dir' => 'desc']))->toBe([$newer->id, $older->id])
+        ->and(librarySortedIds($this->user, ['sort' => 'rating', 'dir' => 'asc']))->toBe([$newer->id, $older->id]);
 });
 
 test('sorting keeps the status and completionist filters', function () {
@@ -311,18 +372,78 @@ test('sorting keeps the status and completionist filters', function () {
     LibraryEntry::factory()->finished()->rated(10)->for($this->user)->create();
     $alsoCompleted = LibraryEntry::factory()->completed()->rated(9)->for($this->user)->create();
 
-    expect(librarySortedIds($this->user, ['completed' => 1, 'sort' => 'rating-desc']))->toBe([$alsoCompleted->id, $completed->id]);
+    expect(librarySortedIds($this->user, ['completed' => 1, 'sort' => 'rating']))->toBe([$alsoCompleted->id, $completed->id])
+        ->and(librarySortedIds($this->user, ['completed' => 1, 'sort' => 'rating', 'dir' => 'asc']))->toBe([$completed->id, $alsoCompleted->id]);
 
     $this->actingAs($this->user)
-        ->get(route('library.index', ['completed' => 1, 'sort' => 'title-asc']))
-        ->assertInertia(fn (Assert $page) => $page->where('sort', 'title-asc')->has('entries', 2));
+        ->get(route('library.index', ['completed' => 1, 'sort' => 'title', 'dir' => 'desc']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('completed', true)
+            ->where('sort', 'title')
+            ->where('dir', 'desc')
+            ->has('entries', 2)
+        );
 });
 
-test('unknown sort orders are rejected', function () {
+test('sorting keeps the status tab and the rating filter', function () {
+    $early = LibraryEntry::factory()->playing()->rated(7)->for($this->user)->create(['started_on' => '2025-01-01']);
+    $late = LibraryEntry::factory()->playing()->rated(7)->for($this->user)->create(['started_on' => '2026-01-01']);
+    LibraryEntry::factory()->playing()->rated(5)->for($this->user)->create(['started_on' => '2025-06-01']);
+    LibraryEntry::factory()->finished()->rated(7)->for($this->user)->create(['started_on' => '2025-06-01']);
+
+    expect(librarySortedIds($this->user, ['status' => 'playing', 'rating' => 7, 'sort' => 'started', 'dir' => 'asc']))
+        ->toBe([$early->id, $late->id])
+        ->and(librarySortedIds($this->user, ['status' => 'playing', 'rating' => 7, 'sort' => 'started', 'dir' => 'desc']))
+        ->toBe([$late->id, $early->id]);
+});
+
+test('pagination keeps the sort and the direction', function () {
+    LibraryEntry::factory()->count(50)->playing()->for($this->user)->create();
+
     $this->actingAs($this->user)
-        ->get(route('library.index', ['sort' => 'random']))
+        ->get(route('library.index', ['sort' => 'title', 'dir' => 'desc']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('entries', 48)
+            ->where('pagination.next_url', fn (?string $url) => str_contains((string) $url, 'sort=title')
+                && str_contains((string) $url, 'dir=desc')
+                && str_contains((string) $url, 'page=2'))
+        );
+
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['sort' => 'title', 'dir' => 'desc', 'page' => 2]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('entries', 2)
+            ->where('sort', 'title')
+            ->where('dir', 'desc')
+            ->where('pagination.prev_url', fn (?string $url) => str_contains((string) $url, 'sort=title') && str_contains((string) $url, 'dir=desc'))
+        );
+});
+
+test('both directions page through every entry exactly once', function (string $dir) {
+    // Same rating everywhere: the order rests entirely on the tiebreak.
+    $ids = LibraryEntry::factory()->count(50)->finished()->rated(8)->for($this->user)
+        ->create(['updated_at' => now()])->pluck('id')->sort()->values()->all();
+
+    $seen = [
+        ...librarySortedIds($this->user, ['sort' => 'rating', 'dir' => $dir]),
+        ...librarySortedIds($this->user, ['sort' => 'rating', 'dir' => $dir, 'page' => 2]),
+    ];
+    sort($seen);
+
+    expect($seen)->toBe($ids);
+})->with(['asc', 'desc']);
+
+test('unknown sort orders are rejected', function (string $sort) {
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['sort' => $sort]))
         ->assertSessionHasErrors('sort');
-});
+})->with(['random', 'title-desc', 'title-asc', 'rating-desc', 'started-asc']);
+
+test('unknown sort directions are rejected', function (string $dir) {
+    $this->actingAs($this->user)
+        ->get(route('library.index', ['sort' => 'title', 'dir' => $dir]))
+        ->assertSessionHasErrors('dir');
+})->with(['up', 'DESC', 'ascending']);
 
 test('the library can be filtered by exact rating', function () {
     $eight = LibraryEntry::factory()->finished()->rated(8)->for($this->user)->create();

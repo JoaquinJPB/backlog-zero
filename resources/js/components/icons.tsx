@@ -114,6 +114,19 @@ export function ChevronRightIcon(props: IconProps) {
     );
 }
 
+/**
+ * An arrow beside three bars, longest on top: "descending". Flip it
+ * vertically (`-scale-y-100`) for ascending.
+ */
+export function SortDescendingIcon(props: IconProps) {
+    return (
+        <Icon {...props}>
+            <path d="M7 5v14m-3.5-3.5L7 19l3.5-3.5" />
+            <path d="M13.5 6.5h7M13.5 12h5M13.5 17.5h3" />
+        </Icon>
+    );
+}
+
 export function ExternalIcon(props: IconProps) {
     return (
         <Icon {...props}>

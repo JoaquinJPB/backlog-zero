@@ -5,6 +5,7 @@ namespace App\Http\Requests\Library;
 use App\Domain\Library\Data\LibraryEntryData;
 use App\Domain\Library\Enums\GameStatus;
 use App\Domain\Library\Enums\LibrarySort;
+use App\Domain\Library\Enums\SortDirection;
 use App\Domain\Users\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -28,6 +29,7 @@ class ShowLibraryRequest extends FormRequest
             'status' => ['nullable', Rule::enum(GameStatus::class)],
             'completed' => ['nullable', 'boolean'],
             'sort' => ['nullable', Rule::enum(LibrarySort::class)],
+            'dir' => ['nullable', Rule::enum(SortDirection::class)],
             'rating' => ['nullable', 'integer', 'between:'.LibraryEntryData::MIN_RATING.','.LibraryEntryData::MAX_RATING],
             'q' => ['nullable', 'string', 'max:'.self::SEARCH_MAX_LENGTH],
             'page' => ['nullable', 'integer', 'min:1'],
@@ -109,5 +111,16 @@ class ShowLibraryRequest extends FormRequest
         $sort = $this->input('sort');
 
         return (is_string($sort) ? LibrarySort::tryFrom($sort) : null) ?? LibrarySort::Recent;
+    }
+
+    /**
+     * The asked-for direction, or the sort's natural one when ?dir= is absent.
+     */
+    public function sortDirection(): SortDirection
+    {
+        $direction = $this->input('dir');
+
+        return (is_string($direction) ? SortDirection::tryFrom($direction) : null)
+            ?? $this->sortOrder()->defaultDirection();
     }
 }
