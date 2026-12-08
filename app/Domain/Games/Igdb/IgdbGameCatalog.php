@@ -19,6 +19,9 @@ final class IgdbGameCatalog implements GameCatalog
     /** IGDB caps `limit` at 500; we never need that many. */
     private const MAX_UPCOMING_LIMIT = 100;
 
+    /** IGDB's maximum `limit`: one request per this many ids. */
+    private const FIND_MANY_CHUNK = 500;
+
     public function __construct(
         private readonly IgdbClient $client,
         private readonly IgdbGameMapper $mapper,
@@ -66,6 +69,25 @@ final class IgdbGameCatalog implements GameCatalog
         $body = sprintf('fields %s; where id = %d; limit 1;', self::GAME_FIELDS, $igdbId);
 
         return $this->map($this->client->query('games', $body))[0] ?? null;
+    }
+
+    public function findMany(array $igdbIds): array
+    {
+        $ids = array_values(array_unique(array_filter($igdbIds, fn (int $id): bool => $id > 0)));
+        $games = [];
+
+        foreach (array_chunk($ids, self::FIND_MANY_CHUNK) as $chunk) {
+            $body = sprintf(
+                'fields %s; where id = (%s); limit %d;',
+                self::GAME_FIELDS,
+                implode(',', $chunk),
+                self::FIND_MANY_CHUNK,
+            );
+
+            array_push($games, ...$this->map($this->client->query('games', $body)));
+        }
+
+        return $games;
     }
 
     public function upcoming(CarbonImmutable $from, CarbonImmutable $to, int $limit = 50): array

@@ -176,3 +176,30 @@ test('upcoming turns IGDB failures into CatalogUnavailable', function () {
 
     app(GameCatalog::class)->upcoming(CarbonImmutable::parse('2026-12-01'), CarbonImmutable::parse('2026-12-31'));
 })->throws(CatalogUnavailable::class);
+
+test('findMany asks for every id in one request', function () {
+    fakeIgdbGames(igdbFixture('game-find'));
+
+    $games = app(GameCatalog::class)->findMany([1942, 7, 1942]);
+
+    expect($games)->toHaveCount(1)
+        ->and($games[0]->igdbId)->toBe(1942);
+    Http::assertSent(fn (Request $request) => str_contains($request->body(), 'where id = (1942,7); limit 500;'));
+});
+
+test('findMany splits more than 500 ids into several requests', function () {
+    fakeIgdbGames([]);
+
+    app(GameCatalog::class)->findMany(range(1, 501));
+
+    Http::assertSentCount(3); // token + two games queries
+    Http::assertSent(fn (Request $request) => str_contains($request->body(), 'where id = (501); limit 500;'));
+});
+
+test('findMany without ids does not hit the API', function () {
+    fakeIgdbGames([]);
+
+    expect(app(GameCatalog::class)->findMany([]))->toBe([]);
+
+    Http::assertNothingSent();
+});
