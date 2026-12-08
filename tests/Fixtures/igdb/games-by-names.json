@@ -1,0 +1,454 @@
+[
+    {
+        "id": 974,
+        "cover": {
+            "id": 135512,
+            "image_id": "co2wk8"
+        },
+        "first_release_date": 1105401600,
+        "genres": [
+            {
+                "id": 5,
+                "name": "Shooter",
+                "slug": "shooter"
+            },
+            {
+                "id": 31,
+                "name": "Adventure",
+                "slug": "adventure"
+            }
+        ],
+        "name": "Resident Evil 4",
+        "platforms": [
+            {
+                "id": 21,
+                "abbreviation": "NGC",
+                "name": "Nintendo GameCube",
+                "slug": "ngc"
+            }
+        ],
+        "slug": "resident-evil-4",
+        "summary": "Resident Evil 4 is the sixth installment in the Resident Evil series and is often noted for its departure from the fixed camera angles of earlier titles. It introduced an over-the-shoulder third-person perspective, faster-paced gunplay, and more dynamic controls. The game features larger, more open environments and a new AI system that enables enemies to coordinate attacks and attempt to corner the player. Enemies exhibit more human-like behavior, such as climbing ladders, opening doors, and using weapons.",
+        "total_rating_count": 1713,
+        "updated_at": 1796679231,
+        "game_type": 0
+    },
+    {
+        "id": 14593,
+        "cover": {
+            "id": 533941,
+            "image_id": "cobfzp"
+        },
+        "first_release_date": 1487894400,
+        "genres": [
+            {
+                "id": 8,
+                "name": "Platform",
+                "slug": "platform"
+            },
+            {
+                "id": 31,
+                "name": "Adventure",
+                "slug": "adventure"
+            },
+            {
+                "id": 32,
+                "name": "Indie",
+                "slug": "indie"
+            }
+        ],
+        "hypes": 3,
+        "name": "Hollow Knight",
+        "platforms": [
+            {
+                "id": 169,
+                "abbreviation": "Series X|S",
+                "name": "Xbox Series X|S",
+                "slug": "series-x-s"
+            },
+            {
+                "id": 48,
+                "abbreviation": "PS4",
+                "name": "PlayStation 4",
+                "slug": "ps4--1"
+            },
+            {
+                "id": 3,
+                "abbreviation": "Linux",
+                "name": "Linux",
+                "slug": "linux"
+            },
+            {
+                "id": 508,
+                "abbreviation": "Switch 2",
+                "name": "Nintendo Switch 2",
+                "slug": "switch-2"
+            },
+            {
+                "id": 6,
+                "abbreviation": "PC",
+                "name": "PC (Microsoft Windows)",
+                "slug": "win"
+            },
+            {
+                "id": 167,
+                "abbreviation": "PS5",
+                "name": "PlayStation 5",
+                "slug": "ps5"
+            },
+            {
+                "id": 14,
+                "abbreviation": "Mac",
+                "name": "Mac",
+                "slug": "mac"
+            },
+            {
+                "id": 41,
+                "abbreviation": "WiiU",
+                "name": "Wii U",
+                "slug": "wiiu"
+            },
+            {
+                "id": 49,
+                "abbreviation": "XONE",
+                "name": "Xbox One",
+                "slug": "xboxone"
+            },
+            {
+                "id": 130,
+                "abbreviation": "Switch",
+                "name": "Nintendo Switch",
+                "slug": "switch"
+            }
+        ],
+        "slug": "hollow-knight",
+        "summary": "A 2D metroidvania with an emphasis on close combat and exploration in which the player enters the once-prosperous now-bleak insect kingdom of Hallownest, travels through its various districts, meets friendly inhabitants, fights hostile ones and uncovers the kingdom's history while improving their combat abilities and movement arsenal by fighting bosses and accessing out-of-the-way areas.",
+        "total_rating_count": 2304,
+        "updated_at": 1796728222,
+        "game_type": 0
+    },
+    {
+        "id": 20065,
+        "cover": {
+            "id": 550713,
+            "image_id": "cobsxl"
+        },
+        "first_release_date": 1315440000,
+        "genres": [
+            {
+                "id": 5,
+                "name": "Shooter",
+                "slug": "shooter"
+            },
+            {
+                "id": 31,
+                "name": "Adventure",
+                "slug": "adventure"
+            }
+        ],
+        "hypes": 1,
+        "name": "Resident Evil 4",
+        "platforms": [
+            {
+                "id": 9,
+                "abbreviation": "PS3",
+                "name": "PlayStation 3",
+                "slug": "ps3"
+            },
+            {
+                "id": 48,
+                "abbreviation": "PS4",
+                "name": "PlayStation 4",
+                "slug": "ps4--1"
+            },
+            {
+                "id": 12,
+                "abbreviation": "X360",
+                "name": "Xbox 360",
+                "slug": "xbox360"
+            },
+            {
+                "id": 49,
+                "abbreviation": "XONE",
+                "name": "Xbox One",
+                "slug": "xboxone"
+            },
+            {
+                "id": 130,
+                "abbreviation": "Switch",
+                "name": "Nintendo Switch",
+                "slug": "switch"
+            }
+        ],
+        "slug": "resident-evil-4--3",
+        "summary": "Resident Evil 4 is directly based off the Wii port, having all the new features that the Wii added. Some of the key features of this version are stunning HD graphics running at a smooth 60 frames per second for the first time. It also features a complete visual overhaul to bring this revered title to the highest graphical quality ever. It has been fully optimized for the wide screen, texts have been sharpened and textures have been upgraded on characters, backgrounds and in-game objects.\n\nHowever, it should be noted that the cutscenes of the Separate Ways scenario are not in HD and have had their resolution lowered and placed in sepia format. Aside from the updated HUD, the Movie Browser is fixed to now display real time cut-scenes instead of the PS2 pre-rendered cut-scene, like it was the Wii version. The Mercenaries costumes cheat remain and fully work.",
+        "total_rating_count": 224,
+        "updated_at": 1796693960,
+        "game_type": 9
+    },
+    {
+        "id": 80529,
+        "cover": {
+            "id": 222627,
+            "image_id": "co4rs3"
+        },
+        "first_release_date": 799286400,
+        "genres": [
+            {
+                "id": 5,
+                "name": "Shooter",
+                "slug": "shooter"
+            }
+        ],
+        "name": "Hades",
+        "platforms": [
+            {
+                "id": 6,
+                "abbreviation": "PC",
+                "name": "PC (Microsoft Windows)",
+                "slug": "win"
+            }
+        ],
+        "slug": "hades",
+        "summary": "A South Korean-made first person shooter (potentially the first ever from that country).",
+        "total_rating_count": 0,
+        "updated_at": 1791279398,
+        "game_type": 0
+    },
+    {
+        "id": 113112,
+        "cover": {
+            "id": 525627,
+            "image_id": "cob9kr"
+        },
+        "first_release_date": 1600300800,
+        "genres": [
+            {
+                "id": 12,
+                "name": "Role-playing (RPG)",
+                "slug": "role-playing-rpg"
+            },
+            {
+                "id": 25,
+                "name": "Hack and slash/Beat 'em up",
+                "slug": "hack-and-slash-beat-em-up"
+            },
+            {
+                "id": 31,
+                "name": "Adventure",
+                "slug": "adventure"
+            },
+            {
+                "id": 32,
+                "name": "Indie",
+                "slug": "indie"
+            }
+        ],
+        "hypes": 3,
+        "name": "Hades",
+        "platforms": [
+            {
+                "id": 169,
+                "abbreviation": "Series X|S",
+                "name": "Xbox Series X|S",
+                "slug": "series-x-s"
+            },
+            {
+                "id": 48,
+                "abbreviation": "PS4",
+                "name": "PlayStation 4",
+                "slug": "ps4--1"
+            },
+            {
+                "id": 6,
+                "abbreviation": "PC",
+                "name": "PC (Microsoft Windows)",
+                "slug": "win"
+            },
+            {
+                "id": 39,
+                "abbreviation": "iOS",
+                "name": "iOS",
+                "slug": "ios"
+            },
+            {
+                "id": 167,
+                "abbreviation": "PS5",
+                "name": "PlayStation 5",
+                "slug": "ps5"
+            },
+            {
+                "id": 14,
+                "abbreviation": "Mac",
+                "name": "Mac",
+                "slug": "mac"
+            },
+            {
+                "id": 49,
+                "abbreviation": "XONE",
+                "name": "Xbox One",
+                "slug": "xboxone"
+            },
+            {
+                "id": 130,
+                "abbreviation": "Switch",
+                "name": "Nintendo Switch",
+                "slug": "switch"
+            }
+        ],
+        "slug": "hades--1",
+        "summary": "A rogue-lite hack and slash dungeon crawler in which Zagreus, son of Hades the Greek god of the dead, attempts to escape his home and his oppressive father by fighting the souls of the dead through the various layers of the ever-shifting underworld, while getting to know and forging relationships with its inhabitants.",
+        "total_rating_count": 1820,
+        "updated_at": 1796679165,
+        "game_type": 0
+    },
+    {
+        "id": 132181,
+        "cover": {
+            "id": 295056,
+            "image_id": "co6bo0"
+        },
+        "first_release_date": 1679616000,
+        "genres": [
+            {
+                "id": 5,
+                "name": "Shooter",
+                "slug": "shooter"
+            },
+            {
+                "id": 9,
+                "name": "Puzzle",
+                "slug": "puzzle"
+            },
+            {
+                "id": 31,
+                "name": "Adventure",
+                "slug": "adventure"
+            }
+        ],
+        "hypes": 22,
+        "name": "Resident Evil 4",
+        "platforms": [
+            {
+                "id": 169,
+                "abbreviation": "Series X|S",
+                "name": "Xbox Series X|S",
+                "slug": "series-x-s"
+            },
+            {
+                "id": 48,
+                "abbreviation": "PS4",
+                "name": "PlayStation 4",
+                "slug": "ps4--1"
+            },
+            {
+                "id": 508,
+                "abbreviation": "Switch 2",
+                "name": "Nintendo Switch 2",
+                "slug": "switch-2"
+            },
+            {
+                "id": 6,
+                "abbreviation": "PC",
+                "name": "PC (Microsoft Windows)",
+                "slug": "win"
+            },
+            {
+                "id": 39,
+                "abbreviation": "iOS",
+                "name": "iOS",
+                "slug": "ios"
+            },
+            {
+                "id": 167,
+                "abbreviation": "PS5",
+                "name": "PlayStation 5",
+                "slug": "ps5"
+            },
+            {
+                "id": 14,
+                "abbreviation": "Mac",
+                "name": "Mac",
+                "slug": "mac"
+            }
+        ],
+        "slug": "resident-evil-4--1",
+        "summary": "Resident Evil 4 is a remake of the 2005 original Resident Evil 4 reimagined for 2023 to bring state-of-the-art survival horror. Resident Evil 4 preserves the essence of the original game, while introducing modernized gameplay, a reimagined storyline,\nand vividly detailed graphics to make this the latest survival horror game where life and death, terror and catharsis intersect.",
+        "total_rating_count": 718,
+        "updated_at": 1796662385,
+        "game_type": 8
+    },
+    {
+        "id": 145191,
+        "cover": {
+            "id": 135522,
+            "image_id": "co2wki"
+        },
+        "first_release_date": 1130198400,
+        "genres": [
+            {
+                "id": 5,
+                "name": "Shooter",
+                "slug": "shooter"
+            },
+            {
+                "id": 31,
+                "name": "Adventure",
+                "slug": "adventure"
+            }
+        ],
+        "name": "Resident Evil 4",
+        "platforms": [
+            {
+                "id": 6,
+                "abbreviation": "PC",
+                "name": "PC (Microsoft Windows)",
+                "slug": "win"
+            },
+            {
+                "id": 8,
+                "abbreviation": "PS2",
+                "name": "PlayStation 2",
+                "slug": "ps2"
+            }
+        ],
+        "slug": "resident-evil-4--2",
+        "summary": "A port of Resident Evil 4 for the PlayStation 2.\n\nAlmost all of the GameCube's real-time cut scenes were converted into movie files to maintain higher quality. Furthermore, the quality of voices and sound effects outside the cut-scenes had been reduced due to the rapid consumption of disc space and audio RAM constraints. Capcom added new content specifically for this port to compensate for the late release, including minigames, documentaries, and costumes.",
+        "total_rating_count": 191,
+        "updated_at": 1795288496,
+        "game_type": 10
+    },
+    {
+        "id": 365702,
+        "cover": {
+            "id": 592689,
+            "image_id": "cocpbl"
+        },
+        "first_release_date": 1699833600,
+        "genres": [
+            {
+                "id": 8,
+                "name": "Platform",
+                "slug": "platform"
+            },
+            {
+                "id": 31,
+                "name": "Adventure",
+                "slug": "adventure"
+            }
+        ],
+        "name": "Hollow Knight",
+        "platforms": [
+            {
+                "id": 46,
+                "abbreviation": "Vita",
+                "name": "PlayStation Vita",
+                "slug": "psvita"
+            }
+        ],
+        "slug": "hollow-knight--1",
+        "summary": "Unofficial port of the hit game Hollow Knight for PlayStation Vita.",
+        "updated_at": 1796569417,
+        "game_type": 5
+    }
+]

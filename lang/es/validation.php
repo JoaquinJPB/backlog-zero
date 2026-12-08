@@ -48,6 +48,28 @@ return [
         'exists' => 'Ese juego no existe.',
     ],
 
+    // Library CSV import (ImportLibraryRequest, ImportLibraryAction). Row
+    // messages are shown next to their line number.
+    'library_import' => [
+        'attribute' => 'archivo',
+        'file_type' => 'El archivo debe ser un CSV (.csv).',
+        'file_size' => 'El archivo no puede pesar más de :max KB.',
+        'unreadable' => 'No se ha podido leer el archivo. Debe ser un CSV guardado en UTF-8.',
+        'empty' => 'El archivo no tiene ningún juego.',
+        'bad_header' => 'La primera fila debe tener las columnas: :columns.',
+        'too_many_rows' => 'El archivo no puede tener más de :max juegos. Divídelo en varios.',
+        'igdb_id' => 'El igdb_id «:value» no es válido.',
+        'status' => 'El estado «:value» no es válido. Usa uno de estos: :statuses.',
+        'rating' => 'La nota «:value» no es válida: debe ser un número entero del 1 al 10.',
+        'completed' => 'El valor «:value» de completed no es válido: usa 1, 0 o déjalo vacío.',
+        'date' => 'La fecha «:value» no es válida: usa el formato AAAA-MM-DD.',
+        'missing_game' => 'La fila necesita un igdb_id o un título.',
+        'unknown_game' => 'No existe ningún juego con el igdb_id :id.',
+        'unknown_title' => 'No hay ningún juego llamado «:title» en IGDB; revisa el nombre o añade el igdb_id.',
+        'platform' => 'La plataforma «:value» no está disponible para :game.',
+        'invalid' => 'La fila no es válida.',
+    ],
+
     'attributes' => [
         'name' => 'nombre',
         'username' => 'nombre de usuario',

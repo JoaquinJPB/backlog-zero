@@ -26,6 +26,9 @@ final readonly class CatalogGame
         public array $platforms = [],
         public array $genres = [],
         public ?int $hypes = null,
+        // How many ratings the game has: a popularity signal for picking
+        // between same-name games. Only some queries fetch it; never stored.
+        public ?int $totalRatingCount = null,
     ) {
         if ($hypes !== null && $hypes < 0) {
             throw new InvalidArgumentException('Hypes cannot be negative.');

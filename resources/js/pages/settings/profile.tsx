@@ -1,9 +1,11 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { update } from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import AppLayout from '@/components/app-layout';
 import FavoriteGamesEditor from '@/components/favorite-games-editor';
+import FlashMessages from '@/components/flash-messages';
 import { AlertIcon } from '@/components/icons';
+import LibraryCsvPanel from '@/components/library-csv-panel';
 import UsernameField from '@/components/username-field';
 import { useTranslation } from '@/lib/i18n';
 import {
@@ -30,6 +32,9 @@ interface ProfileRules {
     favorites_max: number;
     search_min: number;
     search_max: number;
+    import_max_kb: number;
+    import_max_rows: number;
+    import_columns: string[];
 }
 
 interface ProfileSettingsProps {
@@ -44,6 +49,7 @@ export default function ProfileSettings({
     rules,
 }: ProfileSettingsProps) {
     const { t } = useTranslation();
+    const { flash } = usePage();
     const form = useForm({ name: profile.name, username: profile.username });
     const usernameChanged = form.data.username !== profile.username;
 
@@ -56,7 +62,9 @@ export default function ProfileSettings({
     }
 
     return (
-        <AppLayout width="narrow">
+        // After an import its result panel stands in for the success flash.
+        <AppLayout width="narrow" inlineFlash>
+            {flash.libraryImport === undefined && <FlashMessages />}
             <Head title={t('settings.title')} />
             <h1 className="font-marquee text-4xl">{t('settings.title')}</h1>
 
@@ -137,6 +145,12 @@ export default function ProfileSettings({
                 max={rules.favorites_max}
                 searchMin={rules.search_min}
                 searchMax={rules.search_max}
+            />
+
+            <LibraryCsvPanel
+                maxKb={rules.import_max_kb}
+                maxRows={rules.import_max_rows}
+                columns={rules.import_columns}
             />
         </AppLayout>
     );
