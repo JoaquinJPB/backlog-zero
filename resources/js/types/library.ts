@@ -166,4 +166,11 @@ export interface LibraryImportResult {
     errors: Array<{ line: number; message: string }>;
     /** Total row errors; may exceed errors.length. */
     error_count: number;
+    /** Rows without igdb_id, imported by exact IGDB name; the first 50. */
+    matches: Array<{
+        line: number;
+        title: string;
+        game: string;
+        year: number | null;
+    }>;
 }

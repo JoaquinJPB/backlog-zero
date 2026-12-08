@@ -1,7 +1,7 @@
 import { useForm, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { Fragment, useRef } from 'react';
-import { DownloadIcon, UploadIcon } from '@/components/icons';
+import { ChevronRightIcon, DownloadIcon, UploadIcon } from '@/components/icons';
 import { useTranslation } from '@/lib/i18n';
 import {
     buttonClass,
@@ -13,6 +13,10 @@ import {
 import { cn } from '@/lib/utils';
 import { exportMethod, importMethod } from '@/routes/settings/library';
 import type { LibraryImportResult } from '@/types/library';
+
+// Mirrors LibraryImportResult::MAX_MATCHES: no total is sent, so a full
+// list may hide more.
+const MATCHES_SHOWN = 50;
 
 /** The anchor other pages link to (the empty library). */
 export const LIBRARY_CSV_ID = 'library-csv';
@@ -74,7 +78,6 @@ export default function LibraryCsvPanel({
                 </p>
                 <a
                     href={exportMethod.url()}
-                    download
                     className={buttonClass('secondary', 'md')}
                 >
                     <DownloadIcon className="size-[18px]" />
@@ -153,6 +156,9 @@ export default function LibraryCsvPanel({
                                 </Fragment>
                             ))}
                         </code>
+                    </p>
+                    <p className="text-sm text-ink-muted">
+                        {t('library_import.title_hint')}
                     </p>
                     <p className="text-sm text-ink-muted">
                         {t('library_import.roundtrip_hint')}
@@ -244,6 +250,51 @@ function ImportResult({ result }: { result: LibraryImportResult }) {
                 <p className="mt-2 text-sm text-ink-muted">
                     {tc('library_import.more_errors', hidden)}
                 </p>
+            )}
+
+            {result.matches.length > 0 && (
+                <>
+                    <h4 className="mt-4 text-sm font-semibold text-ink">
+                        {t('library_import.matches_title')}
+                    </h4>
+                    <ol className="mt-2 divide-y divide-rule border-t border-rule text-sm">
+                        {result.matches.map((match) => (
+                            <li key={match.line} className="flex gap-3 py-2">
+                                <span className="w-16 shrink-0 text-ink">
+                                    {t('library_import.error_line')}{' '}
+                                    <span className="font-score tabular-nums">
+                                        {match.line}
+                                    </span>
+                                </span>
+                                <span className="min-w-0 wrap-anywhere text-ink-muted">
+                                    «{match.title}»
+                                    <ChevronRightIcon className="mx-1 inline size-3.5 align-[-0.15em] text-ink-faint" />
+                                    <span className="sr-only">
+                                        {t('library_import.match_separator')}
+                                    </span>
+                                    <span className="text-ink">
+                                        {match.game}
+                                    </span>
+                                    {match.year !== null && (
+                                        <>
+                                            {' '}
+                                            <span className="font-score tabular-nums">
+                                                ({match.year})
+                                            </span>
+                                        </>
+                                    )}
+                                </span>
+                            </li>
+                        ))}
+                    </ol>
+                    {result.matches.length >= MATCHES_SHOWN && (
+                        <p className="mt-2 text-sm text-ink-muted">
+                            {t('library_import.matches_truncated', {
+                                count: MATCHES_SHOWN,
+                            })}
+                        </p>
+                    )}
+                </>
             )}
         </div>
     );

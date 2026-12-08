@@ -283,6 +283,7 @@ return [
         'choose_file' => 'Elegir archivo',
         'no_file' => 'Ningún archivo elegido',
         'columns_hint' => 'Columnas, en la primera fila:',
+        'title_hint' => 'Si dejas igdb_id vacío, el juego se busca por su nombre exacto en IGDB (title). Si hay varios con ese nombre, se prefiere el original al remake y, entre originales, el más conocido; para elegir otro, pon su igdb_id.',
         'roundtrip_hint' => 'El archivo que descargas aquí se puede importar tal cual. Los juegos que ya están en tu biblioteca se saltan: nunca se sobrescriben.',
         'limits_hint' => 'Hasta :rows filas y :kb KB.',
         'submit' => 'Importar CSV',
@@ -293,6 +294,9 @@ return [
         'result_failed' => '{1} fila con errores|[0,*] filas con errores',
         'error_line' => 'Fila',
         'more_errors' => '{1} Y 1 fila más con errores.|[2,*] Y :count filas más con errores.',
+        'matches_title' => 'Emparejados por nombre: revisa que sean los correctos',
+        'match_separator' => 'es',
+        'matches_truncated' => 'Solo se muestran los primeros :count; puede haber más.',
     ],
 
     'settings' => [
