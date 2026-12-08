@@ -11,6 +11,7 @@ use App\Http\Controllers\Library\ShowLibraryController;
 use App\Http\Controllers\Onboarding\UsernameController;
 use App\Http\Controllers\Profile\ShowProfileController;
 use App\Http\Controllers\Settings\FavoriteGamesController;
+use App\Http\Controllers\Settings\LibraryCsvController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Welcome\ShowWelcomeController;
 use Illuminate\Support\Facades\Route;
@@ -89,4 +90,14 @@ Route::middleware('auth')
     ->group(function () {
         Route::put('/', 'update')->middleware('throttle:20,1')->name('update');
         Route::get('search', 'search')->middleware('throttle:game-search')->name('search');
+    });
+
+// Library CSV, signed-in user only. Importing may fetch missing games from IGDB.
+Route::middleware('auth')
+    ->prefix('settings/library')
+    ->name('settings.library.')
+    ->controller(LibraryCsvController::class)
+    ->group(function () {
+        Route::get('export', 'export')->middleware('throttle:10,1')->name('export');
+        Route::post('import', 'import')->middleware('throttle:5,1')->name('import');
     });
