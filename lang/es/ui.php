@@ -273,6 +273,8 @@ return [
         'skipped' => '{1} 1 ya estaba en tu biblioteca.|[2,*] :count ya estaban en tu biblioteca.',
         'failed' => '{1} 1 fila con errores.|[2,*] :count filas con errores.',
         'catalog_unavailable' => 'No se ha podido contactar con IGDB para traer algunos juegos. Inténtalo más tarde; no se ha importado nada.',
+        'too_many_imports' => 'Has importado demasiadas veces seguidas. Espera un minuto y vuelve a intentarlo.',
+        'too_many_exports' => 'Has descargado tu biblioteca demasiadas veces seguidas. Espera un minuto y vuelve a intentarlo.',
         'title' => 'Importar y exportar biblioteca',
         'intro' => 'Tu biblioteca en un archivo CSV: para guardar una copia, llevártela o traer la que tenías en otra app.',
         'export_hint' => 'Descarga todos tus juegos con su estado, nota, plataforma y fechas.',

@@ -98,6 +98,6 @@ Route::middleware('auth')
     ->name('settings.library.')
     ->controller(LibraryCsvController::class)
     ->group(function () {
-        Route::get('export', 'export')->middleware('throttle:10,1')->name('export');
-        Route::post('import', 'import')->middleware('throttle:5,1')->name('import');
+        Route::get('export', 'export')->middleware('throttle:library-export')->name('export');
+        Route::post('import', 'import')->middleware('throttle:library-import')->name('import');
     });

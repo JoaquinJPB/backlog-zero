@@ -424,3 +424,29 @@ test('the settings page gets the import limits', function () {
             ->where('rules.import_columns', LibraryCsv::COLUMNS)
         );
 });
+
+test('too many imports in a minute get a flash instead of a 429 page', function () {
+    Http::fake();
+
+    foreach (range(1, 10) as $attempt) {
+        importCsv($this->user, ['100,Hades,backlog,,,,,'])->assertRedirect(route('settings.profile'));
+    }
+
+    LibraryEntry::query()->delete();
+
+    importCsv($this->user, ['100,Hades,backlog,,,,,'])
+        ->assertRedirect(route('settings.profile'))
+        ->assertInertiaFlash('error', __('ui.library_import.too_many_imports'));
+
+    expect(LibraryEntry::query()->count())->toBe(0);
+});
+
+test('too many exports in a minute get a flash instead of a 429 page', function () {
+    foreach (range(1, 10) as $attempt) {
+        $this->actingAs($this->user)->get(route('settings.library.export'))->assertOk();
+    }
+
+    $this->actingAs($this->user)->get(route('settings.library.export'))
+        ->assertRedirect(route('settings.profile'))
+        ->assertInertiaFlash('error', __('ui.library_import.too_many_exports'));
+});
