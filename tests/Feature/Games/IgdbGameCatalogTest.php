@@ -203,3 +203,62 @@ test('findMany without ids does not hit the API', function () {
 
     Http::assertNothingSent();
 });
+
+test('findByNames ORs exact name matches, escaped, without editions', function () {
+    fakeIgdbGames([]);
+
+    app(GameCatalog::class)->findByNames(['Celeste', 'Say "hi" \\ bye', '  ', "Line\nbreak"]);
+
+    Http::assertSent(fn (Request $request) => str_contains($request->body(), 'genres.slug,total_rating_count; where'));
+    Http::assertSent(fn (Request $request) => str_ends_with(
+        $request->body(),
+        'where (name ~ "Celeste" | name ~ "Say \"hi\" \\\\ bye" | name ~ "Line break") & version_parent = null; sort id asc; limit 500;',
+    ));
+});
+
+test('findByNames picks the original, then the most rated, when several games share the name', function () {
+    fakeIgdbGames(igdbFixture('games-by-names'));
+
+    // Recorded: RE4 original/expanded/remaster/remake, Hollow Knight and a
+    // mod, Hades 1995 (unrated) and Supergiant's 2020 Hades.
+    $games = app(GameCatalog::class)->findByNames(['resident evil 4', 'Hollow Knight', 'hades']);
+
+    expect(array_map(fn ($game) => [$game->igdbId, $game->firstReleaseDate?->year], $games))
+        ->toEqualCanonicalizing([[974, 2005], [14593, 2017], [113112, 2020]]);
+});
+
+test('findByNames splits many names into several requests', function () {
+    fakeIgdbGames([]);
+
+    app(GameCatalog::class)->findByNames(array_map(fn (int $i): string => "Game {$i}", range(1, 51)));
+
+    Http::assertSentCount(3); // token + two games queries
+    Http::assertSent(fn (Request $request) => str_contains($request->body(), 'where (name ~ "Game 51") & version_parent'));
+});
+
+test('findByNames without names does not hit the API', function () {
+    fakeIgdbGames([]);
+
+    expect(app(GameCatalog::class)->findByNames(['', ' ']))->toBe([]);
+
+    Http::assertNothingSent();
+});
+
+test('findByNames splits a chunk whose page came back full', function () {
+    $full = array_map(fn (int $id): array => ['id' => $id, 'name' => 'Doom', 'slug' => "doom-{$id}"], range(1, 500));
+    Http::fake([
+        'id.twitch.tv/*' => Http::response(igdbFixture('token')),
+        'api.igdb.com/v4/games' => Http::sequence()
+            ->push($full)             // Doom | Tetris | Celeste: full page
+            ->push($full)             // Doom: full again, single name, kept
+            ->push([])                // Tetris | Celeste: not full
+            ->whenEmpty(Http::response([])),
+    ]);
+
+    $games = app(GameCatalog::class)->findByNames(['Doom', 'Tetris', 'Celeste']);
+
+    expect($games)->toHaveCount(1)->and($games[0]->igdbId)->toBe(1);
+    Http::assertSentCount(4); // token + 3 games queries
+    Http::assertSent(fn (Request $request) => str_contains($request->body(), 'where (name ~ "Doom") & version_parent = null; sort id asc;'));
+    Http::assertSent(fn (Request $request) => str_contains($request->body(), 'where (name ~ "Tetris" | name ~ "Celeste") & version_parent'));
+});

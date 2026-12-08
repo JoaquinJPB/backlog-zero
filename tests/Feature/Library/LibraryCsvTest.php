@@ -114,7 +114,7 @@ test('a user imports games already in the catalog', function () {
 
     $response->assertRedirect(route('settings.profile'))
         ->assertInertiaFlash('success', '2 juegos importados.');
-    expect(importResult())->toBe(['imported' => 2, 'skipped' => 0, 'errors' => [], 'error_count' => 0]);
+    expect(importResult())->toBe(['imported' => 2, 'skipped' => 0, 'errors' => [], 'error_count' => 0, 'matches' => []]);
 
     $entry = LibraryEntry::query()->where('game_id', $this->game->id)->sole();
     expect($entry->user_id)->toBe($this->user->id)
@@ -225,6 +225,7 @@ test('invalid rows are reported by line while valid rows are imported', function
             ['line' => 11, 'message' => 'No existe ningún juego con el igdb_id 999999.'],
         ],
         'error_count' => 10,
+        'matches' => [],
     ]);
     expect(LibraryEntry::query()->sole()->game_id)->toBe($ok->id);
 });
@@ -254,6 +255,70 @@ test('a semicolon separated file from a Spanish Excel is read', function () {
     expect($entry->rating)->toBe(8)
         ->and($entry->platform_id)->toBe($this->pc->id)
         ->and($entry->finished_on?->toDateString())->toBe('2024-03-15');
+});
+
+/**
+ * games-by-names (Resident Evil 4, Hollow Knight) answers name lookups,
+ * game-find (The Witcher 3) id lookups.
+ */
+function fakeIgdbIdsAndNames(): void
+{
+    Http::fake([
+        'id.twitch.tv/*' => Http::response(igdbFixture('token')),
+        'api.igdb.com/v4/games' => fn (Request $request) => Http::response(
+            str_contains($request->body(), 'name ~') ? igdbFixture('games-by-names') : igdbFixture('game-find'),
+        ),
+    ]);
+}
+
+test('rows without igdb_id are matched by exact title in one request', function () {
+    fakeIgdbIdsAndNames();
+
+    $response = importCsv($this->user, [
+        '1942,The Witcher 3,finished,10,0,,,',            // line 2: by id, fetched
+        ',resident evil 4,finished,9,0,,2024-01-01,2024-02-01', // line 3: by name
+        '100,Hades,backlog,,,,,',                          // line 4: local
+        ',Not A Real Game,playing,,,,,',                   // line 5: unknown name
+        ',  Hollow Knight ,playing,,,,,',                  // line 6: by name
+        ',,playing,,,,,',                                  // line 7: neither
+    ]);
+
+    $response->assertInertiaFlash('success', '4 juegos importados. 2 filas con errores.');
+    expect(importResult())->toBe([
+        'imported' => 4,
+        'skipped' => 0,
+        'errors' => [
+            ['line' => 5, 'message' => 'No hay ningún juego llamado «Not A Real Game» en IGDB; revisa el nombre o añade el igdb_id.'],
+            ['line' => 7, 'message' => __('validation.library_import.missing_game')],
+        ],
+        'error_count' => 2,
+        'matches' => [
+            ['line' => 3, 'title' => 'resident evil 4', 'game' => 'Resident Evil 4', 'year' => 2005],
+            ['line' => 6, 'title' => 'Hollow Knight', 'game' => 'Hollow Knight', 'year' => 2017],
+        ],
+    ]);
+
+    $re4 = Game::query()->where('igdb_id', 974)->sole();
+    expect(LibraryEntry::query()->where('game_id', $re4->id)->sole()->rating)->toBe(9);
+    Http::assertSentCount(3); // token + findMany + findByNames
+    Http::assertSent(fn (Request $request) => str_contains($request->body(), 'where id = (1942); limit 500;'));
+    Http::assertSent(fn (Request $request) => str_contains(
+        $request->body(),
+        'where (name ~ "resident evil 4" | name ~ "Not A Real Game" | name ~ "Hollow Knight") & version_parent = null;',
+    ));
+});
+
+test('the same game by id and by title is imported once', function () {
+    fakeIgdbIdsAndNames();
+    Game::factory()->create(['igdb_id' => 974, 'name' => 'Resident Evil 4']);
+
+    $response = importCsv($this->user, [
+        '974,RE4,backlog,,,,,',
+        ',Resident Evil 4,playing,,,,,',
+    ]);
+
+    expect(importResult())->toMatchArray(['imported' => 1, 'skipped' => 1, 'error_count' => 0, 'matches' => []])
+        ->and(LibraryEntry::query()->sole()->status)->toBe(GameStatus::Backlog);
 });
 
 test('a file without the expected header is rejected', function () {

@@ -39,6 +39,7 @@ final class IgdbGameMapper
             platforms: $this->terms($row['platforms'] ?? null),
             genres: $this->terms($row['genres'] ?? null),
             hypes: $this->nonNegativeInt($row['hypes'] ?? null),
+            totalRatingCount: $this->nonNegativeInt($row['total_rating_count'] ?? null),
         );
     }
 

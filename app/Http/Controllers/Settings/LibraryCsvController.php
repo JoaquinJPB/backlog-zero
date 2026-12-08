@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Domain\Games\Actions\EnsureGamesByIgdbIdAction;
+use App\Domain\Games\Actions\EnsureGamesByNameAction;
 use App\Domain\Games\Exceptions\CatalogUnavailable;
 use App\Domain\Library\Actions\ImportLibraryAction;
 use App\Domain\Library\Exceptions\InvalidLibraryImport;
@@ -47,19 +48,28 @@ class LibraryCsvController extends Controller
     }
 
     /**
-     * Library parses the file, Games resolves the games it names (fetching
-     * the missing ones from IGDB), Library imports the rows: the controller
+     * Library parses the file, Games resolves the games it names by id or
+     * by exact title (fetching from IGDB as needed), Library imports the rows: the controller
      * joins the two modules. The summary goes in the `success` flash; the
      * counts and row errors in the `libraryImport` flash.
      */
-    public function import(ImportLibraryRequest $request, ImportLibraryAction $import, EnsureGamesByIgdbIdAction $ensureGames): RedirectResponse
-    {
+    public function import(
+        ImportLibraryRequest $request,
+        ImportLibraryAction $import,
+        EnsureGamesByIgdbIdAction $ensureGamesById,
+        EnsureGamesByNameAction $ensureGamesByName,
+    ): RedirectResponse {
         /** @var User $user */
         $user = $request->user();
 
         try {
             $parsed = $import->parse($request->csvPath());
-            $result = $import->execute($user, $parsed, $ensureGames->execute($parsed->igdbIds()));
+            $result = $import->execute(
+                $user,
+                $parsed,
+                $ensureGamesById->execute($parsed->igdbIds()),
+                $ensureGamesByName->execute($parsed->titles()),
+            );
         } catch (InvalidLibraryImport $e) {
             Inertia::flash('error', $e->getMessage());
 

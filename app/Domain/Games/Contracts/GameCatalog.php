@@ -36,6 +36,19 @@ interface GameCatalog
     public function findMany(array $igdbIds): array;
 
     /**
+     * At most one game per name: the one whose name matches exactly,
+     * ignoring case, that the name most likely means (the original over its
+     * remake, then the earliest release). Names nobody has are missing; no
+     * names = no request.
+     *
+     * @param  list<string>  $names
+     * @return list<CatalogGame>
+     *
+     * @throws CatalogUnavailable
+     */
+    public function findByNames(array $names): array;
+
+    /**
      * Standalone releases (Game::RELEASE_GAME_TYPES, no editions) whose
      * first release date falls between both calendar days, both inclusive,
      * most hyped first.

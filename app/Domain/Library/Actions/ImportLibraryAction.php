@@ -27,7 +27,8 @@ use InvalidArgumentException;
  *
  * Two steps so the caller resolves the games in between (the Games module
  * owns the catalog; Library never calls it): parse() the file, get local
- * Game models for its igdbIds() (EnsureGamesByIgdbIdAction), then execute().
+ * Game models for its igdbIds() (EnsureGamesByIgdbIdAction) and its
+ * titles() (EnsureGamesByNameAction), then execute().
  *
  * @phpstan-import-type LibraryCsvRow from ParsedLibraryCsv
  */
@@ -54,14 +55,16 @@ final class ImportLibraryAction
     }
 
     /**
-     * @param  array<int, Game>  $games  keyed by igdb_id, platforms loaded; a
-     *                                   row whose game is missing is an error
+     * Platforms loaded on every game; a row whose game is missing is an error.
+     *
+     * @param  array<int, Game>  $gamesById  keyed by igdb_id
+     * @param  array<string, Game>  $gamesByTitle  keyed by ParsedLibraryCsv::titleKey()
      */
-    public function execute(User $user, ParsedLibraryCsv $parsed, array $games): LibraryImportResult
+    public function execute(User $user, ParsedLibraryCsv $parsed, array $gamesById, array $gamesByTitle = []): LibraryImportResult
     {
         $inLibrary = LibraryEntry::query()
             ->where('user_id', $user->id)
-            ->whereIn('game_id', array_map(fn (Game $game): int => $game->id, $games))
+            ->whereIn('game_id', array_map(fn (Game $game): int => $game->id, [...array_values($gamesById), ...array_values($gamesByTitle)]))
             ->pluck('game_id')
             ->flip();
 
@@ -69,16 +72,22 @@ final class ImportLibraryAction
         $skipped = 0;
         $errors = [];
         $errorCount = 0;
+        $matches = [];
         $seen = [];
 
         foreach ($parsed->rows as $line => $row) {
             $error = is_string($row) ? $row : null;
 
             if (is_array($row)) {
-                $game = $games[$row['igdb_id']] ?? null;
+                $byTitle = $row['igdb_id'] === null;
+                $game = $byTitle
+                    ? $gamesByTitle[ParsedLibraryCsv::titleKey($row['title'])] ?? null
+                    : $gamesById[$row['igdb_id']] ?? null;
 
                 if ($game === null) {
-                    $error = $this->message('validation.library_import.unknown_game', ['id' => $row['igdb_id']]);
+                    $error = $byTitle
+                        ? $this->message('validation.library_import.unknown_title', ['title' => $this->quote($row['title'])])
+                        : $this->message('validation.library_import.unknown_game', ['id' => $row['igdb_id']]);
                 } elseif (isset($seen[$game->id]) || $inLibrary->has($game->id)) {
                     $skipped++;
                 } else {
@@ -90,6 +99,15 @@ final class ImportLibraryAction
                         if ($error === null) {
                             $seen[$game->id] = true;
                             $imported++;
+
+                            if ($byTitle && count($matches) < LibraryImportResult::MAX_MATCHES) {
+                                $matches[] = [
+                                    'line' => $line,
+                                    'title' => $row['title'],
+                                    'game' => $game->name,
+                                    'year' => $game->first_release_date?->year,
+                                ];
+                            }
                         }
                     } catch (GameAlreadyInLibrary) {
                         // Added since we looked (another tab, a double submit).
@@ -108,7 +126,7 @@ final class ImportLibraryAction
             }
         }
 
-        return new LibraryImportResult($imported, $skipped, $errors, $errorCount);
+        return new LibraryImportResult($imported, $skipped, $errors, $errorCount, $matches);
     }
 
     /**
@@ -204,8 +222,14 @@ final class ImportLibraryAction
     private function parseRow(array $row): array|string
     {
         $igdbId = $row['igdb_id'];
+        $title = trim(LibraryCsv::unescape($row['title']));
 
-        if (! ctype_digit($igdbId) || strlen($igdbId) > self::IGDB_ID_MAX_DIGITS || (int) $igdbId === 0) {
+        // No id: the title is looked up instead (exact name).
+        if ($igdbId === '' && $title === '') {
+            return $this->message('validation.library_import.missing_game');
+        }
+
+        if ($igdbId !== '' && (! ctype_digit($igdbId) || strlen($igdbId) > self::IGDB_ID_MAX_DIGITS || (int) $igdbId === 0)) {
             return $this->message('validation.library_import.igdb_id', ['value' => $this->quote($igdbId)]);
         }
 
@@ -279,7 +303,8 @@ final class ImportLibraryAction
         }
 
         return [
-            'igdb_id' => (int) $igdbId,
+            'igdb_id' => $igdbId === '' ? null : (int) $igdbId,
+            'title' => $title,
             'status' => $status,
             'rating' => $rating,
             'completed' => $completed,

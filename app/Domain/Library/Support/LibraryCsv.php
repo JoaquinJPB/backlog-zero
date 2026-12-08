@@ -6,7 +6,8 @@ use App\Domain\Library\Models\LibraryEntry;
 
 /**
  * The library CSV format, shared by the export and ImportLibraryAction.
- * `title` is only there for humans: the import keys on `igdb_id`.
+ * The import keys on `igdb_id`; when it's empty, `title` is used to look
+ * the game up by exact name (ignoring case).
  */
 final class LibraryCsv
 {

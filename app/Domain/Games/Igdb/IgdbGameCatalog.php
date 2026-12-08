@@ -22,6 +22,12 @@ final class IgdbGameCatalog implements GameCatalog
     /** IGDB's maximum `limit`: one request per this many ids. */
     private const FIND_MANY_CHUNK = 500;
 
+    /** Names OR'd into one findByNames request. */
+    private const FIND_BY_NAMES_CHUNK = 50;
+
+    /** Longer than any real game name. */
+    private const MAX_NAME_LENGTH = 255;
+
     public function __construct(
         private readonly IgdbClient $client,
         private readonly IgdbGameMapper $mapper,
@@ -88,6 +94,61 @@ final class IgdbGameCatalog implements GameCatalog
         }
 
         return $games;
+    }
+
+    public function findByNames(array $names): array
+    {
+        $clauses = [];
+
+        foreach ($names as $name) {
+            // Control characters can't be part of a name; quotes and
+            // backslashes are escaped inside the Apicalypse string.
+            $clean = mb_substr(trim(preg_replace('/\p{C}+/u', ' ', $name) ?? ''), 0, self::MAX_NAME_LENGTH);
+
+            if ($clean !== '') {
+                // `~` without wildcards: exact match, ignoring case.
+                $clauses[mb_strtolower($clean)] = sprintf('name ~ "%s"', addcslashes($clean, '"\\'));
+            }
+        }
+
+        $games = [];
+
+        foreach (array_chunk(array_values($clauses), self::FIND_BY_NAMES_CHUNK) as $chunk) {
+            array_push($games, ...$this->queryNames($chunk));
+        }
+
+        return array_values($this->ranker->bestByName($games));
+    }
+
+    /**
+     * A full page may be truncated (generic names like "Doom" have many
+     * ports and fan games), so it's split in half and asked again; a single
+     * name that still fills a page keeps what it got (lowest ids first).
+     *
+     * @param  list<string>  $clauses
+     * @return list<CatalogGame>
+     */
+    private function queryNames(array $clauses): array
+    {
+        $body = sprintf(
+            'fields %s,total_rating_count; where (%s) & version_parent = null; sort id asc; limit %d;',
+            self::GAME_FIELDS,
+            implode(' | ', $clauses),
+            self::FIND_MANY_CHUNK,
+        );
+
+        $rows = $this->client->query('games', $body);
+
+        if (count($rows) < self::FIND_MANY_CHUNK || count($clauses) === 1) {
+            return $this->map($rows);
+        }
+
+        $half = intdiv(count($clauses), 2);
+
+        return [
+            ...$this->queryNames(array_slice($clauses, 0, $half)),
+            ...$this->queryNames(array_slice($clauses, $half)),
+        ];
     }
 
     public function upcoming(CarbonImmutable $from, CarbonImmutable $to, int $limit = 50): array
