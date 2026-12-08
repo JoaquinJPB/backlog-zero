@@ -152,6 +152,26 @@ export function PlusIcon(props: IconProps) {
     );
 }
 
+/** An arrow down into a tray: download. */
+export function DownloadIcon(props: IconProps) {
+    return (
+        <Icon {...props}>
+            <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" />
+            <path d="M4.5 15.5v3a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3" />
+        </Icon>
+    );
+}
+
+/** An arrow up out of a tray: upload. */
+export function UploadIcon(props: IconProps) {
+    return (
+        <Icon {...props}>
+            <path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" />
+            <path d="M4.5 15.5v3a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3" />
+        </Icon>
+    );
+}
+
 export function CheckIcon(props: IconProps) {
     return (
         <Icon {...props}>

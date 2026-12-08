@@ -1,5 +1,6 @@
 import type { Auth } from '@/types/auth';
 import type { Translations } from '@/types/i18n';
+import type { LibraryImportResult } from '@/types/library';
 
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
@@ -14,6 +15,8 @@ declare module '@inertiajs/core' {
         flashDataType: {
             error?: string;
             success?: string;
+            /** Only after POST settings/library/import ran. */
+            libraryImport?: LibraryImportResult;
         };
     }
 }

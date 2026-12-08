@@ -3,6 +3,7 @@ import type { FormEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/components/app-layout';
 import GameRow from '@/components/game-row';
+import { LIBRARY_CSV_ID } from '@/components/library-csv-panel';
 import {
     CloseIcon,
     LibraryIcon,
@@ -22,6 +23,7 @@ import { buttonClass, fieldClass, pillClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { search } from '@/routes/games';
 import { index, show } from '@/routes/library';
+import { profile } from '@/routes/settings';
 import type {
     GameStatus,
     LibraryEntry,
@@ -439,6 +441,9 @@ export default function LibraryPage({
             {entries.length === 0 ? (
                 <LibraryEmpty
                     owner={isOwn ? null : `@${owner.username}`}
+                    libraryEmpty={GAME_STATUSES.every(
+                        (value) => counts[value] === 0,
+                    )}
                     completed={completed}
                     rating={rating}
                     query={q}
@@ -528,6 +533,7 @@ interface LibraryTab {
  */
 function LibraryEmpty({
     owner,
+    libraryEmpty,
     completed,
     rating,
     query,
@@ -538,6 +544,8 @@ function LibraryEmpty({
     onClearSearch,
 }: {
     owner: string | null;
+    /** No game in any status (only meaningful without rating or search). */
+    libraryEmpty: boolean;
     completed: boolean;
     rating: number | null;
     query: string | null;
@@ -620,6 +628,17 @@ function LibraryEmpty({
                     <SearchIcon className="size-[18px]" />
                     {t('games.search.nav')}
                 </Link>
+            )}
+            {showSearch && libraryEmpty && (
+                <p className="mt-5 max-w-sm text-sm text-balance text-ink-muted">
+                    {t('library.empty_import_lead')}{' '}
+                    <Link
+                        href={`${profile.url()}#${LIBRARY_CSV_ID}`}
+                        className="rounded-sm font-medium text-ink underline decoration-rule-strong underline-offset-3 transition-colors hover:decoration-ink-muted"
+                    >
+                        {t('library.empty_import_link')}
+                    </Link>
+                </p>
             )}
         </div>
     );

@@ -156,3 +156,14 @@ export interface GamePlayers {
      * by the server; don't re-sort it. */
     entries: GamePlayer[];
 }
+
+// Mirrors App\Domain\Library\Data\LibraryImportResult::toArray(): the
+// `libraryImport` flash after a CSV import.
+export interface LibraryImportResult {
+    imported: number;
+    skipped: number;
+    /** The first 50 row errors; line 1 is the header. */
+    errors: Array<{ line: number; message: string }>;
+    /** Total row errors; may exceed errors.length. */
+    error_count: number;
+}
