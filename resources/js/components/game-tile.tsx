@@ -11,9 +11,11 @@ import { show } from '@/routes/games';
 import type { LibraryEntry } from '@/types/library';
 
 /**
- * One library entry as a shelf tile: the cover leads, title and status
- * below, the score in the status ink. Abandoned tiles are struck and
- * stamped; a 100% game wears its trophy on the cover's corner.
+ * One library entry as a shelf tile: the cover leads, then title, status
+ * and the score in the status ink, always stacked. The title reserves its
+ * two lines so statuses and scores line up across a row. Abandoned tiles are
+ * struck and stamped, with no score; a 100% game wears its trophy on the
+ * cover's corner.
  */
 export default function GameTile({ entry }: { entry: LibraryEntry }) {
     if (entry.game === undefined) {
@@ -46,15 +48,15 @@ export default function GameTile({ entry }: { entry: LibraryEntry }) {
                 </div>
                 <p
                     className={cn(
-                        'mt-2.5 line-clamp-2 text-sm leading-snug font-semibold transition-colors duration-150 group-hover:text-gold',
+                        'mt-2.5 line-clamp-2 min-h-[2lh] text-sm leading-snug font-semibold transition-colors duration-150 group-hover:text-gold',
                         abandoned && abandonedTitleClass,
                     )}
                 >
                     {entry.game.name}
                 </p>
-                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                <div className="mt-1.5 flex flex-col items-start gap-1">
                     {abandoned ? (
-                        <AbandonedStamp />
+                        <AbandonedStamp size="sm" />
                     ) : (
                         <StatusBadge status={entry.status} />
                     )}

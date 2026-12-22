@@ -368,7 +368,7 @@ Built with `buttonClass(variant, size)` from `resources/js/lib/ui.ts`; never res
 
 ### Game Tile
 
-`GameTile` is the profile's "Juegos jugados" shelf: a grid of 3 columns on phones, 4 from sm and 5 from md (60 games a page fills whole rows at every width), 12–24px column gaps and 28px row gaps. Each tile is the fluid `big` cover, then the title (14px semibold, two lines max, turns gold on hover) and a line with the status badge on the left and the score (`text-xl`) on the right. Hover lifts the cover 4px over 200ms. Abandoned tiles keep the struck title, the grey 55% cover and the stamp in place of the badge and score. A 100% game carries its trophy on the cover's top-right corner, in a 32px Cabinet chip at 85% with a 45% gold ring.
+`GameTile` is the profile's "Juegos jugados" shelf: a grid of 3 columns on phones, 4 from sm and 5 from md (60 games a page fills whole rows at every width), 12–24px column gaps and 28px row gaps. Each tile is the fluid `big` cover, then, stacked and left-aligned at every width, the title (14px semibold, two lines max and always two lines tall, so badges and scores line up across a row; turns gold on hover), the status badge and, right below it, the score (`text-xl`; nothing when unrated). Hover lifts the cover 4px over 200ms. Abandoned tiles keep the struck title, the grey 55% cover and the compact `sm` stamp in place of the badge and score (the regular one is wider than a phone tile). A 100% game carries its trophy on the cover's top-right corner, in a 32px Cabinet chip at 85% with a 45% gold ring.
 
 ### Score (signature)
 
@@ -384,7 +384,7 @@ Built with `buttonClass(variant, size)` from `resources/js/lib/ui.ts`; never res
 
 ### Abandoned Row (signature)
 
-Abandoning never erases a game. The title is struck through in red (2px decoration) and drops to Muted Ink; the cover goes grayscale at 55% opacity; the score slot holds `AbandonedStamp`, a red 2px-bordered `font-label` stamp at 10px, rotated -3°, with a 3px radius. In the home's 72px strip cards the stamp uses its compact `sm` size (narrowed to 75% stretch, 0.04em tracking, 4px side padding) so the username and title keep their width.
+Abandoning never erases a game. The title is struck through in red (2px decoration) and drops to Muted Ink; the cover goes grayscale at 55% opacity; the score slot holds `AbandonedStamp`, a red 2px-bordered `font-label` stamp at 10px, rotated -3°, with a 3px radius. In the home's 72px strip cards, the game page's group block and the profile's game tiles the stamp uses its compact `sm` size (narrowed to 75% stretch, 0.04em tracking, 4px side padding) so the username and title keep their width.
 
 ### Jugando Ahora
 
