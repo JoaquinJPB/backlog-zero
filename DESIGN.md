@@ -342,7 +342,7 @@ Built with `buttonClass(variant, size)` from `resources/js/lib/ui.ts`; never res
 
 ### Status Badge
 
-`StatusBadge`: 24px pill with the status's 12% wash, 45% border, ink text and a 6px solid dot. Not shown on abandoned rows, which get the stamp instead.
+`StatusBadge`: 24px pill with the status's 12% wash, 45% border, ink text and a 6px solid dot. `variant="text"` keeps only the dot and label, for the profile's tiles (see Game Tile). Not shown on abandoned rows, which get the stamp instead.
 
 ### Panels
 
@@ -368,7 +368,7 @@ Built with `buttonClass(variant, size)` from `resources/js/lib/ui.ts`; never res
 
 ### Game Tile
 
-`GameTile` is the profile's "Juegos jugados" shelf: a grid of 3 columns on phones, 4 from sm and 5 from md (60 games a page fills whole rows at every width), 12–24px column gaps and 28px row gaps. Each tile is the fluid `big` cover, then, stacked and left-aligned at every width, the title (14px semibold, two lines max and always two lines tall, so badges and scores line up across a row; turns gold on hover), the status badge and, right below it, the score (`text-xl`; nothing when unrated). Hover lifts the cover 4px over 200ms. Abandoned tiles keep the struck title, the grey 55% cover and the compact `sm` stamp in place of the badge and score (the regular one is wider than a phone tile). A 100% game carries its trophy on the cover's top-right corner, in a 32px Cabinet chip at 85% with a 45% gold ring.
+`GameTile` is the profile's "Juegos jugados" shelf: a grid of 3 columns on phones, 4 from sm and 5 from md (60 games a page fills whole rows at every width), 12–24px column gaps and 28px row gaps. Each tile is the fluid `big` cover with the score on it: a solid Cabinet plate flush with the bottom-right corner (6px 8px padding, 8px radius on its top-left corner, the cover's own radius on the outer one) holding the `Score` at `text-xl` in the status ink; no plate when unrated. On phones a rated game without a cover moves its placeholder up so the plate doesn't hide it. Below, the title (14px semibold, two lines max, turns gold on hover) and, 6px under it, the status as quiet text (`StatusBadge variant="text"`: 6px dot and a 12px semibold label in the status ink, no pill). Hover lifts cover, plate and trophy together, 4px over 200ms. Abandoned tiles keep the struck title, the grey 55% cover and the compact `sm` stamp in place of the status, with no score plate (the regular stamp is wider than a phone tile). A 100% game carries its trophy on the cover's top-right corner, in a 32px Cabinet chip at 85% with a 45% gold ring.
 
 ### Score (signature)
 
@@ -380,7 +380,7 @@ Built with `buttonClass(variant, size)` from `resources/js/lib/ui.ts`; never res
 
 ### The 100% Trophy
 
-"100%" (every achievement) is one drawn trophy (`TrophyIcon`, same stroke set) and the only trophy in the app. In the library form, `CompletedToggle` is a checkbox dressed as a key below the rating, hidden for backlog games: min 56px tall, 8px radius, a 28px trophy, "Completado al 100 %" over a "Todos los logros conseguidos" hint. Off: Strong Rule border, muted text, outlined trophy in Faint Ink. On: 45% gold border, 12% gold wash, ink title, Pale Gold hint, and the trophy fills with gold (200ms fill transition) and plays `trophy-pop` (220ms ease-out-expo: from 70% scale and -14° through 114% to rest), only when toggled, never on load. Press scales to 0.98; keyboard focus shows the 2px gold ring. Where entries are listed (library, profile, journal), a completed game carries an 18px filled gold trophy right after its title (an image role labelled "Completado al 100 %"); the game page shows it as a pill beside the status badge with "100 %" in `font-score`.
+"100%" (every achievement) is one drawn trophy (`TrophyIcon`, same stroke set) and the only trophy in the app. In the library form, `CompletedToggle` is a checkbox dressed as a key below the rating, hidden for backlog games: min 56px tall, 8px radius, a 28px trophy, "Completado al 100 %" over a "Todos los logros conseguidos" hint. Off: Strong Rule border, muted text, outlined trophy in Faint Ink. On: 45% gold border, 12% gold wash, ink title, Pale Gold hint, and the trophy fills with gold (200ms fill transition) and plays `trophy-pop` (220ms ease-out-expo: from 70% scale and -14° through 114% to rest), only when toggled, never on load. Press scales to 0.98; keyboard focus shows the 2px gold ring. Where entries are listed in rows (library, journal), a completed game carries an 18px filled gold trophy right after its title; the profile's tiles wear it on the cover's corner (an image role labelled "Completado al 100 %"); the game page shows it as a pill beside the status badge with "100 %" in `font-score`.
 
 ### Abandoned Row (signature)
 
