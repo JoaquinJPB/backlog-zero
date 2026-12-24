@@ -7,18 +7,28 @@ related_targets: ['resources/js/pages']
 
 # App shell and every page
 
-Scope: every Inertia page and the shared layout. Same routes, props and data as before; only the look, the components and the motion changed. Mode: Operate. Equal use on phone and desktop. Code-led, from mockups the owner chose ("Grafito" with dashed dividers).
+Scope: every Inertia page and the shared layout. Same routes, props and data; only look, components and motion change. Mode: Operate. Equal use on phone and desktop. Code-led.
 
 ## Direction contract
 
-THESIS: Your games as an album of stickers on one plain sheet. Refuses the dark dashboard of raised cards: no section has its own background.
+THESIS: Every game gets the graphic a TV broadcast gives a player: a white card with its name in the lower third and one block that says the score. The owner rejected two earlier directions as dull, unserious and generic ("Vitrina" and the crooked sticker album).
 
-OWN-WORLD: Graphite ground (#2b2d32), dashed lines, white-edged stickers with a small fixed tilt, one yellow accent (#ffcf4a), red only for abandoned and errors. Sofia Sans Extra Condensed black italic for headlines and scores, Sofia Sans for the rest.
+OWN-WORLD: Broadcast blue (#1b34e0) band at the top of every page, pale blue ground (#eef1fd), white cards with small corners, score blocks flush with the card's edge, yellow (#ffd400) only for a 10 and the current section. Saira 800 for headings and numbers, Hanken Grotesk for the rest.
 
-STORY: You see what your friends play, what you finished and how you rated it; adding a game glues its sticker.
+STORY: You open it and see what the group plays, what they thought of what they finished, what comes out and how long until your wished games.
 
-FIRST VIEWPORT: Landing: what each person is playing, as stickers under their name. Library: tabs, filters and the album. Journal: "Journal 2026", three figures, then months as a reading list with enormous scores.
+FIRST VIEWPORT: Home: blue band with the navigation and "A qué juega la gente"; under it a row of finished games with their score blocks; then "Próximos estrenos" beside "Deseados en camino", both with the days as the biggest thing.
 
-FORM: Sticker album. seed: none (pinned by the owner after three rounds of mockups). Signature move: saving a game presses its sticker onto the page, and a sticker you press travels to its game page.
+FORM: Matchday player card ("Cromo de jornada"). seed: seed:6f37575bab90e6e3, candidate 3 of the grounded list, chosen by the owner on impeccable's decision page. Signature move: saving a finished game slides its lower third in and lands the score block.
 
-FINISH: reviewed on phone (320, 390) and desktop (768, 1024, 1440) with invented data; DESIGN.md and its sidecar rewritten from the shipped code.
+FINISH: "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
+
+## Raises to keep
+
+- Hierarchy by size contrast: the score, or the days left, is the biggest thing in each piece.
+- The state is always in the same cell of the card: its bottom right corner.
+- Cards in a row share scale and baseline; none is tilted.
+
+## Reference
+
+Chosen sketch: .impeccable/mocks/decision/assigned.html (local, not versioned).

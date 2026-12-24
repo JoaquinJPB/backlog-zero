@@ -1,95 +1,107 @@
 ---
 name: Backlog Zero
-description: A friends-only game logbook set as a sticker album on a single graphite ground.
+description: A friends-only game logbook drawn like the graphics of a football broadcast, with every game as a player card and its score in a block.
 colors:
-    ground: '#2b2d32'
-    line: '#8d929c'
-    ink: '#f6f7f9'
-    ink-muted: '#bfc3cb'
-    accent: '#ffcf4a'
-    paper: '#ffffff'
-    print: '#191a1d'
-    blank: '#3d4047'
-    stamp: '#c4212a'
-    alert: '#ff9c9c'
+    ground: '#eef1fd'
+    panel: '#ffffff'
+    line: '#c5cdf0'
+    edge: '#6f7ab3'
+    ink: '#0b1238'
+    ink-muted: '#4a5488'
+    accent: '#1b34e0'
+    accent-strong: '#1226a8'
+    on-accent: '#ffffff'
+    gold: '#ffd400'
+    pale: '#dde2f7'
+    alert: '#b3122f'
 typography:
     display:
-        fontFamily: 'Sofia Sans Extra Condensed, Sofia Sans, ui-sans-serif, sans-serif'
-        fontSize: '6rem'
-        fontWeight: 900
-        lineHeight: 0.84
+        fontFamily: "Saira, 'Hanken Grotesk', ui-sans-serif, sans-serif"
+        fontSize: '3rem'
+        fontWeight: 800
+        lineHeight: 1
+        letterSpacing: '-0.015em'
     figure:
-        fontFamily: 'Sofia Sans Extra Condensed, Sofia Sans, ui-sans-serif, sans-serif'
-        fontSize: '5rem'
-        fontWeight: 900
-        lineHeight: 0.85
+        fontFamily: "Saira, 'Hanken Grotesk', ui-sans-serif, sans-serif"
+        fontSize: '6rem'
+        fontWeight: 800
+        lineHeight: 0.8
+        letterSpacing: '-0.015em'
     headline:
-        fontFamily: 'Sofia Sans Extra Condensed, Sofia Sans, ui-sans-serif, sans-serif'
-        fontSize: '3.3rem'
-        fontWeight: 900
-        lineHeight: 0.95
+        fontFamily: "Saira, 'Hanken Grotesk', ui-sans-serif, sans-serif"
+        fontSize: '1.875rem'
+        fontWeight: 800
+        lineHeight: 1
+        letterSpacing: '-0.015em'
+    score:
+        fontFamily: "Saira, 'Hanken Grotesk', ui-sans-serif, sans-serif"
+        fontSize: '2rem'
+        fontWeight: 800
+        lineHeight: 1
+        letterSpacing: '-0.03em'
     title:
-        fontFamily: 'Sofia Sans, ui-sans-serif, system-ui, sans-serif'
-        fontSize: '1.02rem'
+        fontFamily: "'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif"
+        fontSize: '1rem'
         fontWeight: 700
-        lineHeight: 1.25
+        lineHeight: 1.2
     body:
-        fontFamily: 'Sofia Sans, ui-sans-serif, system-ui, sans-serif'
+        fontFamily: "'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif"
         fontSize: '1rem'
         fontWeight: 400
         lineHeight: 1.5
     small:
-        fontFamily: 'Sofia Sans, ui-sans-serif, system-ui, sans-serif'
-        fontSize: '0.9375rem'
+        fontFamily: "'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif"
+        fontSize: '0.875rem'
         fontWeight: 400
         lineHeight: 1.375
 rounded:
-    cover: '2px'
-    sticker-sm: '5px'
+    cover: '3px'
+    focus: '4px'
     md: '6px'
-    sticker: '7px'
-    lg: '10px'
+    lg: '8px'
     full: '9999px'
 spacing:
-    section: 'clamp(36px, 5vw, 64px)'
-    gutter: '30px'
+    section: 'clamp(36px, 4vw, 56px)'
 components:
     button-primary:
         backgroundColor: '{colors.accent}'
-        textColor: '{colors.print}'
+        textColor: '{colors.on-accent}'
         rounded: '{rounded.md}'
-        height: '46px'
+        height: '48px'
         padding: '0 20px'
     button-primary-hover:
-        backgroundColor: '{colors.ink}'
-        textColor: '{colors.print}'
+        backgroundColor: '{colors.accent-strong}'
+        textColor: '{colors.on-accent}'
     button-secondary:
-        backgroundColor: '{colors.ground}'
+        backgroundColor: 'transparent'
         textColor: '{colors.ink}'
         rounded: '{rounded.md}'
-        height: '46px'
+        height: '48px'
     button-destructive:
-        backgroundColor: '{colors.stamp}'
-        textColor: '{colors.paper}'
+        backgroundColor: '{colors.alert}'
+        textColor: '{colors.on-accent}'
         rounded: '{rounded.md}'
-        height: '46px'
+        height: '48px'
     field:
-        backgroundColor: '{colors.ground}'
+        backgroundColor: '{colors.panel}'
         textColor: '{colors.ink}'
         rounded: '{rounded.md}'
-        height: '46px'
+        height: '48px'
     sticker:
-        backgroundColor: '{colors.paper}'
-        rounded: '{rounded.sticker}'
-        padding: '7px'
-    sticker-score:
+        backgroundColor: '{colors.panel}'
+        rounded: '{rounded.md}'
+    score:
         backgroundColor: '{colors.accent}'
-        textColor: '{colors.print}'
-        rounded: '{rounded.full}'
-        size: '50px'
-    notice:
-        backgroundColor: '{colors.paper}'
-        textColor: '{colors.print}'
+        textColor: '{colors.on-accent}'
+    score-ten:
+        backgroundColor: '{colors.gold}'
+        textColor: '{colors.ink}'
+    score-abandoned:
+        backgroundColor: '{colors.pale}'
+        textColor: '{colors.ink-muted}'
+    panel:
+        backgroundColor: '{colors.panel}'
+        textColor: '{colors.ink}'
         rounded: '{rounded.md}'
 ---
 
@@ -97,14 +109,15 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Sticker Album"**
+**Creative North Star: "The Matchday Card"**
 
-Every game is a sticker. The ones you played are glued onto the page, slightly crooked, with your score on a round label. The ones you want are still empty spaces. The page itself is one plain sheet of graphite, so the covers bring the colour.
+A football broadcast introduces a player with a card: the picture, the name in the lower third and one block with the number. Here every game gets that card, and the number is its score.
 
-Two decisions carry the system, and both came from the owner:
+The owner chose this direction ("Cromo de jornada") on impeccable's decision page, after rejecting a display-case design and a crooked sticker album as dull, unserious and generic. Three decisions carry it:
 
-- **One ground, no containers.** Nothing sits on a coloured or raised panel. Sections are told apart by air and a dashed line.
-- **The journal is a reading list.** Big month, sticker, big title, enormous score.
+- **The number is the biggest thing.** In every card and row, the score, or the days left for a release, wins by size.
+- **The state is always in the same place**: the block at the end, bottom right of a card, right edge of a row.
+- **Blue opens, white works.** Each page opens with a blue band that says the most about it. Under it, white cards on a pale ground. Nothing else gets large areas of blue.
 
 Code: tokens in `resources/css/app.css`, the sticker in `resources/css/sticker.css`, shared class recipes in `resources/js/lib/ui.ts`.
 
@@ -112,139 +125,152 @@ Code: tokens in `resources/css/app.css`, the sticker in `resources/css/sticker.c
 
 ### Neutral
 
-- **Graphite** (`ground`): the whole app, dialogs and the phone tab bar included.
-- **Line** (`line`): dashed dividers, and the solid edge of buttons, fields and dialogs. 4.4:1 on the ground.
-- **Ink** (`ink`) and **Muted Ink** (`ink-muted`): text, and secondary text (7.8:1).
-- **Blank** (`blank`): only a cover that is missing or loading, and skeletons.
+- **Pale Sky** (`ground`): every page.
+- **White** (`panel`): cards, rows, fields, forms and dialogs.
+- **Night Ink** (`ink`): text. 16.1:1 on the ground.
+- **Muted Ink** (`ink-muted`): secondary text. 6.4:1 on the ground, 5.6:1 on `pale`.
+- **Line** (`line`): hairlines between rows. Decorative: never the only edge of a control.
+- **Edge** (`edge`): borders of buttons and fields, and dashed empty places. 3.6:1 on the ground.
+- **Pale** (`pale`): a block without a score, a missing or loading cover, an avatar without a picture, notices.
 
 ### Primary
 
-- **Album Yellow** (`accent`): scores, figures, chart bars, the current choice and the main action. Text on it is always `print`.
+- **Broadcast Blue** (`accent`): the band, the scores, the days left, the main action, the chosen key and chart bars. White on it is 8.0:1. `accent-strong` is its hover.
 
 ### Secondary
 
-- **Paper** (`paper`) and **Print** (`print`): the sticker, the avatar ring, flash messages and notices; dark tags (status, a pack's countdown) invert them.
-- **Stamp Red** (`stamp`): the "Abandonado" stamp, error messages and the confirming button of a destructive dialog. **Alert** (`alert`) is the same red light enough to be text on the ground: field errors and destructive text buttons.
+- **Top Yellow** (`gold`): a 10, and the underline of where you are (header and tabs, on the band). Text on it is `ink` (12.7:1).
+- **Red** (`alert`): error messages and destructive actions.
 
 ### Named Rules
 
-**The One Ground Rule.** Never give a section, card or list its own background. If two things need separating, use space first and a dashed line second.
+**The Band Rule.** `.band` redefines the tokens (ink turns white, the accent turns white with blue text), so the same recipes work on blue. `.sheet` puts them back: every white surface carries it, because it may sit on the band. A new white component needs `sheet`.
 
-**The One Accent Rule.** Statuses have no colours of their own. A status is said with a word; the sticker's look (glued, empty space, stamped) backs it up. Don't add an accent.
+**The Yellow Rule.** Yellow is a 10 or the current section. `scoreClass()` decides it for scores.
+
+**The Two Signals Rule.** Statuses have no colours of their own. Each one has a shape and a word: see Sticker.
 
 ## Typography
 
-**Headline font:** Sofia Sans Extra Condensed, black italic (`type-headline`). **Text font:** Sofia Sans. Both self-hosted in `resources/fonts`, latin and latin-ext.
+**Display:** Saira 800 (`type-headline`), square and wide like a scoreboard, for headings, names in the journal and every big number. **Text:** Hanken Grotesk 400–700, for everything you read or press. Both are variable and self-hosted in `resources/fonts` (latin and latin-ext).
 
 ### Hierarchy
 
-- **Display** (`pageTitleClass`, `clamp(3.4rem, 9vw, 6rem)`): the page's h1. Game names over 28 characters step down to 4.4rem.
-- **Journal score** (`clamp(4rem, 9vw, 7.5rem)`): the only thing allowed above 6rem.
-- **Figure** (`clamp(3.2rem, 7vw, 5rem)`, accent): a count or an average, over its label. Journal months share the size, in ink.
-- **Headline** (`sectionTitleClass`, `clamp(2.2rem, 4.5vw, 3.3rem)`): section h2, through `SectionHeading`.
-- **Row headline** (1.5–2.9rem): journal titles, dialog titles, countdowns, group scores.
-- **Title** (1.02–1.125rem, 700), **Body** (1rem), **Small** (15px): the small print is never under 15px, except the tab bar labels, the footer credit, the CSV column list, and what is printed on a sticker.
+- **Page title** (`pageTitleClass`, 36px, 48px from `md`): the h1, on the band. A game's name goes up to 60px, and steps down over 28 characters. The guests' tagline is 60px on two lines.
+- **Average** (96px): the profile's average rating.
+- **Section** (`sectionTitleClass`, 24px, 30px from `md`): h2, through `SectionHeading`.
+- **Score**: 32px in cards and rows, 60px in the journal and on the game page.
+- **Name** (16px bold; 15px in compact rows), **Body** (16px), **Small** (14–15px). Only the tab bar's labels are smaller (12px).
+
+Sizes are fixed steps, not fluid.
 
 ### Named Rules
 
-**The Sentence Case Rule.** No uppercase labels, no letter-spaced eyebrows. A heading is a word in the headline face, followed by its line.
+**The Sentence Case Rule.** No uppercase labels, no letter-spaced eyebrows.
 
-**The Plain Join Rule.** Join small print with commas and full stops ("Terminado, PC"), not with middle dots.
+**The Plain Join Rule.** Join small print with commas and full stops, not with middle dots.
 
 ## Layout
 
-- Content is 1200px wide at most; forms and search 672px (`max-w-2xl`), left-aligned text inside.
-- `py-section` / `mt-section` is the air on each side of a divider. Everything inside a section is tighter than that.
-- Dividers: `rule-t`, `rule-b`, `rule-l` (2px dashed). A `SectionHeading` already draws its line; don't add a second one above it.
-- **Album** (`albumClass`): the sticker grid, two columns on phones, as many 168px columns as fit from `sm`.
-- **Rail** (`Rail`): the landing strips; scroll-snap, arrows from `sm`, and stickers bleeding to the screen edge on phones.
-- Nothing may overflow sideways from 320px.
+- `AppLayout` takes a `band` (what the page opens with) and its content. Everything shares `containerClass`: 1440px at most, 56px at the sides (32px on tablets, 16px on phones). Forms use `width="narrow"`.
+- What goes on the band: home, who plays what; library, its title and tabs; journal, the year, its figures and the years; profile, the person and their favourites; game, its name, with the sticker hanging over the edge; search, the field; the guests' landing, the tagline and the releases' heading, whose grid starts on the band.
+- **Home** keeps its order: playing now, recently finished, upcoming releases beside your wished games.
+- **Grid** (`gridClass`): cards of one size in rows. Cards in a row share height, scale and baseline.
+- **Rail** (`Rail`): the landing strips; scroll-snap, arrows from `sm`, bleeding to the screen edge on phones.
+- **Journal**: the month at the side, sticky from `lg`, and its rows beside it.
+- Below `lg` the sections move to a bottom tab bar. Nothing may overflow sideways from 320px.
 
 ## Elevation & Depth
 
-Only paper casts a shadow, because only paper lies on the page: stickers have a short contact shadow. Dialogs get one large shadow over a 60% black backdrop. Buttons, fields and sections are flat.
+Stickers have a short shadow and rise 4px on hover. Pending ones are flat. Rows, panels, buttons and fields are flat. Dialogs get one large shadow over a 70% ink backdrop.
 
 ## Shapes
 
-Buttons and fields 6px, stickers 7px (5px small, 10px large), dialogs 10px. Avatars and the score label are the only circles. Solid 2px edge = you can press it or type in it. Dashed 2px edge = an empty space or a divider.
+Small corners: 6px on cards, rows, buttons, fields and panels, 8px on dialogs, 3px on covers. Score blocks have no corners of their own: they are flush with the edge of their card. Only small avatars are round. Dashed outlines always mean something that isn't there yet.
 
 ## Components
 
 ### Sticker (signature)
 
-`Sticker` draws it, `StickerLink` adds title, small print and the link to the game page; `LibrarySticker` is a library entry in an album.
+`Sticker` draws the card, `StickerLink` fills its lower third (name, status, platform and year) and links to the game page, `LibrarySticker` adds the dates of a library entry.
 
-- **Glued** (playing, finished): white edge, a fixed tilt per game (`tiltOf`), and the score label when rated.
-- **Empty space** (backlog, wishlist, or not in the library on your own game page): dashed edge, faded cover, no tilt.
-- **Abandoned**: grey cover and the red stamp. In lists the stamp replaces the score; the game page shows both.
-- **100%**: foil. The shine follows the pointer, and `CompletedBadge` always says it in words too.
-- **Pack** (`.pack`): a game that isn't out yet, with a countdown band. Only in "Próximos estrenos".
-- Sizes: `sm` in rows (no score, the row prints it), `md` in strips and albums, `lg` on the game page.
+- **Played** (playing, finished): a white card with the cover in full colour.
+- **Abandoned**: the same card with a grey cover, a pale block with a dash, and its word. It never shows its score in lists or on its card.
+- **Pending** (backlog, wishlist, or not logged on the game page): no white card, only a dashed outline and a faint cover. A clock or a heart takes the block's place, with its word.
+- `corner` replaces the block (a `Countdown`).
+- **Covers are always shown whole**, everywhere: the frame is 3:4, like nearly every IGDB cover, and an odd one sits inside it on `pale`. Never crop them to save height; make the card narrower.
 
-In a link the sticker is `aria-hidden`; the text says the title, the status and the score.
+### Score
+
+`Score` is the block that closes every card and row of a library entry. A score on blue, a 10 on yellow, a tick for finished without a score, a play sign, a dash, a clock or a heart for the rest; a small trophy under it means 100%. It reads out the status, the score and the 100%, so the text beside it doesn't repeat them. The parent sets the height: it always fills it.
+
+### Row
+
+`rowClass` with a `GameCover` (`rowCoverClass`), the text and what closes it: a `Score` (recently finished, the journal, who played a game), the year in search results, two buttons in friends.
+
+### Countdown
+
+The days left, in blue, with "días" beside or under it; "Hoy" on the day.
+
+### Panel
+
+`panelClass`: the forms, the profile's record and the 100% section. Don't nest panels.
 
 ### Buttons
 
-`buttonClass(variant, size)`: `primary` (one per form or view), `secondary` (outlined), `ghost`, `danger` (red text), `destructive` (only inside a confirm dialog). 46px high, 44px small. `iconButtonClass` is a bare 44px icon.
+`buttonClass(variant, size)`: `primary` (one per form or view), `secondary` (outlined), `ghost`, `danger`, `destructive` (only inside a confirm dialog). 48px high, 44px small. `iconButtonClass` is a bare 44px icon.
 
 ### Fields
 
-`fieldClass`: 46px, transparent, solid `line` edge, accent edge on focus, `alert` edge when invalid. `Select` wraps the native one. Label above in bold, hint or error below.
+`fieldClass`: white, 48px, an `edge` border, a 3px focus ring that turns white on the band, a red border when invalid. `Select` wraps the native one. Label above in bold, hint or error below.
 
-### Status picker and 100%
+### Status, rating and 100%
 
-Outlined 48px keys that fill with the accent when chosen (real radios and a real checkbox).
-
-### Rating
-
-Five stars, ten radio halves, and the whole number beside them, which ticks when it changes. Scores are integers; averages keep one decimal.
+Outlined keys that fill with blue when chosen. `RatingInput` is ten numbered keys that take the colour of their block. Real radios and a real checkbox. Scores are integers; averages keep one decimal.
 
 ### Tabs
 
-`tabClass(active)`: plain bold text; the current one has a 4px accent underline. Used by the library, the journal years and the header.
+`tabClass(active)`, on the band: the current one has a 5px yellow underline. Library statuses and journal years.
 
 ### Figures and charts
 
-`Figure` (number over label), `BarList` (horizontal bars against the largest) and `RatingHistogram` (one block per game while they fit). All of them accent on ground, with the number written beside the mark.
-
-### Journal line
-
-Sticker, title in the headline face with its small print, and the score (or the "Abandonado" tag) at the end. Months are separated by a dashed line; from `lg` the month sticks on the left while its games scroll.
+`Figure` (number and label on one line), `BarList` (blue bars against the largest) and `RatingHistogram` (columns, the 10 in yellow). The number is always written beside the mark.
 
 ### Navigation
 
-Desktop: text links in the header, the current one underlined. Phone: a five-entry tab bar (Inicio, Buscar, Biblioteca, Journal, Perfil); Amigos and Cerrar sesión are buttons on your own profile.
+Words in the header with the yellow underline, and your account as a white key. Below `lg`, five entries in a white tab bar with a blue line over the current one; Amigos and Cerrar sesión are buttons on your own profile.
 
 ### Flash, notices and dialogs
 
-Flash messages and `Notice` are slips of white paper; errors are red. `ConfirmDialog` and the favourites picker are native `<dialog>`s on the ground colour with a solid edge.
+Success is a blue strip, errors a red one, `Notice` a pale one. `ConfirmDialog` and the favourites picker are native `<dialog>`s.
 
 ### Empty states
 
-`emptyClass`: a dashed box, one sentence and, when there is something to do, one button.
+`emptyClass`: a dashed place, one sentence and, when there is something to do, one button.
 
 ### Motion
 
-- **Glue** (`glueSticker`, 620ms): adding a game brings its sticker into view and presses it onto the page. Later saves press it in place (`pressSticker`).
-- **Travel** (420ms): the sticker you press moves to the game page with a view transition (`carrySticker`). Browsers without it just change page.
-- **Hover** (220ms): stickers lift and lean the other way; empty spaces light up.
-- **Feedback** (150–220ms): press scale, score tick, trophy pop, messages rising 6px.
+- **Lower third** (`glueSticker`, about 600ms): the one special moment. When a game becomes finished, the lower third of its sticker slides in and its score block lands. Other saves don't animate.
+- **Travel** (380ms): the sticker or cover you press moves to the game page with a view transition (`carrySticker`). Browsers without it just change page.
+- **Hover** (180ms): cards rise; pending ones show their cover in colour.
+- **Feedback** (150–220ms): press scale, trophy pop, messages rising 6px.
 
-With `prefers-reduced-motion` nothing travels, lifts, scrolls or presses. No entrance animations on page load.
+Filters, searches, sorting and tabs change at once. With `prefers-reduced-motion` nothing travels, lifts or slides. No entrance animations on page load.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** let covers be the only source of colour besides the accent.
-- **Do** say every state in words as well as with the sticker's look.
-- **Do** keep touch targets at 44px (a link inside a line of text and the 36px favourites arrows are the exceptions) and the focus outline visible (3px ink).
+- **Do** make the score, or the days left, the biggest thing in its piece, and keep it at the end.
+- **Do** say every state with a shape and a word, not only a colour.
+- **Do** open a page with a band that says something about it, not only its title, when there is something to say.
+- **Do** keep touch targets at 44px (a name inside a row and the 36px favourites arrows are the exceptions) and the focus outline visible.
 - **Do** use the tokens and `@/lib/ui` recipes; new hex values belong in `app.css`.
 
 ### Don't:
 
-- **Don't** put content in panels or cards, raised or tinted.
-- **Don't** use solid lines as dividers, or dashed lines on something pressable that isn't an empty space.
-- **Don't** give statuses their own colours, or use red for anything but abandoned, errors and destructive actions.
-- **Don't** tilt anything that isn't a sticker.
-- **Don't** set body text in the headline face, or anything in uppercase.
+- **Don't** use yellow for anything but a 10 or the current section.
+- **Don't** paint more blue areas under the band: only blocks, keys and bars.
+- **Don't** tilt, resize or decorate stickers one by one.
+- **Don't** give statuses their own colours.
+- **Don't** add glows, gradients or blur, or set anything in uppercase.

@@ -1,87 +1,27 @@
 {
     "schemaVersion": 2,
-    "generatedAt": "2026-12-24T17:48:43+00:00",
+    "generatedAt": "2026-12-24T20:30:16+00:00",
     "title": "Design System: Backlog Zero",
     "extensions": {
         "colorMeta": {
             "ground": {
                 "role": "neutral",
-                "displayName": "Graphite",
-                "canonical": "#2b2d32",
+                "displayName": "Pale Sky",
+                "canonical": "#eef1fd",
                 "tonalRamp": [
-                    "#09090a",
-                    "#111214",
-                    "#1a1b1e",
-                    "#222428",
-                    "#2b2d32",
-                    "#6b6c70",
-                    "#aaabad",
-                    "#dfe0e0"
+                    "#303033",
+                    "#5f6065",
+                    "#8f9198",
+                    "#bec1ca",
+                    "#eef1fd",
+                    "#f3f5fe",
+                    "#f8f9fe",
+                    "#fcfdff"
                 ]
             },
-            "line": {
+            "panel": {
                 "role": "neutral",
-                "displayName": "Line",
-                "canonical": "#8d929c",
-                "tonalRamp": [
-                    "#1c1d1f",
-                    "#383a3e",
-                    "#55585e",
-                    "#71757d",
-                    "#8d929c",
-                    "#afb3ba",
-                    "#d1d3d7",
-                    "#eeeff0"
-                ]
-            },
-            "ink": {
-                "role": "neutral",
-                "displayName": "Ink",
-                "canonical": "#f6f7f9",
-                "tonalRamp": [
-                    "#313132",
-                    "#626364",
-                    "#949495",
-                    "#c5c6c7",
-                    "#f6f7f9",
-                    "#f9f9fb",
-                    "#fbfcfd",
-                    "#fefefe"
-                ]
-            },
-            "ink-muted": {
-                "role": "neutral",
-                "displayName": "Muted Ink",
-                "canonical": "#bfc3cb",
-                "tonalRamp": [
-                    "#262729",
-                    "#4c4e51",
-                    "#73757a",
-                    "#999ca2",
-                    "#bfc3cb",
-                    "#d2d5db",
-                    "#e5e7ea",
-                    "#f5f6f7"
-                ]
-            },
-            "accent": {
-                "role": "primary",
-                "displayName": "Album Yellow",
-                "canonical": "#ffcf4a",
-                "tonalRamp": [
-                    "#33290f",
-                    "#66531e",
-                    "#997c2c",
-                    "#cca63b",
-                    "#ffcf4a",
-                    "#ffdd80",
-                    "#ffecb7",
-                    "#fff8e4"
-                ]
-            },
-            "paper": {
-                "role": "secondary",
-                "displayName": "Paper",
+                "displayName": "White",
                 "canonical": "#ffffff",
                 "tonalRamp": [
                     "#333333",
@@ -94,83 +34,177 @@
                     "#ffffff"
                 ]
             },
-            "print": {
-                "role": "secondary",
-                "displayName": "Print",
-                "canonical": "#191a1d",
-                "tonalRamp": [
-                    "#050506",
-                    "#0a0a0c",
-                    "#0f1011",
-                    "#141517",
-                    "#191a1d",
-                    "#5e5f61",
-                    "#a3a3a5",
-                    "#dcdddd"
-                ]
-            },
-            "blank": {
+            "line": {
                 "role": "neutral",
-                "displayName": "Blank",
-                "canonical": "#3d4047",
+                "displayName": "Line",
+                "canonical": "#c5cdf0",
                 "tonalRamp": [
-                    "#0c0d0e",
-                    "#181a1c",
-                    "#25262b",
-                    "#313339",
-                    "#3d4047",
-                    "#77797e",
-                    "#b1b3b5",
-                    "#e2e2e3"
+                    "#272930",
+                    "#4f5260",
+                    "#767b90",
+                    "#9ea4c0",
+                    "#c5cdf0",
+                    "#d6dcf4",
+                    "#e8ebf9",
+                    "#f6f8fd"
                 ]
             },
-            "stamp": {
-                "role": "secondary",
-                "displayName": "Stamp Red",
-                "canonical": "#c4212a",
+            "edge": {
+                "role": "neutral",
+                "displayName": "Edge",
+                "canonical": "#6f7ab3",
                 "tonalRamp": [
-                    "#270708",
-                    "#4e0d11",
-                    "#761419",
-                    "#9d1a22",
-                    "#c4212a",
-                    "#d6646a",
-                    "#e7a6aa",
-                    "#f6dedf"
+                    "#161824",
+                    "#2c3148",
+                    "#43496b",
+                    "#59628f",
+                    "#6f7ab3",
+                    "#9aa2ca",
+                    "#c5cae1",
+                    "#e9ebf4"
+                ]
+            },
+            "ink": {
+                "role": "neutral",
+                "displayName": "Night Ink",
+                "canonical": "#0b1238",
+                "tonalRamp": [
+                    "#02040b",
+                    "#040716",
+                    "#070b22",
+                    "#090e2d",
+                    "#0b1238",
+                    "#545974",
+                    "#9da0af",
+                    "#dadbe1"
+                ]
+            },
+            "ink-muted": {
+                "role": "neutral",
+                "displayName": "Muted Ink",
+                "canonical": "#4a5488",
+                "tonalRamp": [
+                    "#0f111b",
+                    "#1e2236",
+                    "#2c3252",
+                    "#3b436d",
+                    "#4a5488",
+                    "#8087ac",
+                    "#b7bbcf",
+                    "#e4e5ed"
+                ]
+            },
+            "accent": {
+                "role": "primary",
+                "displayName": "Broadcast Blue",
+                "canonical": "#1b34e0",
+                "tonalRamp": [
+                    "#050a2d",
+                    "#0b155a",
+                    "#101f86",
+                    "#162ab3",
+                    "#1b34e0",
+                    "#5f71e9",
+                    "#a4aef3",
+                    "#dde1fa"
+                ]
+            },
+            "accent-strong": {
+                "role": "primary",
+                "displayName": "Deep Blue",
+                "canonical": "#1226a8",
+                "tonalRamp": [
+                    "#040822",
+                    "#070f43",
+                    "#0b1765",
+                    "#0e1e86",
+                    "#1226a8",
+                    "#5967c2",
+                    "#a0a8dc",
+                    "#dbdef2"
+                ]
+            },
+            "on-accent": {
+                "role": "neutral",
+                "displayName": "On Blue",
+                "canonical": "#ffffff",
+                "tonalRamp": [
+                    "#333333",
+                    "#666666",
+                    "#999999",
+                    "#cccccc",
+                    "#ffffff",
+                    "#ffffff",
+                    "#ffffff",
+                    "#ffffff"
+                ]
+            },
+            "gold": {
+                "role": "secondary",
+                "displayName": "Top Yellow",
+                "canonical": "#ffd400",
+                "tonalRamp": [
+                    "#332a00",
+                    "#665500",
+                    "#997f00",
+                    "#ccaa00",
+                    "#ffd400",
+                    "#ffe14c",
+                    "#ffee99",
+                    "#fff9d9"
+                ]
+            },
+            "pale": {
+                "role": "neutral",
+                "displayName": "Pale",
+                "canonical": "#dde2f7",
+                "tonalRamp": [
+                    "#2c2d31",
+                    "#585a63",
+                    "#858894",
+                    "#b1b5c6",
+                    "#dde2f7",
+                    "#e7ebf9",
+                    "#f1f3fc",
+                    "#fafbfe"
                 ]
             },
             "alert": {
                 "role": "secondary",
-                "displayName": "Alert",
-                "canonical": "#ff9c9c",
+                "displayName": "Red",
+                "canonical": "#b3122f",
                 "tonalRamp": [
-                    "#331f1f",
-                    "#663e3e",
-                    "#995e5e",
-                    "#cc7d7d",
-                    "#ff9c9c",
-                    "#ffbaba",
-                    "#ffd7d7",
-                    "#fff0f0"
+                    "#240409",
+                    "#480713",
+                    "#6b0b1c",
+                    "#8f0e26",
+                    "#b3122f",
+                    "#ca596d",
+                    "#e1a0ac",
+                    "#f4dbe0"
                 ]
             }
         },
         "typographyMeta": {
             "display": {
                 "displayName": "Display",
-                "purpose": "Page titles."
+                "purpose": "Page titles, on the band."
             },
             "figure": {
                 "displayName": "Figure",
-                "purpose": "Counts, averages and journal months."
+                "purpose": "The profile's average rating."
             },
             "headline": {
                 "displayName": "Headline",
                 "purpose": "Section headings."
             },
+            "score": {
+                "displayName": "Score",
+                "purpose": "Score blocks and days left."
+            },
             "title": {
                 "displayName": "Title",
-                "purpose": "Game titles under a sticker."
+                "purpose": "Names in cards and rows."
             },
             "body": {
                 "displayName": "Body",
@@ -178,41 +212,31 @@
             },
             "small": {
                 "displayName": "Small",
-                "purpose": "Small print, never under 15px."
+                "purpose": "Small print."
             }
         },
         "shadows": [
             {
                 "name": "sticker",
-                "value": "0 0 0 1px rgb(10 15 30 / 0.12), 0 1px 2px rgb(10 15 30 / 0.28), 0 8px 14px -8px rgb(10 15 30 / 0.4)",
-                "purpose": "Paper lying on the page."
+                "value": "0 1px 2px rgb(11 18 56 / 0.19), 0 8px 18px -10px rgb(11 18 56 / 0.4)",
+                "purpose": "A played sticker."
             },
             {
                 "name": "dialog",
-                "value": "0 30px 60px -24px rgb(0 0 0 / 0.8)",
-                "purpose": "Dialogs over their backdrop."
+                "value": "0 30px 60px -24px rgb(11 18 56 / 0.7)",
+                "purpose": "Dialogs."
             }
         ],
         "motion": [
             {
                 "name": "ease-out-expo",
                 "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-                "purpose": "Messages, score tick, trophy pop."
+                "purpose": "Messages, trophy pop."
             },
             {
                 "name": "ease-out-quint",
                 "value": "cubic-bezier(0.23, 1, 0.32, 1)",
-                "purpose": "Sticker hover and travel."
-            },
-            {
-                "name": "glue",
-                "value": "620ms cubic-bezier(0.5, 0, 0.2, 1)",
-                "purpose": "Pressing a saved sticker onto the page."
-            },
-            {
-                "name": "travel",
-                "value": "420ms",
-                "purpose": "View transition from a list to the game page."
+                "purpose": "Hover, travel and the lower third."
             }
         ],
         "breakpoints": [
@@ -241,117 +265,92 @@
             "refersTo": "button-primary",
             "description": "The one main action of a form or view.",
             "html": "<button class=\"ds-primary\">Guardar</button>",
-            "css": ".ds-primary{font-family:var(--font-sans,'Sofia Sans',sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:6px;font-weight:800;font-size:16px;cursor:pointer;border:2px solid #ffcf4a;background:#ffcf4a;color:#191a1d}.ds-primary:hover{background:#f6f7f9;border-color:#f6f7f9}.ds-primary:focus-visible{outline:3px solid #f6f7f9;outline-offset:3px}"
+            "css": ".ds-primary{font-family:'Hanken Grotesk',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:6px;font-weight:700;font-size:16px;cursor:pointer;border:0;background:#1b34e0;color:#fff}.ds-primary:hover{background:#1226a8}.ds-primary:focus-visible{outline:3px solid #1b34e0;outline-offset:3px}"
         },
         {
             "name": "Secondary Button",
             "kind": "button",
             "refersTo": "button-secondary",
             "description": "Any other action.",
-            "html": "<button class=\"ds-secondary\">Quitar de mi biblioteca</button>",
-            "css": ".ds-secondary{font-family:var(--font-sans,'Sofia Sans',sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:6px;font-weight:800;font-size:16px;cursor:pointer;border:2px solid #8d929c;background:transparent;color:#f6f7f9}.ds-secondary:hover{border-color:#f6f7f9}"
-        },
-        {
-            "name": "Destructive Button",
-            "kind": "button",
-            "refersTo": "button-destructive",
-            "description": "Only the confirming button of a destructive dialog.",
-            "html": "<button class=\"ds-destructive\">Quitar</button>",
-            "css": ".ds-destructive{font-family:var(--font-sans,'Sofia Sans',sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:6px;font-weight:800;font-size:16px;cursor:pointer;border:2px solid #c4212a;background:#c4212a;color:#fff}.ds-destructive:hover{border-color:#fff}"
+            "html": "<button class=\"ds-secondary\">Editar perfil</button>",
+            "css": ".ds-secondary{font-family:'Hanken Grotesk',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:6px;font-weight:700;font-size:16px;cursor:pointer;border:1.5px solid #6f7ab3;background:transparent;color:#0b1238}.ds-secondary:hover{border-color:#0b1238;background:rgb(11 18 56/.06)}.ds-secondary:focus-visible{outline:3px solid #1b34e0;outline-offset:3px}"
         },
         {
             "name": "Field",
             "kind": "input",
             "refersTo": "field",
-            "description": "Text, date and select fields.",
+            "description": "Text, search and date fields.",
             "html": "<input class=\"ds-field\" placeholder=\"Buscar por título\">",
-            "css": ".ds-field{font-family:var(--font-sans,'Sofia Sans',sans-serif);height:46px;padding:0 12px;border:2px solid #8d929c;border-radius:6px;background:transparent;color:#f6f7f9;font-size:16px}.ds-field:focus{outline:none;border-color:#ffcf4a;box-shadow:0 0 0 1px #ffcf4a}"
+            "css": ".ds-field{font-family:'Hanken Grotesk',sans-serif;height:48px;width:260px;padding:0 12px;border:1.5px solid #6f7ab3;border-radius:6px;background:#fff;color:#0b1238;font-size:16px}.ds-field:focus{border-color:#1b34e0;outline:3px solid #1b34e0;outline-offset:2px}"
         },
         {
             "name": "Sticker",
-            "kind": "custom",
+            "kind": "card",
             "refersTo": "sticker",
-            "description": "A played game: white paper, a small tilt and the score label.",
-            "html": "<span class=\"ds-sticker\"><span class=\"ds-cover\"></span><b>9</b></span>",
-            "css": ".ds-sticker{position:relative;display:block;width:150px;padding:7px;border-radius:7px;background:#fff;transform:rotate(-1.1deg);box-shadow:0 1px 2px rgb(10 15 30/.28),0 8px 14px -8px rgb(10 15 30/.4)}.ds-cover{display:block;aspect-ratio:264/374;border-radius:2px;background:#3d4047}.ds-sticker b{position:absolute;right:-9px;bottom:-9px;display:grid;place-items:center;width:42px;height:42px;border:4px solid #fff;border-radius:50%;background:#ffcf4a;color:#191a1d;font:italic 900 30px/1 'Sofia Sans Extra Condensed',sans-serif}"
+            "description": "A game as a player card, with its score in the corner.",
+            "html": "<div class=\"ds-sticker\"><i></i><p><b>Hollow Knight</b><span>PC, 2017</span></p><em>9</em></div>",
+            "css": ".ds-sticker{font-family:'Hanken Grotesk',sans-serif;display:grid;grid-template-columns:1fr 52px;width:200px;background:#fff;border-radius:6px;overflow:hidden;color:#0b1238;box-shadow:0 1px 2px rgb(11 18 56/.19),0 8px 18px -10px rgb(11 18 56/.4)}.ds-sticker i{grid-column:1/-1;margin:5px 5px 0;aspect-ratio:3/4;border-radius:3px;background:#dde2f7}.ds-sticker p{margin:0;padding:8px 8px 9px 11px}.ds-sticker b,.ds-sticker span{display:block}.ds-sticker span{font-size:14px;color:#4a5488}.ds-sticker em{font-family:Saira,sans-serif;font-weight:800;letter-spacing:-.03em;font-size:32px;line-height:1;display:grid;place-items:center;font-style:normal;background:#1b34e0;color:#fff}"
         },
         {
-            "name": "Empty Space",
+            "name": "Score",
             "kind": "custom",
-            "refersTo": "sticker",
-            "description": "A game you want: the space waiting for its sticker.",
-            "html": "<span class=\"ds-slot\"></span>",
-            "css": ".ds-slot{display:block;width:150px;aspect-ratio:278/388;border:2px dashed #8d929c;border-radius:7px}"
+            "refersTo": "score-ten",
+            "description": "The block of a 10, the only yellow one.",
+            "html": "<span class=\"ds-ten\">10</span>",
+            "css": ".ds-ten{font-family:Saira,sans-serif;font-weight:800;letter-spacing:-.03em;font-size:32px;line-height:1;display:grid;place-items:center;width:54px;height:76px;background:#ffd400;color:#0b1238}"
         },
         {
-            "name": "Tab",
+            "name": "Tabs",
             "kind": "nav",
-            "refersTo": "tab",
-            "description": "Library tabs, journal years, header links.",
-            "html": "<a class=\"ds-tab\" href=\"#\">Terminado 44</a>",
-            "css": ".ds-tab{font-family:var(--font-sans,'Sofia Sans',sans-serif);display:inline-flex;align-items:center;height:48px;border-bottom:4px solid #ffcf4a;color:#f6f7f9;font-weight:700;text-decoration:none}"
-        },
-        {
-            "name": "Section Heading",
-            "kind": "custom",
-            "refersTo": "section-heading",
-            "description": "A heading and the dashed line that leaves it.",
-            "html": "<h2 class=\"ds-heading\">Próximos estrenos</h2>",
-            "css": ".ds-heading{display:flex;align-items:center;gap:24px;margin:0;color:#f6f7f9;font:italic 900 48px/.95 'Sofia Sans Extra Condensed',sans-serif}.ds-heading::after{content:'';flex:1;border-top:2px dashed #8d929c}"
-        },
-        {
-            "name": "Flash Message",
-            "kind": "feedback",
-            "refersTo": "notice",
-            "description": "A slip of paper; errors are red.",
-            "html": "<p class=\"ds-flash\">Cambios guardados.</p>",
-            "css": ".ds-flash{font-family:var(--font-sans,'Sofia Sans',sans-serif);margin:0;padding:12px 16px;border-radius:6px;background:#fff;color:#191a1d;font-weight:700}"
+            "description": "Library statuses and journal years, on the band.",
+            "html": "<nav class=\"ds-tabs\"><a class=\"on\">Todos</a><a>Jugando</a></nav>",
+            "css": ".ds-tabs{font-family:'Hanken Grotesk',sans-serif;display:flex;gap:28px;padding:0 20px;background:#1b34e0;font-weight:600}.ds-tabs a{line-height:43px;border-bottom:5px solid transparent;color:#d5dbff}.ds-tabs .on{border-color:#ffd400;color:#fff}"
         }
     ],
     "narrative": {
-        "northStar": "The Sticker Album",
-        "overview": "Every game is a sticker on one plain sheet of graphite. Played games are glued, wanted ones are empty spaces, and the covers bring the colour.",
+        "northStar": "The Matchday Card",
+        "overview": "Every game is the card a football broadcast gives a player: the picture, the name in the lower third and one block with the score.",
         "keyCharacteristics": [
-            "One graphite ground; dashed lines instead of containers.",
-            "White-edged stickers with a fixed tilt and a round score label.",
-            "One yellow accent for scores, choices and the main action.",
-            "Black condensed italic headlines over Sofia Sans.",
-            "The journal is a reading list with enormous scores."
+            "A blue band opens every page and says the most about it.",
+            "White cards and rows on a pale ground.",
+            "The score, or the days left, is the biggest thing and always at the end.",
+            "Saira 800 for headings and numbers, Hanken Grotesk for text.",
+            "Yellow only for a 10 and the current section."
         ],
         "rules": [
             {
-                "name": "The One Ground Rule",
-                "body": "Never give a section, card or list its own background. Separate with space first and a dashed line second.",
+                "name": "The Band Rule",
+                "body": "`.band` redefines the tokens for blue; `.sheet` puts them back on every white surface.",
                 "section": "colors"
             },
             {
-                "name": "The One Accent Rule",
-                "body": "Statuses have no colours of their own; a word says the status and the sticker backs it up.",
+                "name": "The Yellow Rule",
+                "body": "Yellow is a 10 or the current section, nothing else.",
+                "section": "colors"
+            },
+            {
+                "name": "The Two Signals Rule",
+                "body": "Statuses have a shape and a word, never a colour of their own.",
                 "section": "colors"
             },
             {
                 "name": "The Sentence Case Rule",
                 "body": "No uppercase labels, no letter-spaced eyebrows.",
                 "section": "typography"
-            },
-            {
-                "name": "The Plain Join Rule",
-                "body": "Join small print with commas and full stops, not middle dots.",
-                "section": "typography"
             }
         ],
         "dos": [
-            "Do let covers be the only source of colour besides the accent.",
-            "Do say every state in words as well as with the sticker's look.",
-            "Do keep touch targets at 44px and the focus outline visible (3px ink).",
-            "Do use the tokens and `@/lib/ui` recipes; new hex values belong in `app.css`."
+            "Do make the score, or the days left, the biggest thing in its piece.",
+            "Do say every state with a shape and a word.",
+            "Do keep touch targets at 44px and the focus outline visible.",
+            "Do use the tokens and the `@/lib/ui` recipes."
         ],
         "donts": [
-            "Don't put content in panels or cards, raised or tinted.",
-            "Don't use solid lines as dividers, or dashed lines on something pressable that isn't an empty space.",
-            "Don't give statuses their own colours, or use red for anything but abandoned, errors and destructive actions.",
-            "Don't tilt anything that isn't a sticker.",
-            "Don't set body text in the headline face, or anything in uppercase."
+            "Don't use yellow for anything but a 10 or the current section.",
+            "Don't paint more blue areas under the band.",
+            "Don't tilt, resize or decorate stickers one by one.",
+            "Don't give statuses their own colours.",
+            "Don't add glows, gradients or blur."
         ]
     }
 }
