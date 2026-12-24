@@ -5,20 +5,20 @@ primary_target: 'resources/js/components/app-layout.tsx'
 related_targets: ['resources/js/pages']
 ---
 
-# App shell and signed-in surfaces
+# App shell and every page
 
-Scope: every Inertia page (journal, library, game page + library form, search, profile/stats, settings, onboarding) and the shared layout. Welcome gets minimal changes only. Mode: Operate. Equal use on phone and desktop. Code-led (no image generation).
+Scope: every Inertia page and the shared layout. Same routes, props and data as before; only the look, the components and the motion changed. Mode: Operate. Equal use on phone and desktop. Code-led, from mockups the owner chose ("Grafito" with dashed dividers).
 
 ## Direction contract
 
-THESIS: Your play history read as an arcade high-score table: ranked rows, ordinals, scores in big numerals, one ink per status. Refuses the category default of a cover grid on blue-grey slate with stat cards.
+THESIS: Your games as an album of stickers on one plain sheet. Refuses the dark dashboard of raised cards: no section has its own background.
 
-OWN-WORLD: Cabinet-ink ground (#110f18) with a raised layer, a marquee header strip edged by a gold rule. Full palette with jobs: gold = finished, score and primary action; cyan reserved only for "Jugando"; red = abandoned and errors; lilac = backlog. Anybody (wide, heavy) for display and every number; Hanken Grotesk for UI text. Halves written as fractions (3½). Abandoned rows are struck through and stamped, never just greyed. Each panel is owned by one figure or chart.
+OWN-WORLD: Graphite ground (#2b2d32), dashed lines, white-edged stickers with a small fixed tilt, one yellow accent (#ffcf4a), red only for abandoned and errors. Sofia Sans Extra Condensed black italic for headlines and scores, Sofia Sans for the rest.
 
-STORY: At a glance you see what you play now, what you finished this year and how you rated it; logging a game takes a few taps on a phone.
+STORY: You see what your friends play, what you finished and how you rated it; adding a game glues its sticker.
 
-FIRST VIEWPORT: Journal on desktop: marquee header with nav; left column "Journal 2026", year pills and three big figures (terminados, abandonados, nota media); right column month tables, rows = ordinal, cover, title + date/days, platform, score. Phone: header + bottom tab bar, figures in one row, rows collapse to cover + title + score.
+FIRST VIEWPORT: Landing: what each person is playing, as stickers under their name. Library: tabs, filters and the album. Journal: "Journal 2026", three figures, then months as a reading list with enormous scores.
 
-FORM: Arcade high-score table, #5 of my ordered list (shelf, magazine review page, videoclub, cartridge label, arcade high-score table, year planner, strategy guide). seed:8b7f9c0a7dbc12e4. Signature move: scores set as large tabular numerals in the status ink; the rating input shows the score ticking as you pick half stars; library tabs and status picker use an ink indicator that slides.
+FORM: Sticker album. seed: none (pinned by the owner after three rounds of mockups). Signature move: saving a game presses its sticker onto the page, and a sticker you press travels to its game page.
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FINISH: reviewed on phone (320, 390) and desktop (768, 1024, 1440) with invented data; DESIGN.md and its sidecar rewritten from the shipped code.
