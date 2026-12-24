@@ -114,10 +114,10 @@ function isCurrent(item: NavItem, url: string, onPhone: boolean): boolean {
     return prefixes.some((prefix) => path.startsWith(prefix));
 }
 
-// Desktop reaches these from the wordmark and the avatar.
-const PHONE_ONLY = ['home', 'profile'];
+// Desktop reaches it from the account key.
+const PHONE_ONLY = ['profile'];
 
-/** Desktop: plain words on the header's line, the current one underlined. */
+/** Desktop: words in the header, the current one underlined. */
 export function DesktopNav() {
     const { url } = usePage();
     const { t } = useTranslation();
@@ -130,10 +130,7 @@ export function DesktopNav() {
     }
 
     return (
-        <nav
-            aria-label={t('nav.main')}
-            className="hidden h-full items-stretch gap-[clamp(12px,2vw,28px)] md:flex"
-        >
+        <nav aria-label={t('nav.main')} className="flex gap-7 max-lg:hidden">
             {items.map((item) => {
                 const current = isCurrent(item, url, false);
 
@@ -143,10 +140,10 @@ export function DesktopNav() {
                         href={item.href}
                         aria-current={current ? 'page' : undefined}
                         className={cn(
-                            'flex items-center border-b-4 pt-1 font-bold whitespace-nowrap transition-colors duration-150',
+                            'flex min-h-18 items-center border-y-[5px] border-t-transparent font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-3',
                             current
-                                ? 'border-accent'
-                                : 'border-transparent hover:border-line',
+                                ? 'border-b-gold'
+                                : 'border-b-transparent text-ink-muted hover:text-ink',
                         )}
                     >
                         {item.label}
@@ -170,7 +167,7 @@ export function MobileTabBar() {
     return (
         <nav
             aria-label={t('nav.main')}
-            className="fixed inset-x-0 bottom-0 z-40 bg-ground pb-[env(safe-area-inset-bottom)] rule-t md:hidden"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] lg:hidden"
         >
             <ul className="mx-auto grid max-w-md grid-cols-5">
                 {items.map((item) => {
@@ -186,18 +183,13 @@ export function MobileTabBar() {
                                 href={item.href}
                                 aria-current={current ? 'page' : undefined}
                                 className={cn(
-                                    'flex h-16 flex-col items-center justify-center gap-1 text-xs select-none focus-visible:-outline-offset-3',
+                                    '-mt-px flex h-16 flex-col items-center justify-center gap-1 border-t-4 text-xs font-bold select-none focus-visible:-outline-offset-3',
                                     current
-                                        ? 'font-extrabold text-ink'
-                                        : 'font-bold text-ink-muted',
+                                        ? 'border-accent text-accent'
+                                        : 'border-transparent text-ink-muted',
                                 )}
                             >
-                                <item.icon
-                                    className={cn(
-                                        'size-6',
-                                        current && 'text-accent',
-                                    )}
-                                />
+                                <item.icon className="size-6" />
                                 {item.shortLabel}
                             </Link>
                         </li>
@@ -208,9 +200,11 @@ export function MobileTabBar() {
     );
 }
 
-/** Right side of the header: sign-in for guests, avatar + logout otherwise. */
+/** End of the header: sign-in for guests, avatar
+ * and logout otherwise. */
 export function AccountControls() {
-    const { auth, authProviders } = usePage().props;
+    const { url, props } = usePage();
+    const { auth, authProviders } = props;
     const { t } = useTranslation();
 
     if (auth.user === null) {
@@ -221,7 +215,11 @@ export function AccountControls() {
                     <a
                         key={provider}
                         href={providerRedirect(provider).url}
-                        className={buttonClass('primary', 'sm')}
+                        className={buttonClass(
+                            'primary',
+                            'sm',
+                            'max-[22.5rem]:px-2.5 max-[22.5rem]:text-sm',
+                        )}
                     >
                         {t('auth.login_with', {
                             provider: t(`providers.${provider}`),
@@ -233,27 +231,47 @@ export function AccountControls() {
     }
 
     const { user } = auth;
+    const path = url.split('?')[0];
+    const isCurrentProfile =
+        user.username !== null && path === profileShow(user.username).url;
+    const isCurrentSection = isCurrentProfile || path === settingsProfile().url;
     const handle = user.username !== null ? `@${user.username}` : user.name;
 
     return (
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 items-center justify-between gap-1">
             <Link
                 href={
                     user.username !== null
                         ? profileShow(user.username)
                         : settingsProfile()
                 }
-                className="flex min-h-11 items-center gap-2.5 font-bold decoration-2 hover:underline"
+                aria-current={
+                    isCurrentProfile ? 'page' : isCurrentSection || undefined
+                }
+                className={cn(
+                    'relative flex min-h-11 min-w-0 items-center gap-2 rounded-md bg-accent p-1.5 pr-3.5 font-bold text-on-accent transition-colors duration-150 hover:bg-accent-strong max-lg:pr-1.5',
+                    // Level with the underline of the sections beside it.
+                    isCurrentSection &&
+                        'after:absolute after:inset-x-0 after:-bottom-3.5 after:h-[5px] after:bg-gold max-lg:after:hidden',
+                )}
             >
-                <Avatar url={user.avatar_url} name={user.name} />
-                <span className="hidden max-w-[16ch] truncate md:inline">
+                <Avatar
+                    url={user.avatar_url}
+                    name={user.name}
+                    className="rounded-[3px]"
+                />
+                <span className="min-w-0 truncate max-lg:sr-only">
                     {handle}
                 </span>
             </Link>
             <Link
                 href={logout()}
                 as="button"
-                className={cn(iconButtonClass, 'max-md:hidden')}
+                className={cn(
+                    iconButtonClass,
+                    // Below lg it lives on your profile, once you have one.
+                    user.username !== null && 'max-lg:hidden',
+                )}
                 title={t('auth.logout')}
             >
                 <LogOutIcon className="size-[18px]" />

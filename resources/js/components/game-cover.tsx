@@ -18,10 +18,13 @@ const IGDB_SIZES = {
     hero: '720p',
 } as const;
 
-// IGDB's 264:374 portrait ratio.
-const FRAME = 'block w-full aspect-[264/374] rounded-[2px] bg-blank';
+// The ratio of nearly every IGDB cover. A square or wide one shows whole too,
+// with the frame's colour around it: covers are never cropped.
+const FRAME = 'block w-full aspect-3/4 bg-pale';
 
-/** The printed part of a sticker. Always used inside `Sticker` or a pack. */
+/**
+ * A game's cover, or its initial when there is none.
+ */
 export default function GameCover({
     imageId,
     name,
@@ -45,14 +48,14 @@ export default function GameCover({
                 <span
                     aria-hidden="true"
                     className={cn(
-                        'type-headline text-ink-muted',
+                        'type-headline text-accent',
                         resolution === 'small' ? 'text-3xl' : 'text-7xl',
                     )}
                 >
                     {name.trim().charAt(0).toUpperCase() || '?'}
                 </span>
                 {resolution !== 'small' && (
-                    <span className="mt-1 text-sm text-ink-muted">
+                    <span className="mt-1 text-sm text-accent">
                         {t('games.no_cover')}
                     </span>
                 )}
@@ -75,8 +78,8 @@ export default function GameCover({
             fetchPriority={priority ? 'high' : undefined}
             decoding="async"
             width={264}
-            height={374}
-            className={cn(FRAME, 'object-cover', className)}
+            height={352}
+            className={cn(FRAME, 'object-contain', className)}
         />
     );
 }

@@ -9,11 +9,16 @@ import {
 import ConfirmDialog from '@/components/confirm-dialog';
 import FlashMessages from '@/components/flash-messages';
 import { TrophyIcon } from '@/components/icons';
-import SectionHeading from '@/components/section-heading';
+import RatingInput from '@/components/rating-input';
 import Select from '@/components/select';
-import { StarRatingInput } from '@/components/star-rating';
 import { useTranslation } from '@/lib/i18n';
-import { buttonClass, errorClass, fieldClass, labelClass } from '@/lib/ui';
+import {
+    buttonClass,
+    errorClass,
+    fieldClass,
+    labelClass,
+    panelClass,
+} from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import type { GameStatus, LibraryEntry, PlatformOption } from '@/types/library';
 import {
@@ -30,7 +35,7 @@ interface LibraryEntryFormProps {
     entry: LibraryEntry | null;
     platforms: PlatformOption[];
     /** The entry was stored (added or updated). */
-    onSaved: () => void;
+    onSaved: (status: GameStatus) => void;
 }
 
 interface EntryFormData {
@@ -41,6 +46,8 @@ interface EntryFormData {
     started_on: string;
     finished_on: string;
 }
+
+const DATE_FIELDS = ['started_on', 'finished_on'] as const;
 
 function today(): string {
     // Local date, not UTC: "today" for the person filling the form.
@@ -88,6 +95,27 @@ export default function LibraryEntryForm({
 
     function submit(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
+        form.clearErrors();
+
+        // The form is `noValidate`, so errors read like the rest of the app.
+        // Only the browser knows a date is half typed (its value is empty):
+        // without this it would be saved as no date.
+        const { elements } = event.currentTarget;
+        const incomplete = DATE_FIELDS.filter((name) => {
+            const input = elements.namedItem(name);
+
+            return input instanceof HTMLInputElement && input.validity.badInput;
+        });
+
+        if (incomplete.length > 0) {
+            incomplete.forEach((name) =>
+                form.setError(name, t('library.incomplete_date')),
+            );
+            document.getElementById(incomplete[0])?.focus();
+
+            return;
+        }
+
         form.transform((data) => ({
             ...data,
             started_on: data.started_on || null,
@@ -98,7 +126,7 @@ export default function LibraryEntryForm({
             onSuccess: (page) => {
                 // "Already in your library" also comes back as a success.
                 if (page.flash.error === undefined) {
-                    onSaved();
+                    onSaved(form.data.status);
                 }
             },
         });
@@ -133,14 +161,18 @@ export default function LibraryEntryForm({
             >
                 {t('library.remove_confirm')}
             </ConfirmDialog>
-            <form onSubmit={submit} className="min-w-0 space-y-6">
-                <SectionHeading>{t('library.section_title')}</SectionHeading>
+            <form
+                onSubmit={submit}
+                noValidate
+                className={cn(panelClass, 'min-w-0 space-y-6')}
+            >
+                <h2 className="sr-only">{t('library.section_title')}</h2>
 
                 <fieldset>
                     <legend className={labelClass}>
                         {t('library.status_label')}
                     </legend>
-                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    <div className="mt-2 grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
                         {GAME_STATUSES.map((status) => (
                             <StatusOption
                                 key={status}
@@ -161,7 +193,7 @@ export default function LibraryEntryForm({
                             {t('library.rating_label')}
                         </span>
                         <div className="mt-2">
-                            <StarRatingInput
+                            <RatingInput
                                 value={form.data.rating}
                                 onChange={(rating) =>
                                     form.setData('rating', rating)
@@ -242,9 +274,13 @@ export default function LibraryEntryForm({
                                 aria-invalid={
                                     form.errors.started_on !== undefined
                                 }
+                                aria-describedby="started_on_error"
                                 className={fieldClass}
                             />
-                            <FieldError message={form.errors.started_on} />
+                            <FieldError
+                                id="started_on_error"
+                                message={form.errors.started_on}
+                            />
                         </div>
                     )}
                     {showFinishDate && (
@@ -269,9 +305,13 @@ export default function LibraryEntryForm({
                                 aria-invalid={
                                     form.errors.finished_on !== undefined
                                 }
+                                aria-describedby="finished_on_error"
                                 className={fieldClass}
                             />
-                            <FieldError message={form.errors.finished_on} />
+                            <FieldError
+                                id="finished_on_error"
+                                message={form.errors.finished_on}
+                            />
                         </div>
                     )}
                 </div>
@@ -304,11 +344,11 @@ export default function LibraryEntryForm({
     );
 }
 
-// Status and 100%: outlined keys that fill with the accent when chosen.
+// Status and 100%: outlined keys that fill with blue when chosen.
 const KEY_CLASS =
-    'flex min-h-12 cursor-pointer items-center gap-2.5 rounded-md border-2 px-3.5 font-bold transition-[background-color,border-color,color,transform] duration-150 ease-out select-none active:scale-[0.97] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink';
-const KEY_ON = 'border-accent bg-accent text-print';
-const KEY_OFF = 'border-line hover:border-ink';
+    'flex min-h-12 cursor-pointer items-center gap-2.5 rounded-md border-[1.5px] px-4 font-bold transition-[background-color,border-color,color,transform] duration-150 ease-out select-none active:scale-[0.97] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus';
+const KEY_ON = 'border-accent bg-accent text-on-accent';
+const KEY_OFF = 'border-edge hover:border-ink hover:bg-ink/6';
 
 interface StatusOptionProps {
     status: GameStatus;
@@ -393,10 +433,14 @@ function CompletedToggle({ checked, onChange }: CompletedToggleProps) {
     );
 }
 
-function FieldError({ message }: { message?: string }) {
+function FieldError({ id, message }: { id?: string; message?: string }) {
     if (message === undefined) {
         return null;
     }
 
-    return <p className={errorClass}>{message}</p>;
+    return (
+        <p id={id} role="alert" className={errorClass}>
+            {message}
+        </p>
+    );
 }

@@ -1,237 +1,116 @@
 /*
- * The sticker: a cover printed on white paper. Markup in
+ * The sticker: a player card. The cover on white paper, a lower third with the
+ * name, and the state always in its bottom right corner. Markup in
  * components/sticker.tsx, rules in DESIGN.md.
  */
 @layer components {
     .sticker {
-        --tilt: 0deg;
-        --edge: 7px;
-        position: relative;
-        display: block;
-        container-type: inline-size;
-        padding: var(--edge);
-        border-radius: 7px;
-        background-color: var(--color-paper);
-        transform: rotate(var(--tilt));
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 6px;
+        background-color: var(--color-panel);
         box-shadow:
-            0 0 0 1px rgb(10 15 30 / 0.12),
-            0 1px 2px rgb(10 15 30 / 0.28),
-            0 8px 14px -8px rgb(10 15 30 / 0.4);
-        transition: transform 220ms var(--ease-out-quint);
-    }
-
-    .sticker[data-size='sm'] {
-        --edge: 4px;
-        border-radius: 5px;
-    }
-
-    .sticker[data-size='lg'] {
-        --edge: 12px;
-        border-radius: 10px;
-    }
-
-    /* A game you don't have glued yet: the empty space in the album. */
-    .sticker[data-look='slot'] {
-        background-color: transparent;
-        box-shadow: none;
-        outline: 2px dashed var(--color-line);
-        outline-offset: -2px;
-    }
-
-    .sticker[data-look='slot'] .sticker-cover {
-        opacity: 0.42;
-        filter: grayscale(0.7);
+            0 1px 2px rgb(11 18 56 / 0.19),
+            0 8px 18px -10px rgb(11 18 56 / 0.4);
         transition:
-            opacity 200ms ease,
-            filter 200ms ease;
+            transform 180ms var(--ease-out-quint),
+            box-shadow 180ms var(--ease-out-quint);
+    }
+
+    .sticker-frame {
+        display: block;
+        padding: 5px 5px 0;
+    }
+
+    .sticker-cover {
+        border-radius: 3px;
+        transition:
+            opacity 180ms ease,
+            filter 180ms ease;
+    }
+
+    .sticker-third {
+        display: flex;
+        flex: 1;
+        align-items: stretch;
+        min-height: 3.75rem;
+    }
+
+    .sticker-text {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 8px 9px 11px;
+    }
+
+    .sticker[data-size='lg'] .sticker-frame {
+        padding: 8px 8px 0;
+    }
+
+    .sticker[data-size='lg'] .sticker-frame:last-child {
+        padding-bottom: 8px;
+    }
+
+    .sticker[data-size='lg'] .sticker-text {
+        padding-right: 4px;
+    }
+
+    .sticker[data-size='lg'] .sticker-third {
+        min-height: 5.5rem;
     }
 
     .sticker[data-look='abandoned'] .sticker-cover {
-        filter: grayscale(1) contrast(0.85);
+        filter: grayscale(1);
     }
 
-    .sticker-stamp {
-        position: absolute;
-        inset-inline: var(--edge);
-        top: 44%;
-        z-index: 1;
-        padding: 5px 2px;
-        background-color: var(--color-stamp);
-        color: #fff;
-        /* Narrow stickers (the journal on a phone) shrink it to fit. */
-        font-size: clamp(0.72rem, 13cqi, 0.95rem);
-        font-weight: 700;
-        line-height: 1.3;
-        text-align: center;
+    /* Not played yet: no white card, only its outline and a faint cover. */
+    .sticker[data-look='pending'] {
+        outline: 2px dashed #6f7ab3;
+        outline-offset: -2px;
+        background-color: #eef1fd;
+        box-shadow: none;
     }
 
-    .sticker[data-size='sm'] .sticker-stamp {
-        font-size: 0.75rem;
-        padding-block: 2px;
-    }
-
-    .sticker[data-size='lg'] .sticker-stamp {
-        font-size: 1.25rem;
-        padding-block: 9px;
-    }
-
-    .sticker-score {
-        position: absolute;
-        right: -9px;
-        bottom: -9px;
-        z-index: 2;
-        display: grid;
-        place-items: center;
-        min-width: 50px;
-        height: 50px;
-        padding-right: 3px;
-        border: 4px solid var(--color-paper);
-        border-radius: 50%;
-        background-color: var(--color-accent);
-        color: var(--color-print);
-        font-family: var(--font-headline);
-        font-size: 1.9rem;
-        font-style: italic;
-        font-weight: 900;
-        line-height: 1;
-    }
-
-    .sticker[data-look='abandoned'] .sticker-score {
-        background-color: var(--color-print);
-        color: #fff;
-    }
-
-    .sticker[data-size='lg'] .sticker-score {
-        right: -18px;
-        bottom: -18px;
-        min-width: 92px;
-        height: 92px;
-        padding-right: 6px;
-        border-width: 6px;
-        font-size: 4rem;
-    }
-
-    @media (max-width: 40rem) {
-        .sticker[data-size='lg'] .sticker-score {
-            min-width: 72px;
-            height: 72px;
-            font-size: 3rem;
-        }
-    }
-
-    /* 100%: a foil sticker. The shine follows the pointer (--fx, --fy). */
-    .sticker[data-foil]::after {
-        content: '';
-        position: absolute;
-        inset: var(--edge);
-        border-radius: 2px;
-        pointer-events: none;
-        mix-blend-mode: color-dodge;
-        opacity: 0.36;
-        background: repeating-linear-gradient(
-            115deg,
-            #f36 0 6%,
-            #fd3 9%,
-            #3fa 14%,
-            #3cf 19%,
-            #a4f 24%,
-            #f36 28%
-        );
-        background-size: 260% 260%;
-        background-position: var(--fx, 30%) var(--fy, 20%);
-        transition: opacity 200ms ease;
-    }
-
-    /* A game that isn't out yet: a sealed pack with crimped edges. */
-    .pack {
-        position: relative;
-        display: block;
-        padding-block: 20px;
-        background: linear-gradient(
-            90deg,
-            #c9d6dc,
-            #fff 18%,
-            #dce6ea 40%,
-            #fff 62%,
-            #b8c7ce
-        );
-        mask:
-            conic-gradient(
-                    from 135deg at top,
-                    #0000,
-                    #000 1deg 89deg,
-                    #0000 90deg
-                )
-                50% 0 / 10px 51% repeat-x,
-            conic-gradient(
-                    from -45deg at bottom,
-                    #0000,
-                    #000 1deg 89deg,
-                    #0000 90deg
-                )
-                50% 100% / 10px 51% repeat-x;
-        transition: transform 220ms var(--ease-out-quint);
-    }
-
-    .pack-band {
-        position: absolute;
-        inset-inline: 0;
-        bottom: 34px;
-        padding: 7px 4px;
-        background-color: var(--color-print);
-        color: #fff;
-        font-family: var(--font-headline);
-        font-size: 1.5rem;
-        font-style: italic;
-        font-weight: 900;
-        line-height: 1;
-        text-align: center;
+    .sticker[data-look='pending'] .sticker-cover {
+        filter: grayscale(0.85);
+        opacity: 0.6;
     }
 
     @media (hover: hover) {
-        .group:hover .sticker:not([data-look='slot'], [data-size='lg']) {
-            transform: rotate(calc(var(--tilt) * -1)) translateY(-8px);
-        }
-
-        .group:hover .sticker[data-size='sm']:not([data-look='slot']) {
-            transform: rotate(calc(var(--tilt) * -1)) translateY(-4px);
-        }
-
-        .group:hover .sticker[data-look='slot'] .sticker-cover {
-            opacity: 0.8;
+        .group:hover .sticker[data-look='pending'] .sticker-cover {
             filter: none;
-        }
-
-        .group:hover .sticker[data-foil]::after,
-        .sticker[data-foil]:hover::after {
-            opacity: 0.65;
-        }
-
-        .group:hover .pack {
-            transform: translateY(-6px);
+            opacity: 1;
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .group:hover .sticker[data-look][data-size] {
-            transform: rotate(var(--tilt));
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .group:hover .sticker {
+            transform: translateY(-4px);
         }
 
-        .group:hover .pack {
-            transform: none;
+        .group:hover .sticker:not([data-look='pending']) {
+            box-shadow:
+                0 1px 2px rgb(11 18 56 / 0.19),
+                0 16px 24px -12px rgb(11 18 56 / 0.55);
         }
+    }
+
+    /* Pressing answers on touch screens too. */
+    .group:active .sticker {
+        transform: scale(0.98);
     }
 }
 
 /* The sticker you press travels to the game page (lib/sticker-motion.ts). */
 ::view-transition-group(sticker) {
-    animation-duration: 420ms;
+    animation-duration: 380ms;
     animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-    animation-duration: 220ms;
+    animation-duration: 200ms;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -44,14 +44,12 @@ function Bar({ item, max }: { item: BarItem; max: number }) {
                 <span className="min-w-0 truncate decoration-2 underline-offset-4 group-hover:underline">
                     {item.label}
                 </span>
-                <span aria-hidden="true" className="tabular-nums">
-                    {item.count}
-                </span>
+                <span aria-hidden="true">{item.count}</span>
                 <span className="sr-only">{item.countLabel}</span>
             </span>
             <span
                 aria-hidden="true"
-                className="mt-1.5 block h-3 origin-left rounded-[3px] bg-accent"
+                className="mt-1.5 block h-3 rounded-[2px] bg-accent"
                 style={{ width: `${(item.count / max) * 100}%` }}
             />
         </>

@@ -1,20 +1,22 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import AbandonedStamp from '@/components/abandoned-stamp';
 import AppLayout from '@/components/app-layout';
-import CompletedBadge from '@/components/completed-badge';
 import Figure from '@/components/figure';
+import GameCover from '@/components/game-cover';
 import { SearchIcon } from '@/components/icons';
 import Score, { formatAverage } from '@/components/score';
 import SectionHeading from '@/components/section-heading';
 import Select from '@/components/select';
-import Sticker from '@/components/sticker';
 import { useTranslation } from '@/lib/i18n';
+import { shortPlatform } from '@/lib/platform';
 import { carrySticker } from '@/lib/sticker-motion';
 import {
     buttonClass,
     emptyClass,
     formatDate,
     pageTitleClass,
+    rowClass,
+    rowCoverClass,
+    sectionTitleClass,
     tabClass,
 } from '@/lib/ui';
 import { cn } from '@/lib/utils';
@@ -118,8 +120,8 @@ export default function Journal({
     const journalRoute = (options: RouteQueryOptions) =>
         isOwn ? index(options) : journalOf(owner.username, options);
 
-    // Filters apply within the selected year; switching year (the pills
-    // below) drops the platform, which may not exist in the other year.
+    // Filters apply within the selected year; switching year (the tabs
+    // above) drops the platform, which may not exist in the other year.
     function applyFilters(next: Partial<JournalFilters>): void {
         router.get(journalRoute({}).url, query(year, { ...filters, ...next }), {
             preserveScroll: true,
@@ -130,7 +132,14 @@ export default function Journal({
 
     if (years.length === 0) {
         return (
-            <AppLayout>
+            <AppLayout
+                band={
+                    <h1 className={pageTitleClass}>
+                        {t('journal.nav')}
+                        {!isOwn && ` ${handle}`}
+                    </h1>
+                }
+            >
                 <Head title={isOwn ? title : `${title} · ${handle}`} />
                 <JournalEmpty owner={isOwn ? null : handle} />
                 <NowPlaying entries={playing} className="mt-section" />
@@ -139,80 +148,78 @@ export default function Journal({
     }
 
     return (
-        <AppLayout>
-            <Head title={isOwn ? title : `${title} · ${handle}`} />
-            <div className="flex flex-wrap items-end justify-between gap-x-15 gap-y-6">
-                <div>
+        <AppLayout
+            bandClassName="pb-0"
+            band={
+                <>
                     {!isOwn && (
                         <Link
                             href={profileOf(owner.username)}
-                            className="mb-2 inline-flex min-h-11 items-center font-bold text-accent decoration-2 underline-offset-4 hover:underline"
+                            className="inline-flex min-h-11 items-center font-bold hover:underline"
                         >
                             {handle}
                         </Link>
                     )}
-                    <h1 className={pageTitleClass}>{title}</h1>
-                </div>
-                <dl className="flex gap-[clamp(22px,5vw,60px)]">
-                    <Figure
-                        label={t('journal.figures.finished')}
-                        value={summary.finished}
-                    />
-                    <Figure
-                        label={t('journal.figures.abandoned')}
-                        value={summary.abandoned}
-                    />
-                    <Figure
-                        label={t('journal.figures.average')}
-                        value={
-                            summary.average_rating === null
-                                ? '–'
-                                : formatAverage(summary.average_rating)
-                        }
-                    />
-                </dl>
-            </div>
+                    <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+                        <h1 className={pageTitleClass}>{title}</h1>
+                        <dl className="flex flex-wrap gap-x-7 gap-y-1">
+                            <Figure
+                                label={t('journal.figures.finished')}
+                                value={summary.finished}
+                            />
+                            <Figure
+                                label={t('journal.figures.abandoned')}
+                                value={summary.abandoned}
+                            />
+                            <Figure
+                                label={t('journal.figures.average')}
+                                value={
+                                    summary.average_rating === null
+                                        ? '–'
+                                        : formatAverage(summary.average_rating)
+                                }
+                            />
+                        </dl>
+                    </div>
+                    <nav
+                        aria-label={t('journal.year_label')}
+                        className="mt-4 flex max-w-full [scrollbar-width:none] gap-7 overflow-x-auto"
+                    >
+                        {years.map((option) => (
+                            <Link
+                                key={option.year}
+                                href={journalRoute({
+                                    query: query(option.year, {
+                                        platform: null,
+                                        abandoned: filters.abandoned,
+                                    }),
+                                })}
+                                aria-current={
+                                    option.year === year ? 'page' : undefined
+                                }
+                                preserveScroll
+                                className={tabClass(option.year === year)}
+                            >
+                                {option.year}
+                                <span className="type-headline">
+                                    {option.count}
+                                </span>
+                            </Link>
+                        ))}
+                    </nav>
+                </>
+            }
+        >
+            <Head title={isOwn ? title : `${title} · ${handle}`} />
+            <Filters
+                platforms={platforms}
+                filters={filters}
+                onChange={applyFilters}
+            />
 
-            <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4">
-                <nav
-                    aria-label={t('journal.year_label')}
-                    className="flex max-w-full [scrollbar-width:none] gap-5.5 overflow-x-auto"
-                >
-                    {years.map((option) => (
-                        <Link
-                            key={option.year}
-                            href={journalRoute({
-                                query: query(option.year, {
-                                    platform: null,
-                                    abandoned: filters.abandoned,
-                                }),
-                            })}
-                            aria-current={
-                                option.year === year ? 'page' : undefined
-                            }
-                            preserveScroll
-                            className={tabClass(
-                                option.year === year,
-                                'text-lg tabular-nums',
-                            )}
-                        >
-                            {option.year}
-                            <span className="text-base font-medium">
-                                {option.count}
-                            </span>
-                        </Link>
-                    ))}
-                </nav>
-                <Filters
-                    platforms={platforms}
-                    filters={filters}
-                    onChange={applyFilters}
-                />
-            </div>
+            <NowPlaying entries={playing} className="mt-8" />
 
-            <NowPlaying entries={playing} className="mt-section" />
-
-            <div className="mt-section">
+            <div className="mt-8 space-y-9">
                 {months.length === 0 ? (
                     <p className={emptyClass}>{t('journal.empty', { year })}</p>
                 ) : (
@@ -239,10 +246,11 @@ function Filters({ platforms, filters, onChange }: FiltersProps) {
     const { t } = useTranslation();
 
     return (
-        <div className="flex min-w-0 flex-1 items-center gap-x-6 gap-y-3 max-sm:basis-full">
+        <div className="flex min-w-0 items-center gap-x-6 gap-y-3 max-sm:basis-full max-sm:flex-wrap">
             {platforms.length > 0 && (
-                <label className="flex min-w-0 items-center gap-3 font-bold max-sm:flex-1">
-                    <span className="max-sm:sr-only">
+                <label className="min-w-0 max-sm:basis-full">
+                    {/* The select's own "Plataforma: todas" says it. */}
+                    <span className="sr-only">
                         {t('journal.platform_label')}
                     </span>
                     <Select
@@ -255,7 +263,7 @@ function Filters({ platforms, filters, onChange }: FiltersProps) {
                                         : Number(event.target.value),
                             })
                         }
-                        wrapperClassName="min-w-0 max-sm:flex-1"
+                        wrapperClassName="min-w-0"
                         className="mt-0"
                     >
                         <option value="">{t('journal.any_platform')}</option>
@@ -287,7 +295,7 @@ function Filters({ platforms, filters, onChange }: FiltersProps) {
     );
 }
 
-/** A month of the year: its name on the left, its games as a reading list. */
+/** A month of the year: its name at the side, and a row per game. */
 function MonthRow({
     month,
     ranks,
@@ -296,16 +304,24 @@ function MonthRow({
     ranks: Map<number, number>;
 }) {
     const { tc } = useTranslation();
+    const headingId = `month-${month.month}`;
 
     return (
-        <section className="grid gap-x-6 gap-y-5 py-9 rule-t last:pb-0 lg:grid-cols-[300px_1fr]">
-            <h2 className="self-start type-headline text-[clamp(3rem,6vw,5rem)] first-letter:uppercase lg:sticky lg:top-6">
-                {monthName(month.month)}
-                <span className="mt-2 block font-sans text-base font-medium tracking-normal text-ink-muted not-italic">
+        <section
+            aria-labelledby={headingId}
+            className="grid gap-x-8 gap-y-3 lg:grid-cols-[12rem_minmax(0,1fr)]"
+        >
+            <div className="flex items-baseline justify-between gap-4 self-start lg:sticky lg:top-6 lg:block">
+                <h2 id={headingId} className={sectionTitleClass}>
+                    <span className="block first-letter:uppercase">
+                        {monthName(month.month)}
+                    </span>
+                </h2>
+                <p className="text-ink-muted lg:mt-1.5">
                     {tc('journal.month_count', month.entries.length)}
-                </span>
-            </h2>
-            <ol className="grid gap-6.5">
+                </p>
+            </div>
+            <ol className="grid min-w-0 gap-2.5">
                 {month.entries.map((entry) => (
                     <JournalLine
                         key={entry.id}
@@ -346,8 +362,6 @@ function JournalLine({
                   'journal.took_days',
                   daysBetween(entry.started_on, entry.finished_on),
               );
-    // The scoreless sticker: the line prints the rating (or the stamp).
-    const glued = { ...entry, rating: null };
 
     return (
         <li>
@@ -355,35 +369,47 @@ function JournalLine({
                 href={show(entry.game.slug)}
                 viewTransition
                 onClick={carrySticker}
-                className="group grid grid-cols-[88px_1fr_auto] items-center gap-3.5 focus-visible:outline-offset-8 sm:grid-cols-[clamp(96px,14vw,150px)_1fr_auto] sm:gap-[clamp(16px,3vw,36px)]"
+                className={cn(rowClass, 'group focus-visible:outline-offset-2')}
             >
                 <span
                     aria-hidden="true"
-                    className={cn(abandoned && 'max-sm:row-span-2')}
+                    className={cn(rowCoverClass, 'w-15 md:w-19')}
                 >
-                    <Sticker game={entry.game} entry={glued} />
+                    <GameCover
+                        imageId={entry.game.cover_image_id}
+                        name={entry.game.name}
+                        className="rounded-[3px]"
+                    />
                 </span>
-                <span className="grid min-w-0 gap-1 leading-snug">
-                    <span className="type-headline text-[clamp(1.7rem,3.6vw,2.9rem)] text-balance wrap-anywhere decoration-3 underline-offset-5 group-hover:underline">
+                <span className="flex min-w-0 flex-1 flex-col justify-center px-3.5 py-2 md:px-6">
+                    <span className="line-clamp-2 type-headline text-xl leading-[1.1] wrap-anywhere group-hover:underline md:text-[1.75rem]">
                         {entry.game.name}
                     </span>
-                    <span className="block text-[15px] text-ink-muted first-letter:uppercase">
+                    <span className="mt-1.5 block text-sm leading-snug text-ink-muted md:text-base">
+                        {/* A finished game's place in the year comes first. */}
                         {rank !== null && `${rank}.º, `}
-                        {[when, took].filter(Boolean).join(', ')}
-                        {entry.platform && `. ${entry.platform}`}
+                        <span
+                            className={cn(
+                                rank === null &&
+                                    'inline-block first-letter:uppercase',
+                            )}
+                        >
+                            {[
+                                when,
+                                took,
+                                entry.platform && shortPlatform(entry.platform),
+                            ]
+                                .filter(Boolean)
+                                .join(', ')}
+                        </span>
                     </span>
-                    {entry.completed && (
-                        <CompletedBadge className="text-[15px]" />
-                    )}
                 </span>
-                {abandoned ? (
-                    <AbandonedStamp className="max-sm:col-start-2 max-sm:justify-self-start" />
-                ) : (
-                    <Score
-                        rating={entry.rating}
-                        className="pr-1.5 text-right text-[clamp(4rem,9vw,7.5rem)] leading-[0.8]"
-                    />
-                )}
+                <Score
+                    status={entry.status}
+                    rating={entry.rating}
+                    completed={entry.completed}
+                    className="w-16 text-4xl md:w-28 md:text-6xl"
+                />
             </Link>
         </li>
     );
@@ -407,36 +433,42 @@ function NowPlaying({
             <SectionHeading id="now-playing">
                 {t('journal.now_playing')}
             </SectionHeading>
-            <ul className="mt-5 flex flex-wrap gap-x-8 gap-y-3.5">
+            <ul className="mt-3 grid gap-2.5 sm:grid-cols-2 sm:gap-3.5 xl:grid-cols-4">
                 {entries.map((entry) =>
                     entry.game === undefined ? null : (
-                        <li key={entry.id} className="max-w-full">
+                        <li key={entry.id} className="min-w-0">
                             <Link
                                 href={show(entry.game.slug)}
                                 viewTransition
                                 onClick={carrySticker}
-                                className="group flex items-center gap-3.5"
+                                className={cn(rowClass, 'group h-full')}
                             >
                                 <span
                                     aria-hidden="true"
-                                    className="w-16 shrink-0"
+                                    className={cn(rowCoverClass, 'w-13')}
                                 >
-                                    <Sticker
-                                        game={entry.game}
-                                        entry={entry}
-                                        size="sm"
+                                    <GameCover
+                                        imageId={entry.game.cover_image_id}
+                                        name={entry.game.name}
+                                        resolution="small"
+                                        className="rounded-[3px]"
                                     />
                                 </span>
-                                <span className="min-w-0 leading-snug">
-                                    <span className="line-clamp-2 font-bold decoration-2 underline-offset-4 group-hover:underline">
+                                <span className="flex min-w-0 flex-1 flex-col justify-center px-3 py-1.5 leading-snug">
+                                    <span className="line-clamp-2 text-[15px] leading-[1.2] font-bold group-hover:underline">
                                         {entry.game.name}
                                     </span>
                                     {entry.platform && (
-                                        <span className="block text-[15px] text-ink-muted">
-                                            {entry.platform}
+                                        <span className="mt-0.5 block text-sm text-ink-muted">
+                                            {shortPlatform(entry.platform)}
                                         </span>
                                     )}
                                 </span>
+                                <Score
+                                    status={entry.status}
+                                    rating={entry.rating}
+                                    completed={entry.completed}
+                                />
                             </Link>
                         </li>
                     ),
@@ -451,27 +483,21 @@ function JournalEmpty({ owner }: { owner: string | null }) {
     const { t } = useTranslation();
 
     return (
-        <section>
-            <h1 className={pageTitleClass}>
-                {t('journal.nav')}
-                {owner !== null && ` ${owner}`}
-            </h1>
-            <div className={cn(emptyClass, 'mt-8')}>
-                <p className="max-w-md">
-                    {owner === null
-                        ? t('journal.empty_all')
-                        : t('journal.empty_all_of', { name: owner })}
-                </p>
-                {owner === null && (
-                    <Link
-                        href={search()}
-                        className={buttonClass('primary', 'md', 'mt-6')}
-                    >
-                        <SearchIcon className="size-5" />
-                        {t('games.search.nav')}
-                    </Link>
-                )}
-            </div>
-        </section>
+        <div className={emptyClass}>
+            <p className="max-w-md">
+                {owner === null
+                    ? t('journal.empty_all')
+                    : t('journal.empty_all_of', { name: owner })}
+            </p>
+            {owner === null && (
+                <Link
+                    href={search()}
+                    className={buttonClass('primary', 'md', 'mt-6')}
+                >
+                    <SearchIcon className="size-5" />
+                    {t('games.search.nav')}
+                </Link>
+            )}
+        </div>
     );
 }

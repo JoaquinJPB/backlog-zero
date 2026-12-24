@@ -4,7 +4,6 @@ import Avatar from '@/components/avatar';
 import BarList from '@/components/bar-list';
 import type { BarItem } from '@/components/bar-list';
 import FavoriteGames from '@/components/favorite-games';
-import Figure from '@/components/figure';
 import {
     JournalIcon,
     LibraryIcon,
@@ -19,9 +18,15 @@ import type { Pagination } from '@/components/pagination-nav';
 import RatingHistogram from '@/components/rating-histogram';
 import { formatAverage } from '@/components/score';
 import SectionHeading from '@/components/section-heading';
-import { StarRatingDisplay } from '@/components/star-rating';
 import { useTranslation } from '@/lib/i18n';
-import { albumClass, buttonClass, emptyClass, pageTitleClass } from '@/lib/ui';
+import {
+    buttonClass,
+    emptyClass,
+    gridClass,
+    pageTitleClass,
+    sectionTitleClass,
+    panelClass,
+} from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { logout } from '@/routes';
 import { index as friendsIndex } from '@/routes/friends';
@@ -50,9 +55,9 @@ interface ProfileStats {
         completed: number;
     };
     current_year: number;
-    /** 1-10 scale (half stars), one decimal. */
+    /** 1-10 scale, one decimal. */
     average_rating: number | null;
-    /** Ten counts: index 0 is rating 1 (half a star), index 9 is rating 10. */
+    /** Ten counts: index 0 is rating 1, index 9 is rating 10. */
     rating_histogram: number[];
     finished_per_year: { year: number; count: number }[];
     completed_platforms: {
@@ -102,15 +107,24 @@ export default function ProfilePage({
             : journalOf(profile.username, { query: { year } });
 
     return (
-        <AppLayout>
+        <AppLayout
+            band={
+                <>
+                    <ProfileHeader profile={profile} isOwn={isOwn} />
+                    <FavoriteGames games={favorites} />
+                </>
+            }
+        >
             <Head title={`${profile.name} (@${profile.username})`} />
 
             <div className="space-y-section">
-                <ProfileHeader profile={profile} isOwn={isOwn} />
-                <FavoriteGames games={favorites} />
-                <Counts stats={stats} />
-
-                <div className="grid gap-x-14 gap-y-section md:grid-cols-2">
+                {/* The collection's record: the scores beside the counts. */}
+                <div
+                    className={cn(
+                        panelClass,
+                        'grid gap-x-14 gap-y-9 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]',
+                    )}
+                >
                     <Ratings
                         histogram={stats.rating_histogram}
                         average={stats.average_rating}
@@ -118,6 +132,10 @@ export default function ProfilePage({
                         // column counts.
                         libraryHref={(rating) => libraryRoute({ rating })}
                     />
+                    <Counts stats={stats} />
+                </div>
+
+                <div className="grid gap-x-12 gap-y-9 md:grid-cols-2 xl:grid-cols-3">
                     <Ranking
                         title={t('profile.per_year_title')}
                         items={stats.finished_per_year.map((row) => ({
@@ -154,7 +172,7 @@ export default function ProfilePage({
                             {t('profile.games_empty')}
                         </p>
                     ) : (
-                        <ul className={cn(albumClass, 'mt-8')}>
+                        <ul className={cn(gridClass, 'mt-4')}>
                             {games.map((entry) => (
                                 <LibrarySticker
                                     key={entry.id}
@@ -186,11 +204,11 @@ function ProfileHeader({
                 <Avatar
                     url={profile.avatar_url}
                     name={profile.name}
-                    className="size-24 border-[6px] border-paper text-[2.6rem]"
+                    className="size-20 rounded-md text-4xl md:size-24"
                 />
                 <div className="min-w-0 flex-1 basis-52">
                     <h1 className={pageTitleClass}>{profile.name}</h1>
-                    <p className="mt-2 text-lg text-ink-muted">
+                    <p className="mt-1.5 text-lg text-ink-muted">
                         @{profile.username}
                     </p>
                 </div>
@@ -204,13 +222,13 @@ function ProfileHeader({
                                 <SettingsIcon className="size-5" />
                                 {t('profile.edit')}
                             </Link>
-                            {/* On phones these two are not in the tab bar. */}
+                            {/* Below lg these two are not in the tab bar. */}
                             <Link
                                 href={friendsIndex()}
                                 className={buttonClass(
                                     'secondary',
                                     'md',
-                                    'md:hidden',
+                                    'lg:hidden',
                                 )}
                             >
                                 <UsersIcon className="size-5" />
@@ -222,7 +240,7 @@ function ProfileHeader({
                                 className={buttonClass(
                                     'ghost',
                                     'md',
-                                    'px-2 md:hidden',
+                                    'px-2 lg:hidden',
                                 )}
                             >
                                 <LogOutIcon className="size-5" />
@@ -250,7 +268,7 @@ function ProfileHeader({
                 </div>
             </div>
             {isOwn && (
-                <p className="mt-5 text-ink-muted">
+                <p className="mt-4 text-ink-muted">
                     {t('profile.visible_note')}
                 </p>
             )}
@@ -276,9 +294,15 @@ function Counts({ stats }: { stats: ProfileStats }) {
     ];
 
     return (
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-7 pt-section rule-t sm:grid-cols-3 lg:flex lg:justify-between">
+        <dl className="self-end">
             {cells.map((cell) => (
-                <Figure key={cell.label} {...cell} />
+                <div
+                    key={cell.label}
+                    className="flex items-baseline justify-between gap-4 py-2 rule-t"
+                >
+                    <dt>{cell.label}</dt>
+                    <dd className="type-headline text-3xl">{cell.value}</dd>
+                </div>
             ))}
         </dl>
     );
@@ -297,27 +321,23 @@ function Ratings({
     const rated = histogram.reduce((sum, count) => sum + count, 0);
 
     return (
-        <section>
-            <SectionHeading>{t('profile.ratings_title')}</SectionHeading>
+        <section className="min-w-0">
+            <h2 className={sectionTitleClass}>{t('profile.ratings_title')}</h2>
             {average === null ? (
                 <p className="mt-4 text-ink-muted">{t('profile.no_ratings')}</p>
             ) : (
                 <>
-                    <div className="mt-5 flex items-center gap-4.5">
-                        <span className="type-headline text-[5.5rem] leading-[0.8] text-accent">
+                    <p className="mt-4 flex items-end gap-4">
+                        <span className="type-headline text-8xl leading-[0.8] text-accent">
                             {formatAverage(average)}
                         </span>
-                        <span className="grid gap-1.5">
-                            <StarRatingDisplay
-                                rating={Math.round(average)}
-                                starClassName="size-6"
-                            />
-                            <span className="text-ink-muted">
-                                {t('profile.average_rating')},{' '}
+                        <span className="leading-snug text-ink-muted">
+                            {t('profile.average_rating')}
+                            <span className="block">
                                 {tc('profile.rated_count', rated)}
                             </span>
                         </span>
-                    </div>
+                    </p>
                     <RatingHistogram
                         histogram={histogram}
                         libraryHref={libraryHref}
@@ -332,14 +352,17 @@ function Ranking({ title, items }: { title: string; items: BarItem[] }) {
     const { t } = useTranslation();
 
     return (
-        <section>
-            <SectionHeading>{title}</SectionHeading>
+        // Subgrid: a heading that wraps doesn't push its bars out of line.
+        <section className="row-span-2 grid grid-rows-subgrid gap-y-0">
+            <SectionHeading className="self-end">{title}</SectionHeading>
             {items.length === 0 ? (
                 <p className="mt-4 text-ink-muted">
                     {t('profile.nothing_yet')}
                 </p>
             ) : (
-                <BarList items={items} />
+                <div>
+                    <BarList items={items} />
+                </div>
             )}
         </section>
     );
@@ -395,16 +418,16 @@ function Completed({
     const { t, tc } = useTranslation();
 
     return (
-        <section>
+        <section className={panelClass}>
             <SectionHeading>{t('profile.completed_title')}</SectionHeading>
             {count === 0 ? (
                 <p className="mt-4 text-ink-muted">
                     {tc('profile.completed_count', 0)}
                 </p>
             ) : (
-                <div className="mt-5 grid items-center gap-x-14 gap-y-6 md:grid-cols-2">
+                <div className="mt-5 grid items-start gap-x-14 gap-y-6 md:grid-cols-2">
                     <div>
-                        <p className="flex items-center gap-3 type-headline text-[clamp(3rem,8vw,5rem)] text-accent">
+                        <p className="flex items-center gap-3 type-headline text-4xl text-accent md:text-5xl">
                             <TrophyIcon
                                 filled
                                 className="size-[0.8em] shrink-0"

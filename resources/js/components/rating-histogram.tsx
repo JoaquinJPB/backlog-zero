@@ -10,6 +10,11 @@ const MAX_BLOCK = 28;
 const MIN_GAPPED_BLOCK = 5;
 const GAP_SHARE = 1 / 7;
 
+/** Blocks in the colour of their score. */
+function blockColor(rating: number): string {
+    return rating === 10 ? 'var(--color-gold)' : 'var(--color-accent)';
+}
+
 interface RatingHistogramProps {
     /** Ten counts: index 0 is rating 1, index 9 is rating 10. */
     histogram: number[];
@@ -25,7 +30,7 @@ export default function RatingHistogram({
     const block = Math.min(MAX_BLOCK, CHART_HEIGHT / Math.max(...histogram, 1));
 
     return (
-        <ol className="mt-6 grid grid-cols-10 gap-1.5 text-center font-bold tabular-nums">
+        <ol className="mt-6 grid grid-cols-10 gap-1.5 text-center font-bold">
             {histogram.map((count, index) => {
                 const rating = index + 1;
                 const score = formatScore(rating);
@@ -51,6 +56,7 @@ export default function RatingHistogram({
                                 <Column
                                     count={count}
                                     score={score}
+                                    color={blockColor(rating)}
                                     block={block}
                                 />
                             </Link>
@@ -62,6 +68,7 @@ export default function RatingHistogram({
                                 <Column
                                     count={count}
                                     score={score}
+                                    color={blockColor(rating)}
                                     block={block}
                                 />
                             </>
@@ -76,17 +83,18 @@ export default function RatingHistogram({
 interface ColumnProps {
     count: number;
     score: string;
+    color: string;
     /** Height of one game, its gap included, in px. */
     block: number;
 }
 
-function Column({ count, score, block }: ColumnProps) {
+function Column({ count, score, color, block }: ColumnProps) {
     const gap = block < MIN_GAPPED_BLOCK ? 0 : block * GAP_SHARE;
 
     return (
         <span aria-hidden="true" className="block">
             <span
-                className="flex flex-col justify-end border-b-2 border-line"
+                className="flex flex-col justify-end border-b border-line"
                 // Room for the count above the tallest column.
                 style={{ height: CHART_HEIGHT + 28 }}
             >
@@ -99,13 +107,13 @@ function Column({ count, score, block }: ColumnProps) {
                             className="block"
                             style={{
                                 height: count * block,
-                                backgroundImage: `repeating-linear-gradient(to top, var(--color-accent) 0 ${block - gap}px, transparent 0 ${block}px)`,
+                                backgroundImage: `repeating-linear-gradient(to top, ${color} 0 ${block - gap}px, transparent 0 ${block}px)`,
                             }}
                         />
                     </>
                 )}
             </span>
-            <span className="mt-1.5 block group-hover:text-accent">
+            <span className="mt-2 block type-headline text-lg group-hover:underline">
                 {score}
             </span>
         </span>

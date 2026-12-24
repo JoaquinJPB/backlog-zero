@@ -15,6 +15,7 @@ import {
     hintClass,
     labelClass,
     pageTitleClass,
+    panelClass,
 } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import type { GameSummary } from '@/types/games';
@@ -63,12 +64,14 @@ export default function ProfileSettings({
 
     return (
         // After an import its result panel stands in for the success flash.
-        <AppLayout width="narrow" inlineFlash>
+        <AppLayout
+            width="narrow"
+            inlineFlash
+            band={<h1 className={pageTitleClass}>{t('settings.title')}</h1>}
+        >
             {flash.libraryImport === undefined && <FlashMessages />}
             <Head title={t('settings.title')} />
-            <h1 className={pageTitleClass}>{t('settings.title')}</h1>
-
-            <form onSubmit={submit} className="mt-8 space-y-6">
+            <form onSubmit={submit} className={cn(panelClass, 'space-y-6')}>
                 <div>
                     <label htmlFor="name" className={labelClass}>
                         {t('settings.name_label')}
@@ -122,7 +125,7 @@ export default function ProfileSettings({
                         readOnly
                         className={cn(
                             fieldClass,
-                            'cursor-default text-ink-muted',
+                            'cursor-default bg-ground text-ink-muted',
                         )}
                     />
                     <p className={hintClass}>{t('settings.email_hint')}</p>

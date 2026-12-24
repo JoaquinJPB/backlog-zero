@@ -26,7 +26,7 @@ export default function Select({
             >
                 {children}
             </select>
-            <ChevronDownIcon className="pointer-events-none absolute right-3 bottom-[13px] size-5 text-ink-muted" />
+            <ChevronDownIcon className="pointer-events-none absolute right-3 bottom-[14px] size-5 text-ink-muted" />
         </span>
     );
 }

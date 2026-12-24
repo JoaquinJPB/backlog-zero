@@ -19,10 +19,10 @@ import { useTranslation } from '@/lib/i18n';
 import { filtersQuery, useLibraryFilters } from '@/lib/library-filters';
 import type { LibraryFilters } from '@/lib/library-filters';
 import {
-    albumClass,
     buttonClass,
     emptyClass,
     fieldClass,
+    gridClass,
     iconButtonClass,
     pageTitleClass,
     tabClass,
@@ -242,39 +242,48 @@ export default function LibraryPage({
     const withoutSearch = libraryRoute(shown, '');
 
     return (
-        <AppLayout>
-            <Head title={title} />
-            <h1 className={pageTitleClass}>{title}</h1>
-
-            <nav
-                ref={tabsRef}
-                className="mt-7 flex [scrollbar-width:none] gap-[clamp(18px,2.4vw,30px)] overflow-x-auto overscroll-x-contain rule-b"
-                aria-label={t('library.status_label')}
-            >
-                {tabs.map((tab) => (
-                    <Link
-                        key={tab.id}
-                        href={libraryRoute(
-                            { ...shown, tab: tab.query },
-                            liveTerm,
-                        )}
-                        onClick={onPlainClick(() =>
-                            applyFilters({ tab: tab.query }, { push: true }),
-                        )}
-                        aria-current={tab.current ? 'page' : undefined}
-                        className={tabClass(tab.current)}
+        <AppLayout
+            bandClassName="pb-0"
+            band={
+                <>
+                    <h1 className={pageTitleClass}>{title}</h1>
+                    <nav
+                        ref={tabsRef}
+                        // Below xl the row scrolls: its fading edge says there is more.
+                        className="mt-4 flex [scrollbar-width:none] gap-[clamp(18px,2.4vw,30px)] overflow-x-auto overscroll-x-contain max-xl:[mask-image:linear-gradient(to_left,transparent,#000_3rem)] max-xl:pr-12"
+                        aria-label={t('library.status_label')}
                     >
-                        {tab.label}
-                        <span className="font-medium tabular-nums">
-                            {tab.count}
-                        </span>
-                    </Link>
-                ))}
-            </nav>
+                        {tabs.map((tab) => (
+                            <Link
+                                key={tab.id}
+                                href={libraryRoute(
+                                    { ...shown, tab: tab.query },
+                                    liveTerm,
+                                )}
+                                onClick={onPlainClick(() =>
+                                    applyFilters(
+                                        { tab: tab.query },
+                                        { push: true },
+                                    ),
+                                )}
+                                aria-current={tab.current ? 'page' : undefined}
+                                className={tabClass(tab.current)}
+                            >
+                                {tab.label}
+                                <span className="type-headline">
+                                    {tab.count}
+                                </span>
+                            </Link>
+                        ))}
+                    </nav>
+                </>
+            }
+        >
+            <Head title={title} />
 
             {/* Search gets its own full-width row below lg (the selects row is
                 already full on phones); from lg it shares the row, on the left. */}
-            <div className="mt-6 mb-11 flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
+            <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
                 <form
                     role="search"
                     onSubmit={submitSearch}
@@ -286,9 +295,9 @@ export default function LibraryPage({
                     <div className="group relative">
                         <SearchIcon
                             className={cn(
-                                'pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-muted transition-colors duration-150 group-focus-within:text-accent',
+                                'pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-muted transition-colors duration-150 group-focus-within:text-ink',
                                 searching &&
-                                    'animate-pulse text-accent motion-reduce:animate-none',
+                                    'animate-pulse text-ink motion-reduce:animate-none',
                             )}
                         />
                         <input
@@ -397,7 +406,7 @@ export default function LibraryPage({
                             aria-label={directionLabel}
                             aria-describedby={SORT_DIRECTION_HINT_ID}
                             title={directionLabel}
-                            className="grid size-[46px] shrink-0 place-items-center rounded-md border-2 border-line transition-[border-color,transform] duration-150 ease-out select-none hover:border-ink active:scale-[0.97]"
+                            className="grid size-12 shrink-0 place-items-center rounded-md border-[1.5px] border-edge bg-panel transition-[border-color,transform] duration-150 ease-out select-none hover:border-ink active:scale-[0.97]"
                         >
                             <SortDescendingIcon
                                 className={cn(
@@ -441,7 +450,7 @@ export default function LibraryPage({
             ) : (
                 <ul
                     className={cn(
-                        albumClass,
+                        gridClass,
                         'transition-opacity duration-200',
                         searching && 'opacity-50',
                     )}

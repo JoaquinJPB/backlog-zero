@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * A game in a user's library. Rating is 1-10 (half stars); completed means
+ * A game in a user's library. Rating is 1-10; completed means
  * 100% (every achievement).
  *
  * @property int $id

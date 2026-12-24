@@ -1,29 +1,36 @@
-import type { CSSProperties, Ref } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 import GameCover from '@/components/game-cover';
-import { formatScore } from '@/components/score';
-import { useTranslation } from '@/lib/i18n';
-import { shineFoil } from '@/lib/sticker-motion';
+import Score from '@/components/score';
 import { cn } from '@/lib/utils';
 import type { GameSummary } from '@/types/games';
 import type { LibraryEntry } from '@/types/library';
 import { isPlayed } from '@/types/library';
 
-export type StickerGame = Pick<GameSummary, 'slug' | 'name' | 'cover_image_id'>;
+export type StickerGame = Pick<
+    GameSummary,
+    'slug' | 'name' | 'cover_image_id'
+> &
+    Partial<Pick<GameSummary, 'year'>>;
 export type StickerEntry = Pick<
     LibraryEntry,
     'status' | 'rating' | 'completed'
->;
+> &
+    Partial<Pick<LibraryEntry, 'platform'>>;
 
-type StickerSize = 'sm' | 'md' | 'lg';
+type StickerLook = 'played' | 'abandoned' | 'pending';
 
 interface StickerProps {
     game: StickerGame;
-    /** What is logged about the game; none = a plain sticker. */
+    /** What is logged about the game: sets the look and the corner block. */
     entry?: StickerEntry | null;
-    /** An empty space for a game that isn't in the library. */
+    /** Signed in and not logged yet: looks pending, without a block. */
     slot?: boolean;
-    /** `sm` for rows, `md` for strips and albums, `lg` for the game page. */
-    size?: StickerSize;
+    /** `lg` is the game page's. */
+    size?: 'md' | 'lg';
+    /** The lower third's text; without it (nor an entry) only the cover. */
+    children?: ReactNode;
+    /** Takes the block's place (a countdown). */
+    corner?: ReactNode;
     priority?: boolean;
     /** Set on the game page's sticker: see lib/sticker-motion.ts. */
     transitionName?: string;
@@ -31,88 +38,70 @@ interface StickerProps {
     className?: string;
 }
 
-const RESOLUTIONS = { sm: 'small', md: 'big', lg: 'hero' } as const;
-
-const LARGE_TILT = -1.6;
-const TILT_STEP = 0.55;
-
-/** Hand-glued, never quite straight: always the same angle for one game. */
-function tiltOf(slug: string): number {
-    return (((slug.charCodeAt(0) * 7 + slug.length * 13) % 5) - 2) * TILT_STEP;
-}
-
-function lookOf(
-    entry: StickerEntry | null,
-    slot: boolean,
-): 'glued' | 'slot' | 'abandoned' {
+function lookOf(entry: StickerEntry | null, slot: boolean): StickerLook {
     if (slot || (entry !== null && !isPlayed(entry.status))) {
-        return 'slot';
+        return 'pending';
     }
 
-    return entry?.status === 'abandoned' ? 'abandoned' : 'glued';
+    return entry?.status === 'abandoned' ? 'abandoned' : 'played';
 }
 
 /**
- * A game as a sticker of the album. Played games are glued, with their
- * score on a round label; backlog and wishlist games are an empty space;
- * abandoned ones are grey and stamped; 100% ones are foil. The width comes
- * from the parent.
+ * A game as a player card: the cover, and a lower third with its name and a
+ * block with the state, always in the bottom right corner. Played games are
+ * white cards; the backlog and the wishlist are only an outline. The width
+ * comes from the parent.
  */
 export default function Sticker({
     game,
     entry = null,
     slot = false,
     size = 'md',
+    children,
+    corner,
     priority = false,
     transitionName,
     ref,
     className,
 }: StickerProps) {
-    const { t } = useTranslation();
-    const look = lookOf(entry, slot);
-    const foil = entry?.completed === true;
-    const tilt = size === 'lg' ? LARGE_TILT : tiltOf(game.slug);
-    // In lists the stamp stands in for an abandoned game's score; the game
-    // page has room for both. Small stickers never carry a score: their
-    // row prints it.
-    const showScore = size === 'lg' || (size === 'md' && look !== 'abandoned');
+    const large = size === 'lg';
+    const block =
+        corner ??
+        (entry !== null && (
+            <Score
+                status={entry.status}
+                rating={entry.rating}
+                completed={entry.completed}
+                className={cn(
+                    large
+                        ? 'w-24 text-6xl max-md:w-12 max-md:text-3xl'
+                        : 'max-[22.5rem]:w-10 max-[22.5rem]:text-2xl',
+                )}
+            />
+        ));
 
     return (
         <span
             ref={ref}
-            className={cn('sticker', className)}
-            data-look={look}
+            className={cn('sticker sheet', className)}
+            data-look={lookOf(entry, slot)}
             data-size={size}
-            data-foil={foil || undefined}
-            onPointerMove={foil ? shineFoil : undefined}
-            style={
-                {
-                    '--tilt': look === 'slot' ? '0deg' : `${tilt}deg`,
-                    viewTransitionName: transitionName,
-                } as CSSProperties
-            }
+            style={{ viewTransitionName: transitionName } as CSSProperties}
         >
-            <GameCover
-                imageId={game.cover_image_id}
-                name={game.name}
-                resolution={RESOLUTIONS[size]}
-                priority={priority}
-                className="sticker-cover"
-            />
-            {look === 'abandoned' && (
-                <span aria-hidden="true" className="sticker-stamp">
-                    {t('library.statuses.abandoned')}
-                </span>
-            )}
-            {showScore && entry !== null && entry.rating !== null && (
-                <span
-                    className="sticker-score"
-                    role="img"
-                    aria-label={t('library.rating_value', {
-                        score: formatScore(entry.rating),
-                    })}
-                >
-                    {formatScore(entry.rating)}
+            {/* The name is always written next to it. */}
+            <span aria-hidden="true" className="sticker-frame">
+                <GameCover
+                    imageId={game.cover_image_id}
+                    name={game.name}
+                    resolution={large ? 'hero' : 'big'}
+                    priority={priority}
+                    className="sticker-cover"
+                />
+            </span>
+            {(children !== undefined || entry !== null) && (
+                <span className="sticker-third">
+                    <span className="sticker-text">{children}</span>
+                    {block}
                 </span>
             )}
         </span>

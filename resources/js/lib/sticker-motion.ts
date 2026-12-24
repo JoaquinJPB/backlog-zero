@@ -1,19 +1,26 @@
-import type { MouseEvent, PointerEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { prefersReducedMotion } from '@/lib/motion';
 
 /** Must match `::view-transition-group(sticker)` in sticker.css. */
 export const STICKER_TRANSITION = 'sticker';
 
-const PRESS_MS = 620;
-/** How much of the sticker must be on screen before it is pressed. */
-const PRESS_VISIBLE = 0.7;
+/** The lower third, then its score: about 600ms in all. */
+const THIRD_MS = 360;
+const SCORE_MS = 320;
+const SCORE_DELAY_MS = 260;
+/** `--ease-out-quint` in app.css. */
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+/** How much of the sticker must be on screen before it plays. */
+const GLUE_VISIBLE = 0.7;
 /** After this the moment has passed: someone stopped the scroll. */
-const PRESS_WAIT_MS = 1500;
+const GLUE_WAIT_MS = 1500;
 
 /**
- * Names the clicked link's sticker so the view transition carries it to the
- * game page, where the big one has the same name. Only one element may hold
- * the name, so any earlier click that never left the page gives it up.
+ * Names the clicked link's sticker (or its cover, in a row) so the view
+ * transition carries it to the game page, where the big one has the same name.
+ * A link that doesn't wrap its cover marks the row with `data-carry`. Only one
+ * element may hold the name, so any earlier click that never left the page
+ * gives it up.
  */
 export function carrySticker(event: MouseEvent<Element>): void {
     document
@@ -23,8 +30,11 @@ export function carrySticker(event: MouseEvent<Element>): void {
             delete element.dataset.carried;
         });
 
+    const piece =
+        event.currentTarget.closest('[data-carry]') ?? event.currentTarget;
     const sticker =
-        event.currentTarget.querySelector<HTMLElement>('.sticker, .pack');
+        piece.querySelector<HTMLElement>('.sticker') ??
+        piece.querySelector('img');
 
     if (sticker !== null) {
         sticker.style.viewTransitionName = STICKER_TRANSITION;
@@ -32,60 +42,70 @@ export function carrySticker(event: MouseEvent<Element>): void {
     }
 }
 
-/** Moves a foil sticker's shine with the pointer. */
-export function shineFoil(event: PointerEvent<HTMLElement>): void {
-    const box = event.currentTarget.getBoundingClientRect();
-    const x = ((event.clientX - box.left) / box.width) * 100;
-    const y = ((event.clientY - box.top) / box.height) * 100;
-
-    event.currentTarget.style.setProperty('--fx', `${x}%`);
-    event.currentTarget.style.setProperty('--fy', `${y}%`);
-}
-
-/** Saving a game: its sticker comes down and is pressed onto the page. */
-export function pressSticker(sticker: HTMLElement | null): void {
-    if (sticker === null || prefersReducedMotion()) {
-        return;
-    }
-
-    const rest = 'rotate(var(--tilt))';
-
-    sticker.animate(
+/**
+ * Like the graphic of a scorer: the lower third slides in from the left, then
+ * its score lands. Comes back held on its first frame.
+ */
+function holdUnglued(sticker: HTMLElement): Animation[] {
+    const third = sticker.querySelector('.sticker-third')?.animate(
         [
-            {
-                transform: 'translate(30px, -60px) rotate(9deg) scale(1.16)',
-            },
-            { transform: `${rest} scale(0.985)`, offset: 0.7 },
-            { transform: rest },
+            { clipPath: 'inset(0 100% 0 0)', transform: 'translateX(-12px)' },
+            { clipPath: 'inset(0 0 0 0)', transform: 'none' },
         ],
-        { duration: PRESS_MS, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' },
+        { duration: THIRD_MS, easing: EASE_OUT },
     );
+    const score = sticker
+        .querySelector('.score')
+        ?.animate(
+            [
+                { transform: 'translateY(100%)' },
+                { transform: 'translateY(-6%)', offset: 0.7 },
+                { transform: 'none' },
+            ],
+            {
+                duration: SCORE_MS,
+                delay: SCORE_DELAY_MS,
+                easing: EASE_OUT,
+                fill: 'backwards',
+            },
+        );
+    const parts = [third, score].filter((part) => part !== undefined);
+
+    parts.forEach((part) => part.pause());
+
+    return parts;
 }
 
 /**
- * A game joining the library. The form sits well below the sticker, so the
- * page goes up to it first and the press waits until it can be seen. With
- * reduced motion the page stays put: the message by the button is enough.
+ * A game was just finished. The form sits well below the sticker, so the page
+ * goes up to it first and the graphic plays once it can be seen; until then it
+ * is held, or it would show finished for a moment. With reduced motion the
+ * page stays put: the message by the button is enough.
  */
 export function glueSticker(sticker: HTMLElement | null): void {
     if (sticker === null || prefersReducedMotion()) {
         return;
     }
 
+    const parts = holdUnglued(sticker);
     // A short screen (a phone on its side) can't show that much of it.
     const showable =
         window.innerHeight / sticker.getBoundingClientRect().height;
     const observer = new IntersectionObserver(
         ([entry]) => {
             if (entry?.isIntersecting) {
+                window.clearTimeout(giveUp);
                 observer.disconnect();
-                pressSticker(sticker);
+                parts.forEach((part) => part.play());
             }
         },
-        { threshold: Math.min(1, showable) * PRESS_VISIBLE },
+        { threshold: Math.min(1, showable) * GLUE_VISIBLE },
     );
+    const giveUp = window.setTimeout(() => {
+        observer.disconnect();
+        parts.forEach((part) => part.cancel());
+    }, GLUE_WAIT_MS);
 
     observer.observe(sticker);
-    window.setTimeout(() => observer.disconnect(), PRESS_WAIT_MS);
     sticker.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }

@@ -4,7 +4,7 @@ import { Fragment, useRef } from 'react';
 import { ChevronRightIcon, DownloadIcon, UploadIcon } from '@/components/icons';
 import SectionHeading from '@/components/section-heading';
 import { useTranslation } from '@/lib/i18n';
-import { buttonClass, errorClass, labelClass } from '@/lib/ui';
+import { buttonClass, errorClass, labelClass, panelClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { exportMethod, importMethod } from '@/routes/settings/library';
 import type { LibraryImportResult } from '@/types/library';
@@ -58,7 +58,7 @@ export default function LibraryCsvPanel({
         <section
             id={LIBRARY_CSV_ID}
             aria-labelledby="library-csv-title"
-            className="mt-section scroll-mt-6 space-y-6"
+            className={cn(panelClass, 'mt-7 scroll-mt-6 space-y-6')}
         >
             <SectionHeading
                 id="library-csv-title"
@@ -197,7 +197,7 @@ function ImportResult({ result }: { result: LibraryImportResult }) {
 
     return (
         <div role="status" className="animate-rise pt-5 rule-t">
-            <h3 className="type-headline text-3xl text-accent">
+            <h3 className="type-headline text-3xl">
                 {t('library_import.result_title')}
             </h3>
             <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-ink-muted">
@@ -205,7 +205,7 @@ function ImportResult({ result }: { result: LibraryImportResult }) {
                     <li key={key}>
                         <span
                             className={cn(
-                                'font-extrabold tabular-nums',
+                                'font-bold',
                                 key === 'failed' && value > 0
                                     ? 'text-alert'
                                     : 'text-ink',
@@ -227,9 +227,7 @@ function ImportResult({ result }: { result: LibraryImportResult }) {
                         >
                             <span className="w-16 shrink-0 text-ink">
                                 {t('library_import.error_line')}{' '}
-                                <span className="font-bold tabular-nums">
-                                    {error.line}
-                                </span>
+                                <span className="font-bold">{error.line}</span>
                             </span>
                             <span className="min-w-0 wrap-anywhere text-ink-muted">
                                 {error.message}
@@ -254,7 +252,7 @@ function ImportResult({ result }: { result: LibraryImportResult }) {
                             <li key={match.line} className="flex gap-3 py-2">
                                 <span className="w-16 shrink-0 text-ink">
                                     {t('library_import.error_line')}{' '}
-                                    <span className="font-bold tabular-nums">
+                                    <span className="font-bold">
                                         {match.line}
                                     </span>
                                 </span>
@@ -270,7 +268,7 @@ function ImportResult({ result }: { result: LibraryImportResult }) {
                                     {match.year !== null && (
                                         <>
                                             {' '}
-                                            <span className="font-bold tabular-nums">
+                                            <span className="font-bold">
                                                 ({match.year})
                                             </span>
                                         </>

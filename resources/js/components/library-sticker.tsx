@@ -1,14 +1,14 @@
-import CompletedBadge from '@/components/completed-badge';
 import StickerLink from '@/components/sticker-link';
 import { useTranslation } from '@/lib/i18n';
-import { formatDate } from '@/lib/ui';
+import { captionClass, formatDate, formatDateRange } from '@/lib/ui';
+import { cn } from '@/lib/utils';
 import type { LibraryEntry } from '@/types/library';
 
+type SortedDate = 'started' | 'finished' | null;
+
 /**
- * One library entry in an album: the sticker, its title and, in small
- * print, status, platform and dates. `sortedBy` names the date the album is
- * ordered by: that date is shown on every screen size and in full ink, so
- * the order explains itself.
+ * One library entry. `sortedBy` names the date the list is ordered by: that
+ * date alone is shown, in full ink, so the order explains itself.
  */
 export default function LibrarySticker({
     entry,
@@ -16,53 +16,68 @@ export default function LibrarySticker({
     showDates = true,
 }: {
     entry: LibraryEntry;
-    sortedBy?: 'started' | 'finished' | null;
+    sortedBy?: SortedDate;
     showDates?: boolean;
 }) {
-    const { t } = useTranslation();
-
     if (entry.game === undefined) {
         return null;
     }
 
-    const endLabel =
-        entry.status === 'abandoned' ? 'library.abandoned' : 'library.finished';
-
     return (
-        <li className="min-w-0">
-            <StickerLink
-                game={entry.game}
-                entry={entry}
-                year={showDates ? entry.game.year : null}
-            >
-                <span className="mt-1 grid gap-0.5 text-[15px] leading-snug text-ink-muted">
-                    <span>
-                        {[t(`library.statuses.${entry.status}`), entry.platform]
-                            .filter(Boolean)
-                            .join(', ')}
-                    </span>
-                    {showDates && entry.started_on !== null && (
-                        <span className={dateClass(sortedBy === 'started')}>
-                            {t('library.started', {
-                                date: formatDate(entry.started_on),
-                            })}
-                        </span>
-                    )}
-                    {showDates && entry.finished_on !== null && (
-                        <span className={dateClass(sortedBy === 'finished')}>
-                            {t(endLabel, {
-                                date: formatDate(entry.finished_on),
-                            })}
-                        </span>
-                    )}
-                    {entry.completed && <CompletedBadge />}
-                </span>
+        <li>
+            <StickerLink game={entry.game} entry={entry}>
+                {showDates && <Dates entry={entry} sortedBy={sortedBy} />}
             </StickerLink>
         </li>
     );
 }
 
-/** Dates hide on phones unless the album is sorted by them. */
-function dateClass(isSortKey: boolean): string {
-    return isSortKey ? 'text-ink' : 'max-sm:hidden';
+function Dates({
+    entry,
+    sortedBy,
+}: {
+    entry: LibraryEntry;
+    sortedBy: SortedDate;
+}) {
+    const { t } = useTranslation();
+    const { started_on: start, finished_on: end } = entry;
+    const started =
+        start === null
+            ? null
+            : t('library.started', { date: formatDate(start) });
+    const finished =
+        end === null
+            ? null
+            : t(
+                  entry.status === 'abandoned'
+                      ? 'library.abandoned'
+                      : 'library.finished',
+                  { date: formatDate(end) },
+              );
+
+    if (started === null && finished === null) {
+        return null;
+    }
+
+    const sorted =
+        sortedBy === 'started'
+            ? started
+            : sortedBy === 'finished'
+              ? finished
+              : null;
+
+    return (
+        <span className={cn(captionClass, sorted !== null && 'text-ink')}>
+            {/* Two dates read as a range; spelled out for screen readers. */}
+            <span aria-hidden="true">
+                {sorted ??
+                    (start !== null && end !== null
+                        ? formatDateRange(start, end)
+                        : (started ?? finished))}
+            </span>
+            <span className="sr-only">
+                {[started, finished].filter(Boolean).join(', ')}
+            </span>
+        </span>
+    );
 }

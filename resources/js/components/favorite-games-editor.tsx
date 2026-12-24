@@ -10,9 +10,9 @@ import {
     PlusIcon,
 } from '@/components/icons';
 import SectionHeading from '@/components/section-heading';
-import Sticker from '@/components/sticker';
+import GameCover from '@/components/game-cover';
 import { useTranslation } from '@/lib/i18n';
-import { buttonClass, errorClass, iconButtonClass } from '@/lib/ui';
+import { buttonClass, errorClass, iconButtonClass, panelClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import type { GameSummary } from '@/types/games';
 
@@ -86,7 +86,7 @@ export default function FavoriteGamesEditor({
             <form
                 onSubmit={submit}
                 aria-labelledby="favorites-title"
-                className="mt-section space-y-6"
+                className={cn(panelClass, 'mt-7 space-y-6')}
             >
                 <SectionHeading
                     id="favorites-title"
@@ -95,7 +95,7 @@ export default function FavoriteGamesEditor({
                     {t('favorites.title')}
                 </SectionHeading>
 
-                <ol className="grid grid-cols-3 gap-x-5 gap-y-6 sm:grid-cols-5">
+                <ol className="grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-5">
                     {Array.from({ length: max }, (_, index) => {
                         const game = games.at(index);
 
@@ -117,8 +117,12 @@ export default function FavoriteGamesEditor({
 
                         return (
                             <li key={game.slug} className="min-w-0">
-                                <Sticker game={game} />
-                                <div className="-mx-1.5 mt-1.5 flex items-center justify-between">
+                                <GameCover
+                                    imageId={game.cover_image_id}
+                                    name={game.name}
+                                    className="rounded-sm"
+                                />
+                                <div className="-mx-1.5 mt-2.5 flex items-center justify-between">
                                     <button
                                         type="button"
                                         disabled={index === 0}
@@ -220,7 +224,7 @@ function EmptySlot({
 }) {
     const { t } = useTranslation();
     const box =
-        'grid aspect-[278/388] w-full place-items-center rounded-[7px] border-2 border-dashed border-line p-2 text-center text-[15px]';
+        'grid aspect-3/4 w-full place-items-center rounded-md border-2 border-dashed border-edge p-2 text-center text-[15px]';
 
     if (!first) {
         return (
@@ -237,7 +241,7 @@ function EmptySlot({
             onClick={onAdd}
             className={cn(
                 box,
-                'font-bold transition-colors duration-150 hover:border-accent hover:text-accent',
+                'font-bold transition-colors duration-150 hover:border-ink',
             )}
         >
             <span className="grid justify-items-center gap-1.5">

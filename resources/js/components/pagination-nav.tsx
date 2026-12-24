@@ -26,7 +26,7 @@ export default function PaginationNav({
     }
 
     return (
-        <nav className="mt-section flex items-center justify-between gap-4 pt-6 rule-t">
+        <nav className="mt-9 flex items-center justify-between gap-4">
             {pagination.prev_url !== null ? (
                 <Link
                     href={pagination.prev_url}
@@ -41,7 +41,7 @@ export default function PaginationNav({
             ) : (
                 <span />
             )}
-            <span className="text-ink-muted tabular-nums">
+            <span className="text-ink-muted">
                 {t('library.page_of', {
                     current: pagination.current_page,
                     last: pagination.last_page,

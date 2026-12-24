@@ -1,18 +1,14 @@
 import { Head } from '@inertiajs/react';
 import { useRef } from 'react';
 import AppLayout from '@/components/app-layout';
-import CompletedBadge from '@/components/completed-badge';
 import GamePlayersBlock from '@/components/game-players';
 import { ExternalIcon } from '@/components/icons';
 import LibraryEntryForm from '@/components/library-entry-form';
-import StatusBadge from '@/components/status-badge';
+import SectionHeading from '@/components/section-heading';
 import Sticker from '@/components/sticker';
 import { useTranslation } from '@/lib/i18n';
-import {
-    glueSticker,
-    pressSticker,
-    STICKER_TRANSITION,
-} from '@/lib/sticker-motion';
+import { shortPlatform } from '@/lib/platform';
+import { glueSticker, STICKER_TRANSITION } from '@/lib/sticker-motion';
 import { formatDate } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import type { GameDetail } from '@/types/games';
@@ -35,8 +31,13 @@ interface ShowGameProps {
     players: GamePlayers | null;
 }
 
-/** Longer names get a smaller h1, so they don't push the facts away. */
+/** Longer names get a smaller h1, so they don't push the form away. */
 const LONG_NAME = 28;
+
+// The sticker hangs from the band over the page, so the band's text and the
+// page's grid share its column.
+const COLUMNS =
+    '[--card:9.5rem] [--gap:1rem] md:[--card:15rem] md:[--gap:2rem] lg:[--card:22rem] lg:[--gap:3rem]';
 
 export default function ShowGame({ game, library, players }: ShowGameProps) {
     const { t } = useTranslation();
@@ -45,84 +46,126 @@ export default function ShowGame({ game, library, players }: ShowGameProps) {
 
     return (
         // LibraryEntryForm shows its own flashes next to its buttons.
-        <AppLayout inlineFlash={library !== null}>
-            <Head title={game.name} />
-            <article className="grid items-center gap-x-16 gap-y-9 md:grid-cols-[minmax(240px,380px)_1fr]">
-                <Sticker
-                    ref={stickerRef}
-                    game={game}
-                    entry={entry}
-                    // Signed in and not logged: its space is still empty.
-                    slot={library !== null && entry === null}
-                    size="lg"
-                    priority
-                    transitionName={STICKER_TRANSITION}
-                    className="w-full max-w-62.5 md:max-w-none"
-                />
-                <div className="min-w-0">
-                    <h1
-                        className={cn(
-                            'type-headline leading-[0.86] wrap-anywhere',
-                            game.name.length > LONG_NAME
-                                ? 'text-[clamp(2.6rem,5.5vw,4.4rem)]'
-                                : 'text-[clamp(3rem,7.5vw,6rem)]',
-                        )}
-                    >
-                        {game.name}
-                        {game.year !== null && (
-                            <span className="text-ink-muted"> {game.year}</span>
-                        )}
-                    </h1>
-                    {entry !== null && (
-                        <div className="mt-4.5 flex flex-wrap gap-2.5">
-                            <StatusBadge status={entry.status} />
-                            {entry.completed && (
-                                <CompletedBadge variant="label" />
-                            )}
-                        </div>
-                    )}
-                    <Facts game={game} />
-                    <p className="mt-5 max-w-[60ch] text-[1.08rem] leading-relaxed whitespace-pre-line">
-                        {game.summary ?? t('games.no_summary')}
-                    </p>
-                    <a
-                        href={game.igdb_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1.5 inline-flex min-h-11 items-center gap-1.5 font-bold decoration-2 hover:underline"
-                    >
-                        {t('games.view_on_igdb')}
-                        <ExternalIcon className="size-4" />
-                    </a>
-                </div>
-            </article>
-
-            {library !== null && (
-                <div className="mt-section grid gap-x-13 gap-y-section pt-section rule-t lg:grid-cols-[1.6fr_1fr]">
-                    {/* First on phones: the group's scores are what you
-                        look for before a long form. */}
-                    {players !== null && (
-                        <GamePlayersBlock
-                            players={players}
-                            className="min-w-0 lg:order-last lg:pl-13 lg:rule-l"
-                        />
-                    )}
-                    <LibraryEntryForm
-                        // Remount after add/remove so the form resets.
-                        key={library.entry?.id ?? 'new'}
-                        gameSlug={game.slug}
-                        gameName={game.name}
-                        entry={library.entry}
-                        platforms={library.platforms}
-                        onSaved={() =>
-                            entry === null
-                                ? glueSticker(stickerRef.current)
-                                : pressSticker(stickerRef.current)
-                        }
-                    />
-                </div>
+        <AppLayout
+            inlineFlash={library !== null}
+            bandClassName={cn(
+                COLUMNS,
+                'flex min-h-37 items-end pb-5 md:min-h-52 md:pb-7',
             )}
+            band={
+                <h1
+                    className={cn(
+                        'pl-[calc(var(--card)+var(--gap))] type-headline wrap-anywhere',
+                        game.name.length > LONG_NAME
+                            ? 'text-xl md:text-4xl lg:text-5xl'
+                            : 'text-3xl md:text-5xl lg:text-6xl',
+                    )}
+                >
+                    {game.name}
+                </h1>
+            }
+        >
+            <Head title={game.name} />
+            <article className={COLUMNS}>
+                <div className="grid grid-cols-[var(--card)_minmax(0,1fr)] items-start gap-x-(--gap) gap-y-6 md:grid-rows-[auto_1fr]">
+                    <Sticker
+                        ref={stickerRef}
+                        game={game}
+                        entry={entry}
+                        // Signed in and not logged: its place is still empty.
+                        slot={library !== null && entry === null}
+                        size="lg"
+                        priority
+                        transitionName={STICKER_TRANSITION}
+                        className="z-1 -mt-33 h-auto md:row-span-2 md:-mt-44"
+                    >
+                        {entry === null ? undefined : (
+                            <span
+                                aria-hidden="true"
+                                className="flex h-full flex-col justify-center"
+                            >
+                                <span className="text-sm leading-tight font-bold md:type-headline md:text-2xl">
+                                    {t(`library.statuses.${entry.status}`)}
+                                </span>
+                                {entry.platform && (
+                                    <span className="mt-1 text-sm leading-tight text-ink-muted md:text-base">
+                                        {shortPlatform(entry.platform)}
+                                    </span>
+                                )}
+                            </span>
+                        )}
+                    </Sticker>
+                    <Facts game={game} />
+                    <div className="col-span-2 min-w-0 md:col-span-1">
+                        {library !== null ? (
+                            <LibraryEntryForm
+                                // Remount after add/remove so the form resets.
+                                key={library.entry?.id ?? 'new'}
+                                gameSlug={game.slug}
+                                gameName={game.name}
+                                entry={library.entry}
+                                platforms={library.platforms}
+                                onSaved={(status) => {
+                                    // Only finishing a game plays its graphic.
+                                    if (
+                                        status === 'finished' &&
+                                        entry?.status !== 'finished'
+                                    ) {
+                                        glueSticker(stickerRef.current);
+                                    }
+                                }}
+                            />
+                        ) : (
+                            <Summary game={game} />
+                        )}
+                    </div>
+                </div>
+
+                {library !== null && (
+                    <div className="mt-section grid items-start gap-x-14 gap-y-section lg:grid-cols-2">
+                        {players !== null && (
+                            <GamePlayersBlock
+                                players={players}
+                                className="min-w-0"
+                            />
+                        )}
+                        <section className="min-w-0">
+                            <SectionHeading>
+                                {t('games.summary_title')}
+                            </SectionHeading>
+                            <Summary game={game} className="mt-4" />
+                        </section>
+                    </div>
+                )}
+            </article>
         </AppLayout>
+    );
+}
+
+function Summary({
+    game,
+    className,
+}: {
+    game: GameDetail;
+    className?: string;
+}) {
+    const { t } = useTranslation();
+
+    return (
+        <div className={className}>
+            <p className="max-w-[65ch] text-[1.05rem] leading-relaxed whitespace-pre-line">
+                {game.summary ?? t('games.no_summary')}
+            </p>
+            <a
+                href={game.igdb_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1.5 inline-flex min-h-11 items-center gap-1.5 font-bold hover:underline"
+            >
+                {t('games.view_on_igdb')}
+                <ExternalIcon className="size-4" />
+            </a>
+        </div>
     );
 }
 
@@ -150,11 +193,15 @@ function Facts({ game }: { game: GameDetail }) {
     }
 
     return (
-        <dl className="mt-6 grid gap-3.5 xl:grid-cols-[repeat(3,auto)] xl:justify-start xl:gap-7.5">
+        <dl className="grid min-w-0 content-start gap-x-6 gap-y-1.5 text-[15px] md:gap-y-3 md:text-base lg:grid-cols-3">
             {facts.map((fact) => (
                 <div key={fact.label}>
-                    <dt className="text-[15px] text-ink-muted">{fact.label}</dt>
-                    <dd className="font-bold">{fact.value}</dd>
+                    <dt className="text-[15px] text-ink-muted max-md:sr-only">
+                        {fact.label}
+                    </dt>
+                    <dd className="leading-snug max-md:text-ink-muted md:font-bold">
+                        {fact.value}
+                    </dd>
                 </div>
             ))}
         </dl>

@@ -40,7 +40,7 @@ export function HomeIcon(props: IconProps) {
     );
 }
 
-/** Three game cases on a shelf. */
+/** Three spines on a shelf. */
 export function LibraryIcon(props: IconProps) {
     return (
         <Icon {...props}>
@@ -223,6 +223,31 @@ export function TrophyIcon({
                 d="M9.25 20.5c0-1.95 1.2-3.5 2.75-3.5s2.75 1.55 2.75 3.5z"
             />
             <path d="M8 20.5h8" />
+        </Icon>
+    );
+}
+
+export function PlayIcon(props: IconProps) {
+    return (
+        <Icon {...props} fill="currentColor">
+            <path d="M8 5.5v13l10.5-6.5z" />
+        </Icon>
+    );
+}
+
+export function ClockIcon(props: IconProps) {
+    return (
+        <Icon {...props}>
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 7.5V12l3 2" />
+        </Icon>
+    );
+}
+
+export function HeartIcon(props: IconProps) {
+    return (
+        <Icon {...props}>
+            <path d="M12 19.5S4.5 15 4.5 9.4A3.9 3.9 0 0 1 12 7.8a3.9 3.9 0 0 1 7.5 1.6C19.5 15 12 19.5 12 19.5z" />
         </Icon>
     );
 }

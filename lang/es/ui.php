@@ -14,6 +14,8 @@ return [
 
     'welcome' => [
         'title' => 'Inicio',
+        // What goes under the big number of days ("7 días"); 0 stands alone.
+        'days' => '{0} Hoy|{1} día|[2,*] días',
         'upcoming' => [
             'title' => 'Próximos estrenos',
             'subtitle' => 'Lo más esperado de los próximos 30 días, según IGDB.',
@@ -37,7 +39,6 @@ return [
         'wishlist' => [
             'title' => 'Deseados en camino',
             'subtitle' => 'Los juegos que quieres y salen en los próximos 90 días.',
-            'countdown' => '{0} Sale hoy|{1} Mañana|[2,*] En :count días',
             'previous' => 'Ver deseados anteriores',
             'next' => 'Ver más deseados',
         ],
@@ -87,6 +88,7 @@ return [
         'release_unknown' => 'Fecha de lanzamiento desconocida',
         'platforms' => 'Plataformas',
         'genres' => 'Géneros',
+        'summary_title' => 'De qué va',
         'no_summary' => 'Todavía no hay descripción para este juego.',
         'view_on_igdb' => 'Ver en IGDB',
         'players' => [
@@ -102,6 +104,7 @@ return [
             'title' => 'Buscar juegos',
             'label' => 'Nombre del juego',
             'placeholder' => 'Zelda, Hollow Knight, Final Fantasy…',
+            'clear' => 'Borrar la búsqueda',
             'hint' => 'Escribe al menos :min caracteres.',
             'searching' => 'Buscando…',
             'empty' => 'No hemos encontrado juegos para «:query».',
@@ -166,6 +169,7 @@ return [
             'rating' => ['desc' => 'Nota más alta primero', 'asc' => 'Nota más baja primero'],
             'title' => ['asc' => 'De la A a la Z', 'desc' => 'De la Z a la A'],
         ],
+        'incomplete_date' => 'Completa la fecha o déjala vacía.',
         'empty' => 'Todavía no hay juegos aquí. Busca uno y añádelo desde su página.',
         'empty_of' => ':name todavía no tiene juegos aquí.',
         'empty_import_lead' => '¿Vienes de otra app?',
@@ -201,7 +205,6 @@ return [
         'rating_none' => 'Sin nota',
         'rating_clear' => 'Quitar nota',
         'rating_value' => ':score de 10',
-        'completed_label' => '100 %',
         'completed_toggle' => 'Completado al 100 %',
         'completed_hint' => 'Todos los logros conseguidos',
         'completed_badge' => 'Completado al 100 %',

@@ -1,11 +1,13 @@
 import { useId } from 'react';
-import GameCover from '@/components/game-cover';
+import Countdown from '@/components/countdown';
 import Rail from '@/components/rail';
 import ReleaseDate from '@/components/release-date';
 import SectionHeading from '@/components/section-heading';
 import StickerLink from '@/components/sticker-link';
 import { useTranslation } from '@/lib/i18n';
-import { emptyClass } from '@/lib/ui';
+import { shortPlatform } from '@/lib/platform';
+import { captionClass, emptyClass, gridClass } from '@/lib/ui';
+import { cn } from '@/lib/utils';
 import type { UpcomingGame } from '@/types/games';
 
 /**
@@ -24,7 +26,8 @@ function byReleaseDate(games: UpcomingGame[]): UpcomingGame[] {
     );
 }
 
-/** The landing's "Próximos estrenos": sealed packs with a countdown. */
+/** The landing's "Próximos estrenos": stickers with a countdown instead of a
+ * score. */
 export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
     const { t } = useTranslation();
     const headingId = useId();
@@ -53,40 +56,80 @@ export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
             count={games.length}
         >
             {byReleaseDate(games).map((game) => (
-                <UpcomingPack key={game.slug} game={game} />
+                <UpcomingItem
+                    key={game.slug}
+                    game={game}
+                    className="w-42 shrink-0 snap-start"
+                />
             ))}
         </Rail>
     );
 }
 
-function UpcomingPack({ game }: { game: UpcomingGame }) {
-    const { tc } = useTranslation();
-    const countdown = tc('welcome.upcoming.countdown', game.days_until);
+/** The same stickers as a guest's whole page. The page draws the heading, on
+ * its band, and pulls the grid up over the band's edge with `className`. */
+export function UpcomingGrid({
+    games,
+    labelledBy,
+    className,
+}: {
+    games: UpcomingGame[];
+    labelledBy: string;
+    className: string;
+}) {
+    const { t } = useTranslation();
 
     return (
-        <li className="w-37 shrink-0 snap-start sm:w-41">
+        <section aria-labelledby={labelledBy} className={className}>
+            {games.length === 0 ? (
+                <p className={cn(emptyClass, 'sheet bg-ground')}>
+                    {t('welcome.upcoming.empty')}
+                </p>
+            ) : (
+                <ul
+                    className={cn(
+                        gridClass,
+                        // Half on the blue band: white around the blue ring.
+                        '[&_a:focus-visible]:shadow-[0_0_0_8px_#fff]',
+                    )}
+                >
+                    {byReleaseDate(games).map((game) => (
+                        <UpcomingItem
+                            key={game.slug}
+                            game={game}
+                            className="min-w-0"
+                        />
+                    ))}
+                </ul>
+            )}
+        </section>
+    );
+}
+
+function UpcomingItem({
+    game,
+    className,
+}: {
+    game: UpcomingGame;
+    className: string;
+}) {
+    return (
+        <li className={className}>
             <StickerLink
                 game={game}
-                picture={
-                    <span className="pack">
-                        <GameCover
-                            imageId={game.cover_image_id}
-                            name={game.name}
-                            className="rounded-none"
-                        />
-                        <span className="pack-band">{countdown}</span>
-                    </span>
+                note={<ReleaseDate date={game.release_date} />}
+                corner={
+                    <Countdown
+                        days={game.days_until}
+                        className="flex flex-col items-end justify-center pr-2.5 text-right [&>span+span>span]:block"
+                    />
                 }
             >
-                <span className="mt-1 text-[15px] leading-snug text-ink-muted">
-                    <span className="sr-only">{countdown}. </span>
-                    <ReleaseDate date={game.release_date} />
-                    {game.platforms.length > 0 && (
-                        <span className="line-clamp-2">
-                            {game.platforms.join(', ')}
-                        </span>
-                    )}
-                </span>
+                {game.platforms.length > 0 && (
+                    <span className={cn(captionClass, 'line-clamp-1')}>
+                        {game.platforms.map(shortPlatform).join(', ')}
+                    </span>
+                )}
             </StickerLink>
         </li>
     );

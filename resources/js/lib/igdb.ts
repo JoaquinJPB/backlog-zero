@@ -4,7 +4,7 @@ const IGDB_IMAGE_BASE = 'https://images.igdb.com/igdb/image/upload';
 
 export type IgdbImageSize =
     | 'cover_small' // 90x128
-    | 'cover_big' // 264x374
+    | 'cover_big' // fits in 264x374, usually 3:4
     | 'screenshot_med'
     | 'screenshot_big'
     | '720p'

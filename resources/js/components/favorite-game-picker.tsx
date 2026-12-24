@@ -206,7 +206,16 @@ export default function FavoriteGamePicker({
                 </p>
             </div>
 
-            <div className="mt-4 min-h-0 flex-1 overflow-y-auto px-5 py-3 rule-t sm:px-6">
+            <div
+                className={cn(
+                    'mt-4 min-h-0 flex-1 overflow-y-auto px-5 py-3 sm:px-6',
+                    // Nothing to list yet: no line over an empty strip.
+                    (failed ||
+                        showEmpty ||
+                        (!tooShort && results.length > 0)) &&
+                        'rule-t',
+                )}
+            >
                 {failed && (
                     <Notice role="alert" className="my-2">
                         {t('games.search.failed')}

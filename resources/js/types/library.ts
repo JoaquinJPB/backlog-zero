@@ -37,7 +37,7 @@ export type SortDefaults = Record<LibrarySort, SortDirection>;
 export interface LibraryEntry {
     id: number;
     status: GameStatus;
-    /** 1-10: half stars. */
+    /** 1-10. */
     rating: number | null;
     /** 100%: every achievement. */
     completed: boolean;
@@ -113,7 +113,7 @@ export interface RecentlyFinishedEntry {
     game: PlayingNowCard['games'][number];
     /** Only games with a finish date reach this list. */
     status: Extract<GameStatus, 'finished' | 'abandoned'>;
-    /** 1-10: half stars; null when unrated. */
+    /** 1-10; null when unrated. */
     rating: number | null;
     /** 100%: every achievement. */
     completed: boolean;
@@ -131,7 +131,7 @@ export interface GamePlayer {
     user: PlayingNowCard['user'];
     /** Only played entries are listed (backlog and wishlist are counted). */
     status: Extract<GameStatus, 'playing' | 'finished' | 'abandoned'>;
-    /** 1-10: half stars; null when unrated. */
+    /** 1-10; null when unrated. */
     rating: number | null;
     /** 100%: every achievement. */
     completed: boolean;

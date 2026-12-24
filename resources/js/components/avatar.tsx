@@ -13,7 +13,7 @@ export default function Avatar({ url, name, className }: AvatarProps) {
             <span
                 aria-hidden="true"
                 className={cn(
-                    'grid size-8 shrink-0 place-items-center rounded-full bg-ink font-extrabold text-print',
+                    'sheet grid size-8 shrink-0 place-items-center rounded-full bg-pale font-bold text-accent',
                     className,
                 )}
             >
@@ -28,7 +28,7 @@ export default function Avatar({ url, name, className }: AvatarProps) {
             alt=""
             referrerPolicy="no-referrer"
             className={cn(
-                'size-8 shrink-0 rounded-full bg-ink object-cover',
+                'size-8 shrink-0 rounded-full bg-pale object-cover',
                 className,
             )}
         />

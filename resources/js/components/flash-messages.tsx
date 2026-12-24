@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
  * produced them (the library form renders them above its buttons).
  */
 export default function FlashMessages({
-    className = 'mb-9',
+    className = 'mb-7',
 }: {
     /** Spacing around each message; pass "" inside a `space-y-*` parent. */
     className?: string;
@@ -52,8 +52,9 @@ function Flash({
             className={cn(
                 'flex animate-rise items-start gap-3 rounded-md px-4 py-3 font-bold',
                 tone === 'error'
-                    ? 'bg-stamp text-white'
-                    : 'bg-paper text-print',
+                    ? // `sheet`: on the band, `alert` is white.
+                      'sheet bg-alert text-white'
+                    : 'bg-accent text-on-accent',
                 className,
             )}
         >

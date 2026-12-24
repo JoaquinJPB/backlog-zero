@@ -87,7 +87,7 @@ function ArrowButton({ enabled, label, onClick, children }: ArrowButtonProps) {
             onClick={() => enabled && onClick()}
             aria-disabled={!enabled}
             aria-label={label}
-            className="grid size-11 place-items-center rounded-full border-2 border-ink transition-[opacity,transform] duration-150 ease-out active:scale-[0.94] aria-disabled:pointer-events-none aria-disabled:opacity-40"
+            className="grid size-11 place-items-center rounded-md border-[1.5px] border-edge transition-[opacity,transform] duration-150 ease-out hover:border-ink active:scale-[0.94] aria-disabled:pointer-events-none aria-disabled:opacity-40"
         >
             {children}
         </button>
