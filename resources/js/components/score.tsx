@@ -19,7 +19,7 @@ export function formatAverage(rating: number): string {
     return rating.toLocaleString('es-ES', { maximumFractionDigits: 1 });
 }
 
-const TOP_SCORE = 10;
+export const TOP_SCORE = 10;
 
 /** The colours of a score's block. Yellow is only for a 10, so it stays rare. */
 export function scoreClass(rating: number): string {

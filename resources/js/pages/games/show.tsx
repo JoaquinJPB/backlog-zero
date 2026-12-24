@@ -6,6 +6,7 @@ import { ExternalIcon } from '@/components/icons';
 import LibraryEntryForm from '@/components/library-entry-form';
 import SectionHeading from '@/components/section-heading';
 import Sticker from '@/components/sticker';
+import { restFoil, tiltFoil } from '@/lib/foil';
 import { useTranslation } from '@/lib/i18n';
 import { shortPlatform } from '@/lib/platform';
 import { glueSticker, STICKER_TRANSITION } from '@/lib/sticker-motion';
@@ -68,33 +69,38 @@ export default function ShowGame({ game, library, players }: ShowGameProps) {
             <Head title={game.name} />
             <article className={COLUMNS}>
                 <div className="grid grid-cols-[var(--card)_minmax(0,1fr)] items-start gap-x-(--gap) gap-y-6 md:grid-rows-[auto_1fr]">
-                    <Sticker
-                        ref={stickerRef}
-                        game={game}
-                        entry={entry}
-                        // Signed in and not logged: its place is still empty.
-                        slot={library !== null && entry === null}
-                        size="lg"
-                        priority
-                        transitionName={STICKER_TRANSITION}
-                        className="z-1 -mt-33 h-auto md:row-span-2 md:-mt-44"
+                    <div
+                        className="foil-stage z-1 -mt-33 md:row-span-2 md:-mt-44"
+                        onPointerMove={tiltFoil}
+                        onPointerLeave={restFoil}
                     >
-                        {entry === null ? undefined : (
-                            <span
-                                aria-hidden="true"
-                                className="flex h-full flex-col justify-center"
-                            >
-                                <span className="text-sm leading-tight font-bold md:type-headline md:text-lg lg:text-2xl">
-                                    {t(`library.statuses.${entry.status}`)}
-                                </span>
-                                {entry.platform && (
-                                    <span className="mt-1 text-sm leading-tight text-ink-muted md:text-base">
-                                        {shortPlatform(entry.platform)}
+                        <Sticker
+                            ref={stickerRef}
+                            game={game}
+                            entry={entry}
+                            // Signed in and not logged: its place is still empty.
+                            slot={library !== null && entry === null}
+                            size="lg"
+                            priority
+                            transitionName={STICKER_TRANSITION}
+                        >
+                            {entry === null ? undefined : (
+                                <span
+                                    aria-hidden="true"
+                                    className="flex h-full flex-col justify-center"
+                                >
+                                    <span className="text-sm leading-tight font-bold md:type-headline md:text-lg lg:text-2xl">
+                                        {t(`library.statuses.${entry.status}`)}
                                     </span>
-                                )}
-                            </span>
-                        )}
-                    </Sticker>
+                                    {entry.platform && (
+                                        <span className="mt-1 text-sm leading-tight text-ink-muted md:text-base">
+                                            {shortPlatform(entry.platform)}
+                                        </span>
+                                    )}
+                                </span>
+                            )}
+                        </Sticker>
+                    </div>
                     <Facts game={game} />
                     <div className="col-span-2 min-w-0 md:col-span-1">
                         {library !== null ? (

@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode, Ref } from 'react';
 import GameCover from '@/components/game-cover';
-import Score from '@/components/score';
+import Score, { TOP_SCORE } from '@/components/score';
 import { cn } from '@/lib/utils';
 import type { GameSummary } from '@/types/games';
 import type { LibraryEntry } from '@/types/library';
@@ -18,6 +18,8 @@ export type StickerEntry = Pick<
     Partial<Pick<LibraryEntry, 'platform'>>;
 
 type StickerLook = 'played' | 'abandoned' | 'pending';
+/** Foil frames (css/foil.css). */
+type StickerFinish = 'gold' | 'rainbow' | 'diamond';
 
 interface StickerProps {
     game: StickerGame;
@@ -46,6 +48,22 @@ function lookOf(entry: StickerEntry | null, slot: boolean): StickerLook {
     return entry?.status === 'abandoned' ? 'abandoned' : 'played';
 }
 
+/** A 10 is gold, the 100% is rainbow, both are diamond. Abandoned games never
+ * show their score, so they get none. */
+function finishOf(entry: StickerEntry | null): StickerFinish | undefined {
+    if (entry === null || lookOf(entry, false) !== 'played') {
+        return undefined;
+    }
+
+    const isTop = entry.rating === TOP_SCORE;
+
+    if (isTop && entry.completed) {
+        return 'diamond';
+    }
+
+    return isTop ? 'gold' : entry.completed ? 'rainbow' : undefined;
+}
+
 /**
  * A game as a player card: the cover, and a lower third with its name and a
  * block with the state, always in the bottom right corner. Played games are
@@ -65,6 +83,7 @@ export default function Sticker({
     className,
 }: StickerProps) {
     const large = size === 'lg';
+    const finish = finishOf(entry);
     const block =
         corner ??
         (entry !== null && (
@@ -86,6 +105,7 @@ export default function Sticker({
             className={cn('sticker sheet', className)}
             data-look={lookOf(entry, slot)}
             data-size={size}
+            data-finish={finish}
             style={{ viewTransitionName: transitionName } as CSSProperties}
         >
             {/* The name is always written next to it. */}

@@ -44,7 +44,8 @@ export function carrySticker(event: MouseEvent<Element>): void {
 
 /**
  * Like the graphic of a scorer: the lower third slides in from the left, then
- * its score lands. Comes back held on its first frame.
+ * its score lands, and its foil with it if it earned one (css/foil.css). Comes
+ * back held on its first frame.
  */
 function holdUnglued(sticker: HTMLElement): Animation[] {
     const third = sticker.querySelector('.sticker-third')?.animate(
@@ -69,7 +70,16 @@ function holdUnglued(sticker: HTMLElement): Animation[] {
                 fill: 'backwards',
             },
         );
-    const parts = [third, score].filter((part) => part !== undefined);
+    const foil = ['::before', '::after'].map((pseudoElement) =>
+        sticker.animate([{ opacity: 0 }, { opacity: 1 }], {
+            pseudoElement,
+            duration: SCORE_MS,
+            delay: SCORE_DELAY_MS,
+            easing: EASE_OUT,
+            fill: 'backwards',
+        }),
+    );
+    const parts = [third, score, ...foil].filter((part) => part !== undefined);
 
     parts.forEach((part) => part.pause());
 

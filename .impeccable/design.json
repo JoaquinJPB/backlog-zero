@@ -348,9 +348,9 @@
         "donts": [
             "Don't use yellow for anything but a 10 or the current section.",
             "Don't paint more blue areas under the band.",
-            "Don't tilt, resize or decorate stickers one by one.",
+            "Don't tilt, resize or decorate stickers one by one: only the three earned foil frames do.",
             "Don't give statuses their own colours.",
-            "Don't add glows, gradients or blur."
+            "Don't add glows, gradients (except the foil frames) or blur."
         ]
     }
 }

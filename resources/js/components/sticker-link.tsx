@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import type { StickerEntry, StickerGame } from '@/components/sticker';
 import Sticker from '@/components/sticker';
+import { restFoil, tiltFoil } from '@/lib/foil';
 import { useTranslation } from '@/lib/i18n';
 import { shortPlatform } from '@/lib/platform';
 import { carrySticker } from '@/lib/sticker-motion';
@@ -50,7 +51,12 @@ export default function StickerLink({
             href={show(game.slug)}
             viewTransition
             onClick={carrySticker}
-            className={cn('group block h-full min-w-0 rounded-md', className)}
+            onPointerMove={tiltFoil}
+            onPointerLeave={restFoil}
+            className={cn(
+                'group foil-stage block h-full min-w-0 rounded-md',
+                className,
+            )}
         >
             <Sticker game={game} entry={entry} corner={corner}>
                 <span

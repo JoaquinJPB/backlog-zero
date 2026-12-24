@@ -146,7 +146,7 @@ Code: tokens in `resources/css/app.css`, the sticker in `resources/css/sticker.c
 
 **The Band Rule.** `.band` redefines the tokens (ink turns white, the accent turns white with blue text), so the same recipes work on blue. `.sheet` puts them back: every white surface carries it, because it may sit on the band. A new white component needs `sheet`.
 
-**The Yellow Rule.** Yellow is a 10 or the current section. `scoreClass()` decides it for scores.
+**The Yellow Rule.** Yellow is a 10 or the current section. `scoreClass()` decides it for scores; the gold foil frame is part of a 10.
 
 **The Two Signals Rule.** Statuses have no colours of their own. Each one has a shape and a word: see Sticker.
 
@@ -199,6 +199,7 @@ Small corners: 6px on cards, rows, buttons, fields and panels, 8px on dialogs, 3
 - **Pending** (backlog, wishlist, or not logged on the game page): no white card, only a dashed outline and a faint cover. A clock or a heart takes the block's place, with its word.
 - `corner` replaces the block (a `Countdown`).
 - **One white margin** (`--sticker-margin`, 8px, 6px on phones; 12px and 8px on the game page) goes round the card and between the cover and the lower third, so the score never touches the cover or the edge.
+- **Foil frames** (`data-finish`, `resources/css/foil.css`): a played game earns its frame. A 10 is **gold**, brushed metal; the 100% is **rainbow**, holographic bands; both together are **diamond**, cut ice with two glints. The foil only fills the margin: the cover stays whole (only the diamond's glints overlap its edge, by 14px at most) and the text sits on its own white plate. Abandoned and pending games never get one, nor do rows or cards that show no entry (favourites, playing now, upcoming). It says nothing new, since the score and the trophy already do, so it needs no label.
 - **Covers are always shown whole**, everywhere: the frame is 3:4, like nearly every IGDB cover, and an odd one sits inside it on `pale`. Never crop them to save height; make the card narrower.
 
 ### Score
@@ -251,9 +252,9 @@ Success is a blue strip, errors a red one, `Notice` a pale one. `ConfirmDialog` 
 
 ### Motion
 
-- **Lower third** (`glueSticker`, about 600ms): the one special moment. When a game becomes finished, the lower third of its sticker slides in and its score block lands. Other saves don't animate.
+- **Lower third** (`glueSticker`, about 600ms): the one special moment. When a game becomes finished, the lower third of its sticker slides in and its score block lands, with its foil frame if it earned one. Other saves don't animate.
 - **Travel** (380ms): the sticker or cover you press moves to the game page with a view transition (`carrySticker`). Browsers without it just change page.
-- **Hover** (180ms): cards rise; pending ones show their cover in colour.
+- **Hover** (180ms): cards rise; pending ones show their cover in colour. Foil cards also tilt towards the pointer (7° at most) and their shine follows it (250ms), and shifts as the page scrolls. The handlers go on `.foil-stage`, which stays still, never on the card that tilts.
 - **Feedback** (150–220ms): press scale, trophy pop, messages rising 6px.
 
 Filters, searches, sorting and tabs change at once. With `prefers-reduced-motion` nothing travels, lifts or slides. No entrance animations on page load.
@@ -266,12 +267,12 @@ Filters, searches, sorting and tabs change at once. With `prefers-reduced-motion
 - **Do** say every state with a shape and a word, not only a colour.
 - **Do** open a page with a band that says something about it, not only its title, when there is something to say.
 - **Do** keep touch targets at 44px (a name inside a row and the 36px favourites arrows are the exceptions) and the focus outline visible.
-- **Do** use the tokens and `@/lib/ui` recipes; new hex values belong in `app.css`.
+- **Do** use the tokens and `@/lib/ui` recipes; new hex values belong in `app.css` (the foils' own are in `foil.css`).
 
 ### Don't:
 
 - **Don't** use yellow for anything but a 10 or the current section.
 - **Don't** paint more blue areas under the band: only blocks, keys and bars.
-- **Don't** tilt, resize or decorate stickers one by one.
+- **Don't** tilt, resize or decorate stickers one by one: only the three foil frames do, and only when they are earned.
 - **Don't** give statuses their own colours.
-- **Don't** add glows, gradients or blur, or set anything in uppercase.
+- **Don't** add glows, gradients (the foil frames are the one exception) or blur, or set anything in uppercase.
