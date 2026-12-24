@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react';
+import type { FormEvent, KeyboardEvent, MouseEvent } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/components/app-layout';
-import GameRow from '@/components/game-row';
+import LibrarySticker from '@/components/library-sticker';
 import { LIBRARY_CSV_ID } from '@/components/library-csv-panel';
 import {
     CloseIcon,
@@ -18,8 +18,15 @@ import type { Pagination } from '@/components/pagination-nav';
 import { useTranslation } from '@/lib/i18n';
 import { filtersQuery, useLibraryFilters } from '@/lib/library-filters';
 import type { LibraryFilters } from '@/lib/library-filters';
-import { STATUS_INK } from '@/lib/status';
-import { buttonClass, fieldClass, pillClass } from '@/lib/ui';
+import {
+    albumClass,
+    buttonClass,
+    emptyClass,
+    fieldClass,
+    iconButtonClass,
+    pageTitleClass,
+    tabClass,
+} from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { search } from '@/routes/games';
 import { index, show } from '@/routes/library';
@@ -87,9 +94,9 @@ export default function LibraryPage({
     };
     const tabsRef = useRef<HTMLElement>(null);
 
-    // Below lg the tabs scroll sideways (seven pills wrap into an orphan
+    // Below lg the tabs scroll sideways (seven tabs wrap into an orphan
     // row on tablets): bring the current one into view, horizontally only
-    // so the page never jumps, clear of the nav's gutter padding.
+    // so the page never jumps.
     useEffect(() => {
         const nav = tabsRef.current;
         const current = nav?.querySelector<HTMLElement>(
@@ -117,7 +124,6 @@ export default function LibraryPage({
             count: counts.all,
             query: {},
             current: status === null && !completed,
-            marker: null,
         },
         ...GAME_STATUSES.map((value) => ({
             id: value,
@@ -125,12 +131,6 @@ export default function LibraryPage({
             count: counts[value],
             query: { status: value },
             current: status === value && !completed,
-            marker: (
-                <span
-                    aria-hidden="true"
-                    className={cn('size-2 rounded-full', STATUS_INK[value].dot)}
-                />
-            ),
         })),
         {
             id: 'completed',
@@ -138,13 +138,6 @@ export default function LibraryPage({
             count: counts.completed,
             query: { completed: 1 },
             current: completed,
-            marker: (
-                <TrophyIcon
-                    filled
-                    aria-hidden="true"
-                    className="size-3.5 text-gold"
-                />
-            ),
         },
     ];
 
@@ -251,18 +244,11 @@ export default function LibraryPage({
     return (
         <AppLayout>
             <Head title={title} />
-            <header className="flex items-baseline justify-between gap-4">
-                <h1 className="font-marquee text-[1.7rem] leading-tight sm:text-5xl">
-                    {title}
-                </h1>
-                <span className="font-score text-3xl text-ink-faint sm:text-5xl">
-                    {counts.all}
-                </span>
-            </header>
+            <h1 className={pageTitleClass}>{title}</h1>
 
             <nav
                 ref={tabsRef}
-                className="-mx-4 mt-5 flex [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain px-4 py-1 sm:-mx-6 sm:px-6 lg:-mx-1 lg:flex-wrap lg:px-1"
+                className="mt-7 flex [scrollbar-width:none] gap-[clamp(18px,2.4vw,30px)] overflow-x-auto overscroll-x-contain rule-b"
                 aria-label={t('library.status_label')}
             >
                 {tabs.map((tab) => (
@@ -276,15 +262,11 @@ export default function LibraryPage({
                             applyFilters({ tab: tab.query }, { push: true }),
                         )}
                         aria-current={tab.current ? 'page' : undefined}
-                        className={pillClass(tab.current)}
+                        className={tabClass(tab.current)}
                     >
-                        {tab.marker}
-                        {/* Baseline, not centre: the smaller count would float above the label. */}
-                        <span className="inline-flex items-baseline gap-2">
-                            {tab.label}
-                            <span className="font-score text-xs opacity-60">
-                                {tab.count}
-                            </span>
+                        {tab.label}
+                        <span className="font-medium tabular-nums">
+                            {tab.count}
                         </span>
                     </Link>
                 ))}
@@ -292,7 +274,7 @@ export default function LibraryPage({
 
             {/* Search gets its own full-width row below lg (the selects row is
                 already full on phones); from lg it shares the row, on the left. */}
-            <div className="flex flex-col gap-3 border-b border-rule py-4 lg:flex-row lg:items-center lg:gap-6">
+            <div className="mt-6 mb-11 flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
                 <form
                     role="search"
                     onSubmit={submitSearch}
@@ -304,9 +286,9 @@ export default function LibraryPage({
                     <div className="group relative">
                         <SearchIcon
                             className={cn(
-                                'pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-ink-faint transition-colors duration-150 group-focus-within:text-gold',
+                                'pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-muted transition-colors duration-150 group-focus-within:text-accent',
                                 searching &&
-                                    'animate-pulse text-gold motion-reduce:animate-none',
+                                    'animate-pulse text-accent motion-reduce:animate-none',
                             )}
                         />
                         <input
@@ -323,7 +305,7 @@ export default function LibraryPage({
                             enterKeyHint="search"
                             className={cn(
                                 fieldClass,
-                                'mt-0 h-10 truncate pl-10 [&::-webkit-search-cancel-button]:appearance-none',
+                                'mt-0 truncate pl-11 [&::-webkit-search-cancel-button]:appearance-none',
                                 term !== '' && 'pr-11',
                             )}
                         />
@@ -332,7 +314,10 @@ export default function LibraryPage({
                                 type="button"
                                 onClick={clearSearch}
                                 aria-label={t('library.search_clear')}
-                                className="absolute top-1/2 right-0.5 grid size-9 -translate-y-1/2 place-items-center rounded-md text-ink-muted transition-colors duration-150 hover:bg-cabinet-high hover:text-ink"
+                                className={cn(
+                                    iconButtonClass,
+                                    'absolute inset-y-px right-0',
+                                )}
                             >
                                 <CloseIcon className="size-4" />
                             </button>
@@ -343,7 +328,7 @@ export default function LibraryPage({
                     (select + direction key) wraps below "Nota" at full width
                     rather than squeezing the criterion out of its select. */}
                 <div className="flex flex-wrap items-center justify-end gap-3 sm:flex-nowrap sm:gap-6 lg:ml-auto">
-                    <label className="flex shrink-0 items-center gap-3 text-sm font-semibold text-ink-muted">
+                    <label className="flex shrink-0 items-center gap-3 font-bold text-ink">
                         <span>{t('library.rating_filter_label')}</span>
                         <Select
                             id={RATING_SELECT_ID}
@@ -360,7 +345,7 @@ export default function LibraryPage({
                                             : Number(event.target.value),
                                 })
                             }
-                            className="mt-0 h-10 w-24 pr-9"
+                            className="mt-0 w-26 pr-9"
                         >
                             <option value="">
                                 {t('library.rating_filter_all')}
@@ -380,7 +365,7 @@ export default function LibraryPage({
                         <label
                             htmlFor={SORT_SELECT_ID}
                             id={SORT_LABEL_ID}
-                            className="mr-1 shrink-0 text-sm font-semibold text-ink-muted max-sm:sr-only"
+                            className="mr-1 shrink-0 font-bold text-ink max-sm:sr-only"
                         >
                             {t('library.sort_label')}
                         </label>
@@ -393,7 +378,7 @@ export default function LibraryPage({
                                 })
                             }
                             wrapperClassName="min-w-0 flex-1 sm:w-44 sm:flex-none"
-                            className="mt-0 h-10 truncate pr-9"
+                            className="mt-0 pr-9"
                         >
                             {LIBRARY_SORTS.map((value) => (
                                 <option key={value} value={value}>
@@ -412,7 +397,7 @@ export default function LibraryPage({
                             aria-label={directionLabel}
                             aria-describedby={SORT_DIRECTION_HINT_ID}
                             title={directionLabel}
-                            className="grid size-10 shrink-0 place-items-center rounded-md border border-rule-strong bg-cabinet text-ink-muted transition-[color,border-color,transform] duration-150 ease-out outline-none select-none hover:border-ink-faint hover:text-ink focus-visible:border-gold focus-visible:ring-3 focus-visible:ring-gold/20 active:scale-[0.97]"
+                            className="grid size-[46px] shrink-0 place-items-center rounded-md border-2 border-line transition-[border-color,transform] duration-150 ease-out select-none hover:border-ink active:scale-[0.97]"
                         >
                             <SortDescendingIcon
                                 className={cn(
@@ -456,12 +441,13 @@ export default function LibraryPage({
             ) : (
                 <ul
                     className={cn(
+                        albumClass,
                         'transition-opacity duration-200',
                         searching && 'opacity-50',
                     )}
                 >
                     {entries.map((entry) => (
-                        <GameRow
+                        <LibrarySticker
                             key={entry.id}
                             entry={entry}
                             sortedBy={sortedDate}
@@ -523,8 +509,6 @@ interface LibraryTab {
     count: number;
     query: RouteQueryOptions['query'];
     current: boolean;
-    /** Status dot or trophy shown before the label. */
-    marker: ReactNode;
 }
 
 /**
@@ -570,9 +554,9 @@ function LibraryEmpty({
         const Icon = query === null ? LibraryIcon : SearchIcon;
 
         return (
-            <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-rule-strong px-6 py-12 text-center">
-                <Icon className="size-9 text-ink-faint" />
-                <p className="mt-4 max-w-sm wrap-anywhere text-ink-muted">
+            <div className={emptyClass}>
+                <Icon className="size-9 text-ink" />
+                <p className="mt-4 max-w-sm wrap-anywhere">
                     {/* The typed term goes last: see translate(). */}
                     {t(key, { score, tab: tab ?? '', query: query ?? '' })}
                 </p>
@@ -613,13 +597,13 @@ function LibraryEmpty({
     const showSearch = owner === null && !completed;
 
     return (
-        <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-rule-strong px-6 py-12 text-center">
+        <div className={emptyClass}>
             {completed ? (
-                <TrophyIcon className="size-9 text-ink-faint" />
+                <TrophyIcon className="size-9 text-ink" />
             ) : (
-                <LibraryIcon className="size-9 text-ink-faint" />
+                <LibraryIcon className="size-9 text-ink" />
             )}
-            <p className="mt-4 max-w-sm text-ink-muted">{message}</p>
+            <p className="mt-4 max-w-sm">{message}</p>
             {showSearch && (
                 <Link
                     href={search()}
@@ -630,11 +614,11 @@ function LibraryEmpty({
                 </Link>
             )}
             {showSearch && libraryEmpty && (
-                <p className="mt-5 max-w-sm text-sm text-balance text-ink-muted">
+                <p className="mt-5 max-w-sm text-balance">
                     {t('library.empty_import_lead')}{' '}
                     <Link
                         href={`${profile.url()}#${LIBRARY_CSV_ID}`}
-                        className="rounded-sm font-medium text-ink underline decoration-rule-strong underline-offset-3 transition-colors hover:decoration-ink-muted"
+                        className="font-bold text-ink underline decoration-2 hover:text-accent"
                     >
                         {t('library.empty_import_link')}
                     </Link>

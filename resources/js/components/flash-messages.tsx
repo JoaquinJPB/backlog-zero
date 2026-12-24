@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
  * produced them (the library form renders them above its buttons).
  */
 export default function FlashMessages({
-    className = 'mb-6',
+    className = 'mb-9',
 }: {
     /** Spacing around each message; pass "" inside a `space-y-*` parent. */
     className?: string;
@@ -50,19 +50,14 @@ function Flash({
         <p
             role={tone === 'error' ? 'alert' : 'status'}
             className={cn(
-                'flex animate-flash-in items-start gap-3 rounded-lg border px-4 py-3 text-sm font-medium',
+                'flex animate-rise items-start gap-3 rounded-md px-4 py-3 font-bold',
                 tone === 'error'
-                    ? 'border-red/40 bg-red/10 text-[#ffb3b3]'
-                    : 'border-gold/40 bg-gold/10 text-[#ffe7a0]',
+                    ? 'bg-stamp text-white'
+                    : 'bg-paper text-print',
                 className,
             )}
         >
-            <Icon
-                className={cn(
-                    'mt-px size-[18px] shrink-0',
-                    tone === 'error' ? 'text-red' : 'text-gold',
-                )}
-            />
+            <Icon className="mt-0.5 size-5 shrink-0" />
             {message}
         </p>
     );

@@ -8,14 +8,11 @@ export function parseLocalDate(date: string): Date {
     return new Date(year, month - 1, day);
 }
 
-/** "vie, 5 dic", with the day numeral split out so it can be set as a score. */
-export function releaseDateParts(
-    date: string,
-    locale: string,
-): Intl.DateTimeFormatPart[] {
+/** "vie, 5 dic". */
+export function formatReleaseDate(date: string, locale: string): string {
     return new Intl.DateTimeFormat(locale, {
         weekday: 'short',
         day: 'numeric',
         month: 'short',
-    }).formatToParts(parseLocalDate(date));
+    }).format(parseLocalDate(date));
 }

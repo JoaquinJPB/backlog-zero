@@ -30,6 +30,16 @@ export function SearchIcon(props: IconProps) {
     );
 }
 
+export function HomeIcon(props: IconProps) {
+    return (
+        <Icon {...props}>
+            <path d="M4 11 12 4l8 7" />
+            <path d="M6 9.5V20h12V9.5" />
+            <path d="M10 20v-5.5h4V20" />
+        </Icon>
+    );
+}
+
 /** Three game cases on a shelf. */
 export function LibraryIcon(props: IconProps) {
     return (

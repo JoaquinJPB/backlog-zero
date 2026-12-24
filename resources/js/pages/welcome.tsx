@@ -25,7 +25,7 @@ interface WelcomeProps {
 }
 
 // The landing is the upcoming releases strip. Signed-in users get two
-// smaller social strips above it ("who plays what", then "who finished
+// social strips above it ("who plays what", then "who finished
 // what") and their own upcoming wishlist games below it. Every section uses
 // an h2 heading, so the page's h1 is visually hidden and comes before them.
 export default function Welcome({
@@ -40,14 +40,16 @@ export default function Welcome({
         <AppLayout>
             <Head title={t('welcome.title')} />
             <h1 className="sr-only">{t('welcome.title')}</h1>
-            {playingNow !== null && <PlayingNowStrip cards={playingNow} />}
-            {recentlyFinished !== null && (
-                <RecentlyFinishedStrip entries={recentlyFinished} />
-            )}
-            <UpcomingCarousel games={upcoming} />
-            {upcomingWishlist !== null && (
-                <UpcomingWishlistStrip games={upcomingWishlist} />
-            )}
+            <div className="space-y-section">
+                {playingNow !== null && <PlayingNowStrip cards={playingNow} />}
+                {recentlyFinished !== null && (
+                    <RecentlyFinishedStrip entries={recentlyFinished} />
+                )}
+                <UpcomingCarousel games={upcoming} />
+                {upcomingWishlist !== null && (
+                    <UpcomingWishlistStrip games={upcomingWishlist} />
+                )}
+            </div>
         </AppLayout>
     );
 }

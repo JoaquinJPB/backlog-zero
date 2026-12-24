@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <meta name="theme-color" content="#110f18">
+        <meta name="theme-color" content="#2b2d32">
         <meta name="color-scheme" content="dark">
 
         <link rel="icon" href="/favicon.ico" sizes="any">

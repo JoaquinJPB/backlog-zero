@@ -12,7 +12,7 @@ export interface Pagination {
 }
 
 // Phones get icon-only buttons so the row fits at 320px.
-const linkClass = buttonClass('secondary', 'sm', 'max-sm:w-10 max-sm:px-0');
+const linkClass = buttonClass('secondary', 'sm', 'max-sm:w-11 max-sm:px-0');
 
 export default function PaginationNav({
     pagination,
@@ -26,7 +26,7 @@ export default function PaginationNav({
     }
 
     return (
-        <nav className="mt-10 flex items-center justify-between gap-4 border-t border-rule pt-6">
+        <nav className="mt-section flex items-center justify-between gap-4 pt-6 rule-t">
             {pagination.prev_url !== null ? (
                 <Link
                     href={pagination.prev_url}
@@ -41,7 +41,7 @@ export default function PaginationNav({
             ) : (
                 <span />
             )}
-            <span className="font-score text-sm text-ink-muted">
+            <span className="text-ink-muted tabular-nums">
                 {t('library.page_of', {
                     current: pagination.current_page,
                     last: pagination.last_page,

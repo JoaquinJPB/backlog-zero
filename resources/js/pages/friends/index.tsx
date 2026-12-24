@@ -1,8 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/components/app-layout';
-import { Avatar } from '@/components/app-nav';
+import Avatar from '@/components/avatar';
 import { JournalIcon, LibraryIcon, UsersIcon } from '@/components/icons';
 import { useTranslation } from '@/lib/i18n';
+import { emptyClass, iconButtonClass, pageTitleClass } from '@/lib/ui';
+import { cn } from '@/lib/utils';
 import { show as journalOf } from '@/routes/journal';
 import { show as libraryOf } from '@/routes/library';
 import { show as profileOf } from '@/routes/profile';
@@ -19,28 +21,24 @@ export default function FriendsPage({ friends }: { friends: Friend[] }) {
     return (
         <AppLayout>
             <Head title={t('friends.title')} />
-            <header className="flex items-baseline justify-between gap-4">
-                <h1 className="font-marquee text-[1.7rem] leading-tight sm:text-5xl">
-                    {t('friends.title')}
-                </h1>
-                <span className="font-score text-3xl text-ink-faint sm:text-5xl">
+            <header className="flex items-end justify-between gap-4">
+                <h1 className={pageTitleClass}>{t('friends.title')}</h1>
+                <span className="type-headline text-[clamp(3.2rem,7vw,5rem)] leading-[0.85] text-accent">
                     {friends.length}
                 </span>
             </header>
-            <p className="mt-3 max-w-xl text-sm text-ink-muted">
+            <p className="mt-4 max-w-xl text-ink-muted">
                 {t('friends.subtitle')}
             </p>
 
             {friends.length === 0 ? (
-                <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-rule-strong px-6 py-12 text-center">
-                    <UsersIcon className="size-9 text-ink-faint" />
-                    <p className="mt-4 max-w-sm text-ink-muted">
-                        {t('friends.empty')}
-                    </p>
+                <div className={cn(emptyClass, 'mt-8')}>
+                    <UsersIcon className="size-9 text-ink" />
+                    <p className="mt-4 max-w-sm">{t('friends.empty')}</p>
                 </div>
             ) : (
                 <ul
-                    className="mt-7 border-t border-rule"
+                    className="mt-section grid gap-x-14 gap-y-3 pt-9 rule-t md:grid-cols-2"
                     aria-label={tc('friends.count', friends.length)}
                 >
                     {friends.map((friend) => (
@@ -60,22 +58,22 @@ function FriendRow({ friend }: { friend: Friend }) {
     const { t } = useTranslation();
 
     return (
-        <li className="flex items-center gap-2 border-b border-rule">
+        <li className="flex min-w-0 items-center gap-2">
             <Link
                 href={profileOf(friend.username)}
                 aria-label={t('friends.go_to_profile', { name: friend.name })}
-                className="group -mx-3 flex min-w-0 flex-1 items-center gap-3.5 rounded-lg px-3 py-3 transition-colors duration-150 hover:bg-cabinet-raised sm:gap-4"
+                className="group flex min-w-0 flex-1 items-center gap-4 py-2"
             >
                 <Avatar
                     url={friend.avatar_url}
                     name={friend.name}
-                    className="size-10 shrink-0 text-base transition-transform duration-200 ease-out group-hover:-translate-y-0.5 sm:size-11"
+                    className="size-14 border-4 border-paper text-xl"
                 />
                 <span className="min-w-0">
-                    <span className="block truncate leading-snug font-semibold group-hover:text-gold">
+                    <span className="block truncate text-lg leading-snug font-bold decoration-2 underline-offset-4 group-hover:underline">
                         {friend.name}
                     </span>
-                    <span className="block truncate font-score text-sm text-ink-muted">
+                    <span className="block truncate text-[15px] text-ink-muted">
                         @{friend.username}
                     </span>
                 </span>
@@ -106,12 +104,8 @@ function SectionButton({
     icon: typeof JournalIcon;
 }) {
     return (
-        <Link
-            href={href}
-            title={label}
-            className="grid size-10 place-items-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-cabinet-raised hover:text-gold"
-        >
-            <Icon className="size-[18px]" />
+        <Link href={href} title={label} className={iconButtonClass}>
+            <Icon className="size-6" />
             <span className="sr-only">{label}</span>
         </Link>
     );

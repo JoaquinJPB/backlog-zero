@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { prefersReducedMotion } from '@/lib/motion';
 
 /** Share of the visible width one button press scrolls. */
 const PAGE_FRACTION = 0.85;
 /** Sub-pixel slack so a fully scrolled row counts as the end. */
 const EDGE_SLACK = 2;
-
-function prefersReducedMotion(): boolean {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
 
 /**
  * State for a native horizontal scroll strip paged by previous/next

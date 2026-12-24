@@ -3,15 +3,16 @@ import type { FormEvent, Ref } from 'react';
 import { useRef, useState } from 'react';
 import { update } from '@/actions/App/Http/Controllers/Settings/FavoriteGamesController';
 import FavoriteGamePicker from '@/components/favorite-game-picker';
-import GameCover from '@/components/game-cover';
 import {
     ChevronLeftIcon,
     ChevronRightIcon,
     CloseIcon,
     PlusIcon,
 } from '@/components/icons';
+import SectionHeading from '@/components/section-heading';
+import Sticker from '@/components/sticker';
 import { useTranslation } from '@/lib/i18n';
-import { buttonClass, errorClass, hintClass, panelClass } from '@/lib/ui';
+import { buttonClass, errorClass, iconButtonClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import type { GameSummary } from '@/types/games';
 
@@ -22,11 +23,8 @@ interface FavoriteGamesEditorProps {
     searchMax: number;
 }
 
-const iconButtonClass =
-    'grid size-8 place-items-center rounded-md text-ink-muted transition-colors duration-150 hover:bg-cabinet-high hover:text-ink disabled:pointer-events-none disabled:opacity-30';
-
 /**
- * The favourite games panel of /settings/profile: `max` slots, filled ones
+ * The favourite games section of /settings/profile: `max` slots, filled ones
  * first. Nothing is saved until "Guardar favoritos"; the whole ordered
  * list goes to the server as slugs.
  */
@@ -88,18 +86,16 @@ export default function FavoriteGamesEditor({
             <form
                 onSubmit={submit}
                 aria-labelledby="favorites-title"
-                className={cn(panelClass, 'mt-6 space-y-5 p-5 sm:p-6')}
+                className="mt-section space-y-6"
             >
-                <div>
-                    <h2 id="favorites-title" className="text-lg font-semibold">
-                        {t('favorites.title')}
-                    </h2>
-                    <p className={hintClass}>
-                        {t('favorites.settings_hint', { max })}
-                    </p>
-                </div>
+                <SectionHeading
+                    id="favorites-title"
+                    subtitle={t('favorites.settings_hint', { max })}
+                >
+                    {t('favorites.title')}
+                </SectionHeading>
 
-                <ol className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5">
+                <ol className="grid grid-cols-3 gap-x-5 gap-y-6 sm:grid-cols-5">
                     {Array.from({ length: max }, (_, index) => {
                         const game = games.at(index);
 
@@ -121,12 +117,8 @@ export default function FavoriteGamesEditor({
 
                         return (
                             <li key={game.slug} className="min-w-0">
-                                <GameCover
-                                    imageId={game.cover_image_id}
-                                    name={game.name}
-                                    size="big"
-                                />
-                                <div className="mt-1.5 -ml-1.5 flex items-center">
+                                <Sticker game={game} />
+                                <div className="-mx-1.5 mt-1.5 flex items-center justify-between">
                                     <button
                                         type="button"
                                         disabled={index === 0}
@@ -134,9 +126,9 @@ export default function FavoriteGamesEditor({
                                         aria-label={t('favorites.move_left', {
                                             name: game.name,
                                         })}
-                                        className={iconButtonClass}
+                                        className={cn(iconButtonClass, 'w-9')}
                                     >
-                                        <ChevronLeftIcon className="size-4" />
+                                        <ChevronLeftIcon className="size-5" />
                                     </button>
                                     <button
                                         type="button"
@@ -145,9 +137,9 @@ export default function FavoriteGamesEditor({
                                         aria-label={t('favorites.move_right', {
                                             name: game.name,
                                         })}
-                                        className={iconButtonClass}
+                                        className={cn(iconButtonClass, 'w-9')}
                                     >
-                                        <ChevronRightIcon className="size-4" />
+                                        <ChevronRightIcon className="size-5" />
                                     </button>
                                     <button
                                         type="button"
@@ -166,13 +158,13 @@ export default function FavoriteGamesEditor({
                                         })}
                                         className={cn(
                                             iconButtonClass,
-                                            'ml-auto hover:bg-red/10 hover:text-red',
+                                            'w-9 hover:text-alert',
                                         )}
                                     >
-                                        <CloseIcon className="size-4" />
+                                        <CloseIcon className="size-5" />
                                     </button>
                                 </div>
-                                <p className="mt-1 line-clamp-2 text-sm leading-snug font-semibold">
+                                <p className="line-clamp-2 text-[15px] leading-snug font-bold wrap-anywhere">
                                     {game.name}
                                 </p>
                             </li>
@@ -186,12 +178,12 @@ export default function FavoriteGamesEditor({
                     </p>
                 )}
 
-                <div className="border-t border-rule pt-5">
+                <div>
                     <button
                         ref={submitRef}
                         type="submit"
                         disabled={form.processing || !form.isDirty}
-                        className={buttonClass('primary', 'md', 'w-full')}
+                        className={buttonClass('primary')}
                     >
                         {t('favorites.submit')}
                     </button>
@@ -228,14 +220,11 @@ function EmptySlot({
 }) {
     const { t } = useTranslation();
     const box =
-        'grid aspect-[264/374] w-full place-items-center rounded-[5px] border border-dashed p-2 text-center text-xs';
+        'grid aspect-[278/388] w-full place-items-center rounded-[7px] border-2 border-dashed border-line p-2 text-center text-[15px]';
 
     if (!first) {
         return (
-            <div
-                aria-hidden="true"
-                className={cn(box, 'border-rule text-ink-faint')}
-            >
+            <div aria-hidden="true" className={cn(box, 'text-ink-muted')}>
                 {t('favorites.empty_slot')}
             </div>
         );
@@ -248,7 +237,7 @@ function EmptySlot({
             onClick={onAdd}
             className={cn(
                 box,
-                'border-rule-strong font-semibold text-ink-muted transition-colors duration-150 hover:border-gold hover:bg-gold/5 hover:text-gold',
+                'font-bold transition-colors duration-150 hover:border-accent hover:text-accent',
             )}
         >
             <span className="grid justify-items-center gap-1.5">

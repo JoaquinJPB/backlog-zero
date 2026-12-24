@@ -58,7 +58,7 @@ export function StarRatingDisplay({
 
     return (
         <span
-            className={cn('inline-flex text-gold', className)}
+            className={cn('inline-flex text-accent', className)}
             role="img"
             aria-label={t('library.rating_value', {
                 score: formatScore(rating),
@@ -90,17 +90,17 @@ export function StarRatingInput({ value, onChange }: StarRatingInputProps) {
     const name = useId();
 
     return (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <div
                 role="radiogroup"
                 aria-label={t('library.rating_label')}
-                className="relative -mx-1 flex text-gold"
+                className="relative -mx-1 flex text-accent"
             >
                 {Array.from({ length: STARS }, (_, index) => (
                     <StarIcon
                         key={index}
                         fill={starFill(index + 1, value ?? 0)}
-                        className="size-10 px-1 sm:size-9"
+                        className="size-12 px-1"
                     />
                 ))}
                 <div className="absolute inset-0 flex">
@@ -123,7 +123,7 @@ export function StarRatingInput({ value, onChange }: StarRatingInputProps) {
                                     onChange={() => onChange(rating)}
                                     className="peer sr-only"
                                 />
-                                <span className="block h-full rounded-sm peer-focus-visible:ring-2 peer-focus-visible:ring-gold" />
+                                <span className="block h-full rounded-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ink" />
                                 <span className="sr-only">
                                     {t('library.rating_value', {
                                         score: formatScore(rating),
@@ -135,27 +135,29 @@ export function StarRatingInput({ value, onChange }: StarRatingInputProps) {
                 </div>
             </div>
 
-            <div className="flex items-baseline gap-3">
+            {/* On phones only "Quitar nota" may wrap: the score stays beside
+                the stars. */}
+            <div className="contents items-baseline gap-3 sm:flex">
                 <span
                     // Remount on change so the tick replays.
                     key={value ?? 'none'}
                     aria-hidden="true"
                     className={cn(
-                        'inline-block min-w-[2.2ch] animate-score-tick font-score text-4xl',
-                        value === null ? 'text-ink-faint' : 'text-gold',
+                        'inline-block min-w-[2.2ch] animate-score-tick type-headline text-[2.8rem]',
+                        value === null ? 'text-ink-muted' : 'text-accent',
                     )}
                 >
                     {value === null ? '–' : formatScore(value)}
                 </span>
                 {value === null ? (
-                    <span className="text-sm text-ink-muted">
+                    <span className="text-ink-muted">
                         {t('library.rating_none')}
                     </span>
                 ) : (
                     <button
                         type="button"
                         onClick={() => onChange(null)}
-                        className="rounded-sm text-sm font-medium text-ink-muted underline decoration-rule-strong transition-colors hover:text-ink hover:decoration-ink-muted"
+                        className="min-h-11 font-bold text-ink-muted underline decoration-2 transition-colors hover:text-ink"
                     >
                         {t('library.rating_clear')}
                     </button>

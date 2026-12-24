@@ -1,12 +1,11 @@
-import { Link } from '@inertiajs/react';
 import { useId } from 'react';
 import GameCover from '@/components/game-cover';
+import Rail from '@/components/rail';
 import ReleaseDate from '@/components/release-date';
-import StripArrows from '@/components/strip-arrows';
+import SectionHeading from '@/components/section-heading';
+import StickerLink from '@/components/sticker-link';
 import { useTranslation } from '@/lib/i18n';
-import { useScrollStrip } from '@/lib/scroll-strip';
-import { cn } from '@/lib/utils';
-import { show } from '@/routes/games';
+import { emptyClass } from '@/lib/ui';
 import type { UpcomingGame } from '@/types/games';
 
 /**
@@ -25,115 +24,70 @@ function byReleaseDate(games: UpcomingGame[]): UpcomingGame[] {
     );
 }
 
-/**
- * The landing's "Próximos estrenos" row: covers in a native scroll-snap
- * strip (swipe, trackpad, Tab between links) plus previous/next buttons
- * that page through it and switch off at either end.
- */
-
+/** The landing's "Próximos estrenos": sealed packs with a countdown. */
 export default function UpcomingCarousel({ games }: { games: UpcomingGame[] }) {
     const { t } = useTranslation();
     const headingId = useId();
-    const {
-        ref: scrollerRef,
-        canPrev,
-        canNext,
-        page,
-    } = useScrollStrip<HTMLOListElement>(games.length);
-
-    const heading = (
-        <h2 id={headingId} className="font-label text-sm text-ink-muted">
-            {t('welcome.upcoming.title')}
-        </h2>
-    );
 
     // Nothing stored in the window yet (e.g. before the first sync); say so
     // instead of leaving the landing blank.
     if (games.length === 0) {
         return (
-            <section
-                aria-labelledby={headingId}
-                className="border-t border-rule pt-4"
-            >
-                {heading}
-                <div className="mt-6 flex flex-col items-center rounded-xl border border-dashed border-rule-strong px-6 py-12 text-center">
-                    <p className="max-w-sm text-ink-muted">
-                        {t('welcome.upcoming.empty')}
-                    </p>
-                </div>
+            <section aria-labelledby={headingId}>
+                <SectionHeading id={headingId}>
+                    {t('welcome.upcoming.title')}
+                </SectionHeading>
+                <p className={`${emptyClass} mt-6`}>
+                    {t('welcome.upcoming.empty')}
+                </p>
             </section>
         );
     }
 
     return (
-        <section
-            aria-labelledby={headingId}
-            className="border-t border-rule pt-4"
+        <Rail
+            title={t('welcome.upcoming.title')}
+            subtitle={t('welcome.upcoming.subtitle')}
+            previousLabel={t('welcome.upcoming.previous')}
+            nextLabel={t('welcome.upcoming.next')}
+            count={games.length}
         >
-            <div className="flex items-end justify-between gap-4">
-                <div className="min-w-0">
-                    {heading}
-                    <p className="mt-1 text-sm text-ink-faint">
-                        {t('welcome.upcoming.subtitle')}
-                    </p>
-                </div>
-                <StripArrows
-                    canPrev={canPrev}
-                    canNext={canNext}
-                    onPage={page}
-                    previousLabel={t('welcome.upcoming.previous')}
-                    nextLabel={t('welcome.upcoming.next')}
-                />
-            </div>
-
-            <ol
-                ref={scrollerRef}
-                className="-mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-4 overflow-x-auto overscroll-x-contain px-4 pt-2 pb-3 sm:-mx-2 sm:scroll-px-2 sm:gap-5 sm:px-2 [&::-webkit-scrollbar]:hidden"
-            >
-                {byReleaseDate(games).map((game) => (
-                    <UpcomingCard key={game.slug} game={game} />
-                ))}
-            </ol>
-        </section>
+            {byReleaseDate(games).map((game) => (
+                <UpcomingPack key={game.slug} game={game} />
+            ))}
+        </Rail>
     );
 }
 
-function UpcomingCard({ game }: { game: UpcomingGame }) {
+function UpcomingPack({ game }: { game: UpcomingGame }) {
     const { tc } = useTranslation();
-    const days = game.days_until;
+    const countdown = tc('welcome.upcoming.countdown', game.days_until);
 
     return (
-        <li className="w-36 shrink-0 snap-start sm:w-40 lg:w-44">
-            <Link
-                href={show(game.slug)}
-                className="group block rounded-lg focus-visible:outline-offset-4"
+        <li className="w-37 shrink-0 snap-start sm:w-41">
+            <StickerLink
+                game={game}
+                picture={
+                    <span className="pack">
+                        <GameCover
+                            imageId={game.cover_image_id}
+                            name={game.name}
+                            className="rounded-none"
+                        />
+                        <span className="pack-band">{countdown}</span>
+                    </span>
+                }
             >
-                <GameCover
-                    imageId={game.cover_image_id}
-                    name={game.name}
-                    size="big"
-                    className="transition-transform duration-200 ease-out group-hover:-translate-y-1"
-                />
-                <p
-                    className={cn(
-                        'mt-3 font-label text-xs',
-                        days <= 1 ? 'text-ink' : 'text-ink-muted',
-                    )}
-                >
-                    {tc('welcome.upcoming.countdown', days)}
-                </p>
-                <p className="mt-1 line-clamp-2 text-sm leading-snug font-semibold break-words transition-colors duration-150 group-hover:text-gold">
-                    {game.name}
-                </p>
-                <p className="mt-1 text-xs text-ink-muted">
+                <span className="mt-1 text-[15px] leading-snug text-ink-muted">
+                    <span className="sr-only">{countdown}. </span>
                     <ReleaseDate date={game.release_date} />
-                </p>
-                {game.platforms.length > 0 && (
-                    <p className="mt-0.5 truncate text-xs text-ink-faint">
-                        {game.platforms.join(' · ')}
-                    </p>
-                )}
-            </Link>
+                    {game.platforms.length > 0 && (
+                        <span className="line-clamp-2">
+                            {game.platforms.join(', ')}
+                        </span>
+                    )}
+                </span>
+            </StickerLink>
         </li>
     );
 }

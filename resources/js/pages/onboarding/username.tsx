@@ -4,8 +4,7 @@ import { store } from '@/actions/App/Http/Controllers/Onboarding/UsernameControl
 import AppLayout from '@/components/app-layout';
 import UsernameField from '@/components/username-field';
 import { useTranslation } from '@/lib/i18n';
-import { buttonClass, panelClass } from '@/lib/ui';
-import { cn } from '@/lib/utils';
+import { buttonClass, pageTitleClass } from '@/lib/ui';
 
 interface UsernameRules {
     min: number;
@@ -32,20 +31,15 @@ export default function ChooseUsername({
     return (
         <AppLayout width="narrow">
             <Head title={t('onboarding.title')} />
-            <h1 className="font-marquee text-4xl leading-tight">
-                {t('onboarding.title')}
-            </h1>
-            <p className="mt-3 text-ink-muted">
+            <h1 className={pageTitleClass}>{t('onboarding.title')}</h1>
+            <p className="mt-5 text-lg text-ink-muted">
                 {t('onboarding.intro', { url: '' })}
-                <span className="font-score text-gold">
+                <span className="font-bold text-accent">
                     /u/{form.data.username || '…'}
                 </span>
             </p>
 
-            <form
-                onSubmit={submit}
-                className={cn(panelClass, 'mt-8 space-y-6 p-5 sm:p-6')}
-            >
+            <form onSubmit={submit} className="mt-9 space-y-6 pt-9 rule-t">
                 <UsernameField
                     value={form.data.username}
                     onChange={(value) => form.setData('username', value)}
@@ -55,7 +49,7 @@ export default function ChooseUsername({
                 <button
                     type="submit"
                     disabled={form.processing}
-                    className={buttonClass('primary', 'md', 'w-full')}
+                    className={buttonClass('primary')}
                 >
                     {t('onboarding.submit')}
                 </button>

@@ -1,15 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { search } from '@/actions/App/Http/Controllers/Settings/FavoriteGamesController';
-import GameCover from '@/components/game-cover';
-import {
-    AlertIcon,
-    CheckIcon,
-    CloseIcon,
-    SearchIcon,
-} from '@/components/icons';
+import GameResult from '@/components/game-result';
+import { CheckIcon, CloseIcon, SearchIcon } from '@/components/icons';
+import Notice from '@/components/notice';
 import { useTranslation } from '@/lib/i18n';
-import { panelClass } from '@/lib/ui';
+import { dialogClass, fieldClass, iconButtonClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import type { GameSummary } from '@/types/games';
 
@@ -155,22 +151,21 @@ export default function FavoriteGamePicker({
                 setSearching(false);
             }}
             className={cn(
-                panelClass,
-                'm-auto flex max-h-[min(40rem,calc(100dvh-2rem))] w-[calc(100%-2rem)] max-w-lg flex-col bg-cabinet-raised p-0 text-ink shadow-[0_30px_60px_-24px_rgb(0_0_0/0.9)]',
-                'not-open:hidden backdrop:bg-cabinet/75 backdrop:backdrop-blur-sm open:animate-rise',
+                dialogClass,
+                'flex max-h-[min(40rem,calc(100dvh-2rem))] max-w-lg flex-col not-open:hidden',
             )}
         >
             <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-6">
-                <h2 id={titleId} className="text-lg font-semibold">
+                <h2 id={titleId} className="type-headline text-3xl">
                     {t('favorites.picker_title')}
                 </h2>
                 <button
                     type="button"
                     onClick={onClose}
                     aria-label={t('favorites.picker_close')}
-                    className="grid size-9 place-items-center rounded-md text-ink-muted transition-colors duration-150 hover:bg-cabinet-high hover:text-ink"
+                    className={cn(iconButtonClass, '-mr-2.5')}
                 >
-                    <CloseIcon className="size-4" />
+                    <CloseIcon className="size-5" />
                 </button>
             </div>
 
@@ -181,8 +176,8 @@ export default function FavoriteGamePicker({
                 <div className="group relative">
                     <SearchIcon
                         className={cn(
-                            'pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-ink-faint transition-colors duration-150 group-focus-within:text-gold',
-                            busy && 'animate-pulse text-gold',
+                            'pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-ink-muted transition-colors duration-150 group-focus-within:text-accent',
+                            busy && 'animate-pulse text-accent',
                         )}
                     />
                     <input
@@ -195,25 +190,27 @@ export default function FavoriteGamePicker({
                         autoComplete="off"
                         enterKeyHint="search"
                         autoFocus
-                        className="h-12 w-full rounded-lg border border-rule-strong bg-cabinet pr-3 pl-11 text-base text-ink transition-colors duration-150 outline-none placeholder:text-ink-faint hover:border-ink-faint focus:border-gold focus:ring-3 focus:ring-gold/20 [&::-webkit-search-cancel-button]:appearance-none"
+                        className={cn(
+                            fieldClass,
+                            'mt-0 pl-11 [&::-webkit-search-cancel-button]:appearance-none',
+                        )}
                     />
                 </div>
-                <p className="mt-2 text-sm text-ink-muted" aria-live="polite">
+                <p
+                    className="mt-2 text-[15px] text-ink-muted"
+                    aria-live="polite"
+                >
                     {busy
                         ? t('games.search.searching')
                         : t('games.search.hint', { min: searchMin })}
                 </p>
             </div>
 
-            <div className="mt-3 min-h-0 flex-1 overflow-y-auto border-t border-rule px-3 py-2 sm:px-4">
+            <div className="mt-4 min-h-0 flex-1 overflow-y-auto px-5 py-3 rule-t sm:px-6">
                 {failed && (
-                    <p
-                        role="alert"
-                        className="m-2 flex items-start gap-3 rounded-lg border border-gold/40 bg-gold/10 px-4 py-3 text-sm font-medium text-[#ffe7a0]"
-                    >
-                        <AlertIcon className="mt-px size-[18px] shrink-0 text-gold" />
+                    <Notice role="alert" className="my-2">
                         {t('games.search.failed')}
-                    </p>
+                    </Notice>
                 )}
                 {showEmpty && (
                     <p className="px-3 py-8 text-center text-ink-muted">
@@ -259,32 +256,17 @@ function ResultRow({
                 type="button"
                 disabled={taken}
                 onClick={onPick}
-                className="group flex w-full items-center gap-3.5 rounded-lg px-2 py-2 text-left transition-colors duration-150 hover:bg-cabinet-high disabled:cursor-default disabled:opacity-55 disabled:hover:bg-transparent"
+                className="group flex w-full items-center gap-4 py-2 text-left disabled:cursor-default"
             >
-                <GameCover
-                    imageId={game.cover_image_id}
-                    name={game.name}
-                    size="xs"
+                <GameResult
+                    game={game}
+                    note={taken ? t('favorites.already_added') : undefined}
+                    end={
+                        taken ? (
+                            <CheckIcon className="size-5 shrink-0 text-accent" />
+                        ) : undefined
+                    }
                 />
-                <span className="min-w-0 flex-1">
-                    <span className="block font-semibold group-enabled:group-hover:text-gold">
-                        {game.name}
-                    </span>
-                    <span className="mt-0.5 line-clamp-1 text-sm text-ink-muted">
-                        {taken
-                            ? t('favorites.already_added')
-                            : game.platforms.join(' · ')}
-                    </span>
-                </span>
-                {taken ? (
-                    <CheckIcon className="size-4 shrink-0 text-gold" />
-                ) : (
-                    game.year !== null && (
-                        <span className="shrink-0 font-score text-base text-ink-faint">
-                            {game.year}
-                        </span>
-                    )
-                )}
             </button>
         </li>
     );

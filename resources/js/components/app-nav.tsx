@@ -1,17 +1,18 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ComponentType, SVGProps } from 'react';
+import Avatar from '@/components/avatar';
 import {
+    HomeIcon,
     JournalIcon,
     LibraryIcon,
     LogOutIcon,
     SearchIcon,
     UserIcon,
-    UsersIcon,
 } from '@/components/icons';
 import { useTranslation } from '@/lib/i18n';
-import { buttonClass } from '@/lib/ui';
+import { buttonClass, iconButtonClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
-import { logout } from '@/routes';
+import { home, logout } from '@/routes';
 import { redirect as providerRedirect } from '@/routes/auth';
 import { index as friendsIndex } from '@/routes/friends';
 import { search } from '@/routes/games';
@@ -25,9 +26,12 @@ interface NavItem {
     href: string;
     /** URL prefixes that mark this item as current. */
     match: string[];
+    /** Extra prefixes for the phone, where Amigos hangs from the profile. */
+    phoneMatch?: string[];
     label: string;
     shortLabel: string;
-    icon: ComponentType<SVGProps<SVGSVGElement>>;
+    /** Items without one are not in the phone's tab bar. */
+    icon?: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
 function useNavItems(): NavItem[] {
@@ -44,6 +48,14 @@ function useNavItems(): NavItem[] {
             : settingsProfile().url;
 
     return [
+        {
+            key: 'home',
+            href: home().url,
+            match: [],
+            label: t('nav.home'),
+            shortLabel: t('nav.home'),
+            icon: HomeIcon,
+        },
         {
             key: 'search',
             href: search().url,
@@ -74,13 +86,13 @@ function useNavItems(): NavItem[] {
             match: [friendsIndex().url],
             label: t('friends.nav'),
             shortLabel: t('friends.nav'),
-            icon: UsersIcon,
         },
         {
             key: 'profile',
             href: profileHref,
             // Only your own: another user's /u/ pages are reached from Amigos.
             match: [profileHref, settingsProfile().url],
+            phoneMatch: [friendsIndex().url],
             label: t('nav.profile'),
             shortLabel: t('nav.profile'),
             icon: UserIcon,
@@ -88,18 +100,30 @@ function useNavItems(): NavItem[] {
     ];
 }
 
-function isCurrent(item: NavItem, url: string): boolean {
+function isCurrent(item: NavItem, url: string, onPhone: boolean): boolean {
     const path = url.split('?')[0];
 
-    return item.match.some((prefix) => path.startsWith(prefix));
+    if (item.key === 'home') {
+        return path === item.href;
+    }
+
+    const prefixes = onPhone
+        ? [...item.match, ...(item.phoneMatch ?? [])]
+        : item.match;
+
+    return prefixes.some((prefix) => path.startsWith(prefix));
 }
 
-/** Desktop: inline links in the marquee, gold rule under the current one. */
+// Desktop reaches these from the wordmark and the avatar.
+const PHONE_ONLY = ['home', 'profile'];
+
+/** Desktop: plain words on the header's line, the current one underlined. */
 export function DesktopNav() {
     const { url } = usePage();
     const { t } = useTranslation();
-    // The profile lives behind the avatar on desktop.
-    const items = useNavItems().filter((item) => item.key !== 'profile');
+    const items = useNavItems().filter(
+        (item) => !PHONE_ONLY.includes(item.key),
+    );
 
     if (items.length === 0) {
         return null;
@@ -108,10 +132,10 @@ export function DesktopNav() {
     return (
         <nav
             aria-label={t('nav.main')}
-            className="hidden h-full items-stretch gap-1 md:flex"
+            className="hidden h-full items-stretch gap-[clamp(12px,2vw,28px)] md:flex"
         >
             {items.map((item) => {
-                const current = isCurrent(item, url);
+                const current = isCurrent(item, url, false);
 
                 return (
                     <Link
@@ -119,25 +143,13 @@ export function DesktopNav() {
                         href={item.href}
                         aria-current={current ? 'page' : undefined}
                         className={cn(
-                            'relative flex items-center gap-2 px-3 text-[15px] font-semibold transition-colors duration-150',
+                            'flex items-center border-b-4 pt-1 font-bold whitespace-nowrap transition-colors duration-150',
                             current
-                                ? 'text-ink'
-                                : 'text-ink-muted hover:text-ink',
+                                ? 'border-accent'
+                                : 'border-transparent hover:border-line',
                         )}
                     >
-                        <item.icon
-                            className={cn(
-                                'size-[18px]',
-                                current && 'text-gold',
-                            )}
-                        />
                         {item.label}
-                        {current && (
-                            <span
-                                aria-hidden="true"
-                                className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-gold"
-                            />
-                        )}
                     </Link>
                 );
             })}
@@ -158,11 +170,15 @@ export function MobileTabBar() {
     return (
         <nav
             aria-label={t('nav.main')}
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-cabinet/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+            className="fixed inset-x-0 bottom-0 z-40 bg-ground pb-[env(safe-area-inset-bottom)] rule-t md:hidden"
         >
             <ul className="mx-auto grid max-w-md grid-cols-5">
                 {items.map((item) => {
-                    const current = isCurrent(item, url);
+                    if (item.icon === undefined) {
+                        return null;
+                    }
+
+                    const current = isCurrent(item, url, true);
 
                     return (
                         <li key={item.key}>
@@ -170,20 +186,16 @@ export function MobileTabBar() {
                                 href={item.href}
                                 aria-current={current ? 'page' : undefined}
                                 className={cn(
-                                    'relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors duration-150 select-none active:bg-cabinet-high',
-                                    current ? 'text-ink' : 'text-ink-faint',
+                                    'flex h-16 flex-col items-center justify-center gap-1 text-xs select-none focus-visible:-outline-offset-3',
+                                    current
+                                        ? 'font-extrabold text-ink'
+                                        : 'font-bold text-ink-muted',
                                 )}
                             >
-                                {current && (
-                                    <span
-                                        aria-hidden="true"
-                                        className="absolute top-0 h-0.5 w-8 rounded-full bg-gold"
-                                    />
-                                )}
                                 <item.icon
                                     className={cn(
                                         'size-6',
-                                        current && 'text-gold',
+                                        current && 'text-accent',
                                     )}
                                 />
                                 {item.shortLabel}
@@ -196,7 +208,7 @@ export function MobileTabBar() {
     );
 }
 
-/** Right side of the marquee: sign-in for guests, avatar + logout otherwise. */
+/** Right side of the header: sign-in for guests, avatar + logout otherwise. */
 export function AccountControls() {
     const { auth, authProviders } = usePage().props;
     const { t } = useTranslation();
@@ -231,57 +243,22 @@ export function AccountControls() {
                         ? profileShow(user.username)
                         : settingsProfile()
                 }
-                className="flex items-center gap-2.5 rounded-full py-1 pr-1 pl-1 text-sm font-semibold text-ink-muted transition-colors duration-150 hover:text-ink md:pr-3"
+                className="flex min-h-11 items-center gap-2.5 font-bold decoration-2 hover:underline"
             >
                 <Avatar url={user.avatar_url} name={user.name} />
-                <span className="hidden md:inline">{handle}</span>
+                <span className="hidden max-w-[16ch] truncate md:inline">
+                    {handle}
+                </span>
             </Link>
             <Link
                 href={logout()}
                 as="button"
-                className={cn(
-                    buttonClass('ghost', 'sm'),
-                    'hidden size-9 px-0 md:inline-flex',
-                )}
+                className={cn(iconButtonClass, 'max-md:hidden')}
                 title={t('auth.logout')}
             >
                 <LogOutIcon className="size-[18px]" />
                 <span className="sr-only">{t('auth.logout')}</span>
             </Link>
         </div>
-    );
-}
-
-interface AvatarProps {
-    url: string | null;
-    name: string;
-    className?: string;
-}
-
-export function Avatar({ url, name, className }: AvatarProps) {
-    if (url === null) {
-        return (
-            <span
-                aria-hidden="true"
-                className={cn(
-                    'grid size-8 place-items-center rounded-full bg-cabinet-high font-marquee text-sm text-gold ring-1 ring-rule-strong',
-                    className,
-                )}
-            >
-                {name.charAt(0).toUpperCase()}
-            </span>
-        );
-    }
-
-    return (
-        <img
-            src={url}
-            alt=""
-            referrerPolicy="no-referrer"
-            className={cn(
-                'size-8 rounded-full object-cover ring-1 ring-rule-strong',
-                className,
-            )}
-        />
     );
 }

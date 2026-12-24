@@ -9,17 +9,11 @@ import {
 import ConfirmDialog from '@/components/confirm-dialog';
 import FlashMessages from '@/components/flash-messages';
 import { TrophyIcon } from '@/components/icons';
+import SectionHeading from '@/components/section-heading';
 import Select from '@/components/select';
 import { StarRatingInput } from '@/components/star-rating';
 import { useTranslation } from '@/lib/i18n';
-import { STATUS_INK } from '@/lib/status';
-import {
-    buttonClass,
-    errorClass,
-    fieldClass,
-    labelClass,
-    panelClass,
-} from '@/lib/ui';
+import { buttonClass, errorClass, fieldClass, labelClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import type { GameStatus, LibraryEntry, PlatformOption } from '@/types/library';
 import {
@@ -35,6 +29,8 @@ interface LibraryEntryFormProps {
     gameName: string;
     entry: LibraryEntry | null;
     platforms: PlatformOption[];
+    /** The entry was stored (added or updated). */
+    onSaved: () => void;
 }
 
 interface EntryFormData {
@@ -59,6 +55,7 @@ export default function LibraryEntryForm({
     gameName,
     entry,
     platforms,
+    onSaved,
 }: LibraryEntryFormProps) {
     const { t } = useTranslation();
     const form = useForm<EntryFormData>({
@@ -98,6 +95,12 @@ export default function LibraryEntryForm({
         }));
         form.submit(entry === null ? store(gameSlug) : update(entry.id), {
             preserveScroll: true,
+            onSuccess: (page) => {
+                // "Already in your library" also comes back as a success.
+                if (page.flash.error === undefined) {
+                    onSaved();
+                }
+            },
         });
     }
 
@@ -130,13 +133,8 @@ export default function LibraryEntryForm({
             >
                 {t('library.remove_confirm')}
             </ConfirmDialog>
-            <form
-                onSubmit={submit}
-                className={cn(panelClass, 'space-y-7 p-5 sm:p-6')}
-            >
-                <h2 className="font-label text-sm text-ink-muted">
-                    {t('library.section_title')}
-                </h2>
+            <form onSubmit={submit} className="min-w-0 space-y-6">
+                <SectionHeading>{t('library.section_title')}</SectionHeading>
 
                 <fieldset>
                     <legend className={labelClass}>
@@ -186,44 +184,46 @@ export default function LibraryEntryForm({
                     </div>
                 )}
 
-                {platforms.length > 0 && (
-                    <div>
-                        <label htmlFor="platform_id" className={labelClass}>
-                            {t('library.platform_label')}
-                        </label>
-                        <Select
-                            id="platform_id"
-                            value={form.data.platform_id ?? ''}
-                            onChange={(event) =>
-                                form.setData(
-                                    'platform_id',
-                                    event.target.value === ''
-                                        ? null
-                                        : Number(event.target.value),
-                                )
-                            }
-                            aria-invalid={form.errors.platform_id !== undefined}
-                        >
-                            <option value="">
-                                {t('library.platform_none')}
-                            </option>
-                            {platforms.map((platform) => (
-                                <option key={platform.id} value={platform.id}>
-                                    {platform.name}
-                                </option>
-                            ))}
-                        </Select>
-                        <FieldError message={form.errors.platform_id} />
-                    </div>
-                )}
-
                 {/* Only played games have dates (the end date needs a
-                    played status too, so the whole row goes). Each cell
-                    rises on its own, not the row: from an unplayed status
-                    both cells appear together, and a rising row would add
-                    its 6px to the end date's. */}
-                {allowsStartDate(form.data.status) && (
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    played status too). Each cell rises on its own, as it
+                    appears. */}
+                <div className="grid items-start gap-x-3.5 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
+                    {platforms.length > 0 && (
+                        <div>
+                            <label htmlFor="platform_id" className={labelClass}>
+                                {t('library.platform_label')}
+                            </label>
+                            <Select
+                                id="platform_id"
+                                value={form.data.platform_id ?? ''}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'platform_id',
+                                        event.target.value === ''
+                                            ? null
+                                            : Number(event.target.value),
+                                    )
+                                }
+                                aria-invalid={
+                                    form.errors.platform_id !== undefined
+                                }
+                            >
+                                <option value="">
+                                    {t('library.platform_none')}
+                                </option>
+                                {platforms.map((platform) => (
+                                    <option
+                                        key={platform.id}
+                                        value={platform.id}
+                                    >
+                                        {platform.name}
+                                    </option>
+                                ))}
+                            </Select>
+                            <FieldError message={form.errors.platform_id} />
+                        </div>
+                    )}
+                    {allowsStartDate(form.data.status) && (
                         <div className="animate-rise">
                             <label htmlFor="started_on" className={labelClass}>
                                 {t('library.started_on_label')}
@@ -246,76 +246,69 @@ export default function LibraryEntryForm({
                             />
                             <FieldError message={form.errors.started_on} />
                         </div>
-                        {showFinishDate && (
-                            <div className="animate-rise">
-                                <label
-                                    htmlFor="finished_on"
-                                    className={labelClass}
-                                >
-                                    {form.data.status === 'abandoned'
-                                        ? t('library.abandoned_on_label')
-                                        : t('library.finished_on_label')}
-                                </label>
-                                <input
-                                    id="finished_on"
-                                    type="date"
-                                    min={form.data.started_on || undefined}
-                                    max={today()}
-                                    value={form.data.finished_on}
-                                    onChange={(event) =>
-                                        form.setData(
-                                            'finished_on',
-                                            event.target.value,
-                                        )
-                                    }
-                                    aria-invalid={
-                                        form.errors.finished_on !== undefined
-                                    }
-                                    className={fieldClass}
-                                />
-                                <FieldError message={form.errors.finished_on} />
-                            </div>
-                        )}
-                    </div>
-                )}
+                    )}
+                    {showFinishDate && (
+                        <div className="animate-rise">
+                            <label htmlFor="finished_on" className={labelClass}>
+                                {form.data.status === 'abandoned'
+                                    ? t('library.abandoned_on_label')
+                                    : t('library.finished_on_label')}
+                            </label>
+                            <input
+                                id="finished_on"
+                                type="date"
+                                min={form.data.started_on || undefined}
+                                max={today()}
+                                value={form.data.finished_on}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'finished_on',
+                                        event.target.value,
+                                    )
+                                }
+                                aria-invalid={
+                                    form.errors.finished_on !== undefined
+                                }
+                                className={fieldClass}
+                            />
+                            <FieldError message={form.errors.finished_on} />
+                        </div>
+                    )}
+                </div>
 
                 {/* Right above the buttons: with preserveScroll the form is
                     often taller than a phone screen, and the flash must land
                     where the person just tapped. */}
                 <FlashMessages className="" />
 
-                <div className="flex flex-col-reverse gap-3 border-t border-rule pt-5 sm:flex-row sm:items-center sm:justify-between">
-                    {entry !== null ? (
-                        <button
-                            type="button"
-                            onClick={() => setConfirmingRemoval(true)}
-                            className={buttonClass(
-                                'danger',
-                                'sm',
-                                'self-start',
-                            )}
-                        >
-                            {t('library.remove')}
-                        </button>
-                    ) : (
-                        <span className="hidden sm:block" />
-                    )}
+                <div className="flex flex-col gap-2.5 sm:flex-row">
                     <button
                         type="submit"
                         disabled={form.processing}
-                        className={buttonClass(
-                            'primary',
-                            'md',
-                            'w-full sm:w-auto',
-                        )}
+                        className={buttonClass('primary')}
                     >
                         {entry === null ? t('library.add') : t('library.save')}
                     </button>
+                    {entry !== null && (
+                        <button
+                            type="button"
+                            onClick={() => setConfirmingRemoval(true)}
+                            className={buttonClass('secondary')}
+                        >
+                            {t('library.remove')}
+                        </button>
+                    )}
                 </div>
             </form>
         </>
     );
 }
+
+// Status and 100%: outlined keys that fill with the accent when chosen.
+const KEY_CLASS =
+    'flex min-h-12 cursor-pointer items-center gap-2.5 rounded-md border-2 px-3.5 font-bold transition-[background-color,border-color,color,transform] duration-150 ease-out select-none active:scale-[0.97] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink';
+const KEY_ON = 'border-accent bg-accent text-print';
+const KEY_OFF = 'border-line hover:border-ink';
 
 interface StatusOptionProps {
     status: GameStatus;
@@ -324,24 +317,15 @@ interface StatusOptionProps {
     children: ReactNode;
 }
 
-/** A radio dressed as a key in the status ink; one is always selected. */
+/** A radio dressed as a key; one is always selected. */
 function StatusOption({
     status,
     checked,
     onChange,
     children,
 }: StatusOptionProps) {
-    const ink = STATUS_INK[status];
-
     return (
-        <label
-            className={cn(
-                'flex h-12 cursor-pointer items-center gap-2.5 rounded-lg border px-3.5 text-sm font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-out select-none active:scale-[0.97] has-focus-visible:ring-2 has-focus-visible:ring-gold',
-                checked
-                    ? cn(ink.border, ink.bg, 'text-ink')
-                    : 'border-rule-strong text-ink-muted hover:border-ink-faint hover:text-ink',
-            )}
-        >
+        <label className={cn(KEY_CLASS, checked ? KEY_ON : KEY_OFF)}>
             <input
                 type="radio"
                 name="status"
@@ -349,14 +333,6 @@ function StatusOption({
                 checked={checked}
                 onChange={onChange}
                 className="sr-only"
-            />
-            <span
-                aria-hidden="true"
-                className={cn(
-                    'size-2.5 rounded-full transition-transform duration-200 ease-out',
-                    ink.dot,
-                    checked ? 'scale-100' : 'scale-75 opacity-50',
-                )}
             />
             {children}
         </label>
@@ -369,8 +345,8 @@ interface CompletedToggleProps {
 }
 
 /**
- * "100%": a checkbox dressed as a gold key. Off, the trophy is an outline;
- * on, it fills with gold and pops (only when toggled, not on page load).
+ * "100%": a checkbox dressed as a key. Off, the trophy is an outline; on,
+ * it fills and pops (only when toggled, not on page load).
  */
 function CompletedToggle({ checked, onChange }: CompletedToggleProps) {
     const { t } = useTranslation();
@@ -379,10 +355,9 @@ function CompletedToggle({ checked, onChange }: CompletedToggleProps) {
     return (
         <label
             className={cn(
-                'flex min-h-14 w-full cursor-pointer items-center gap-3.5 rounded-lg border px-4 py-2.5 transition-[background-color,border-color,color,transform] duration-150 ease-out select-none active:scale-[0.98] has-focus-visible:ring-2 has-focus-visible:ring-gold',
-                checked
-                    ? 'border-gold/45 bg-gold/12 text-ink'
-                    : 'border-rule-strong text-ink-muted hover:border-ink-faint hover:text-ink',
+                KEY_CLASS,
+                'w-fit max-w-full py-2 pr-5',
+                checked ? KEY_ON : KEY_OFF,
             )}
         >
             <input
@@ -399,19 +374,16 @@ function CompletedToggle({ checked, onChange }: CompletedToggleProps) {
                 key={pops}
                 filled={checked}
                 className={cn(
-                    'size-7 shrink-0 transition-colors duration-150',
-                    checked ? 'text-gold' : 'text-ink-faint',
+                    'size-7 shrink-0',
                     checked && pops > 0 && 'animate-trophy-pop',
                 )}
             />
             <span className="flex flex-col">
-                <span className="text-sm font-semibold">
-                    {t('library.completed_toggle')}
-                </span>
+                <span>{t('library.completed_toggle')}</span>
                 <span
                     className={cn(
-                        'text-sm',
-                        checked ? 'text-gold-pale' : 'text-ink-muted',
+                        'text-[15px] font-normal',
+                        !checked && 'text-ink-muted',
                     )}
                 >
                     {t('library.completed_hint')}

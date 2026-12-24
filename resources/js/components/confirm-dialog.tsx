@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { useTranslation } from '@/lib/i18n';
-import { buttonClass, panelClass } from '@/lib/ui';
+import { buttonClass, dialogClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 
 interface ConfirmDialogProps {
@@ -74,26 +74,22 @@ export default function ConfirmDialog({
                 }
             }}
             onClick={closeOnBackdrop}
-            className={cn(
-                panelClass,
-                'm-auto w-[calc(100%-2rem)] max-w-md bg-cabinet-raised p-0 text-ink shadow-[0_30px_60px_-24px_rgb(0_0_0/0.9)]',
-                'backdrop:bg-cabinet/75 backdrop:backdrop-blur-sm open:animate-rise',
-            )}
+            className={cn(dialogClass, 'max-w-md')}
         >
             <div className="space-y-3 p-5 sm:p-6">
                 <h2
                     id={titleId}
-                    className="text-lg font-semibold text-balance break-words text-ink"
+                    className="type-headline text-3xl wrap-anywhere"
                 >
                     {title}
                 </h2>
                 {children && (
-                    <div id={bodyId} className="text-[15px] text-ink-muted">
+                    <div id={bodyId} className="text-ink-muted">
                         {children}
                     </div>
                 )}
             </div>
-            <div className="flex flex-col-reverse gap-2 border-t border-rule px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+            <div className="flex flex-col-reverse gap-2 px-5 pb-5 sm:flex-row sm:justify-end sm:px-6 sm:pb-6">
                 <button
                     type="button"
                     autoFocus={tone === 'danger'}

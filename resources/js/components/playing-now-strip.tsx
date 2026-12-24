@@ -1,28 +1,18 @@
 import { Link, usePage } from '@inertiajs/react';
-import { useId, useState } from 'react';
-import { Avatar } from '@/components/app-nav';
-import GameCover from '@/components/game-cover';
-import { ChevronRightIcon, PlusIcon } from '@/components/icons';
-import StripArrows from '@/components/strip-arrows';
+import Avatar from '@/components/avatar';
+import { PlusIcon } from '@/components/icons';
+import Rail from '@/components/rail';
+import StickerLink from '@/components/sticker-link';
 import { useTranslation } from '@/lib/i18n';
-import { useScrollStrip } from '@/lib/scroll-strip';
-import {
-    buttonClass,
-    pressableCoverClass,
-    stripAvatarClass,
-    stripCardClass,
-} from '@/lib/ui';
-import { cn } from '@/lib/utils';
-import { search, show as gameShow } from '@/routes/games';
+import { search } from '@/routes/games';
 import { show as profileShow } from '@/routes/profile';
 import type { User } from '@/types/auth';
 import type { PlayingNowCard } from '@/types/library';
 
 /**
- * The landing's "who is playing what" row, above the upcoming releases and
- * deliberately smaller: compact cards in a native scroll-snap strip. The
- * viewer comes first, as their own card or, when they play nothing, as a
- * prompt to go and find a game.
+ * The landing's "who is playing what": one group of stickers per person.
+ * The viewer comes first, with their own games or, when they play nothing,
+ * with an empty space that sends them to find one.
  */
 export default function PlayingNowStrip({
     cards,
@@ -31,213 +21,73 @@ export default function PlayingNowStrip({
 }) {
     const { t } = useTranslation();
     const { auth } = usePage().props;
-    const headingId = useId();
     const viewer = auth.user;
     const showPrompt = viewer !== null && cards[0]?.user.id !== viewer.id;
-    const { ref, canPrev, canNext, page } = useScrollStrip<HTMLUListElement>(
-        cards.length,
-    );
 
     if (cards.length === 0 && !showPrompt) {
         return null;
     }
 
     return (
-        <section aria-labelledby={headingId} className="mb-8 sm:mb-10">
-            <div className="flex min-h-9 items-center justify-between gap-4">
-                <h2
-                    id={headingId}
-                    className="flex items-center gap-2 font-label text-xs text-ink-muted"
-                >
-                    <span
-                        aria-hidden="true"
-                        className="size-2 rounded-full bg-cyan"
-                    />
-                    {t('welcome.playing.title')}
-                </h2>
-                {(canPrev || canNext) && (
-                    <StripArrows
-                        size="sm"
-                        canPrev={canPrev}
-                        canNext={canNext}
-                        onPage={page}
-                        previousLabel={t('welcome.playing.previous')}
-                        nextLabel={t('welcome.playing.next')}
-                    />
-                )}
-            </div>
-
-            <ul
-                ref={ref}
-                className="-mx-4 mt-2 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-3 overflow-x-auto overscroll-x-contain px-4 py-1 sm:-mx-2 sm:scroll-px-2 sm:px-2 [&::-webkit-scrollbar]:hidden"
-            >
-                {showPrompt && viewer !== null && (
-                    <PromptCard viewer={viewer} />
-                )}
-                {cards.map((card) => (
-                    <PlayerCard key={card.user.id} card={card} />
-                ))}
-            </ul>
-        </section>
+        <Rail
+            title={t('welcome.playing.title')}
+            previousLabel={t('welcome.playing.previous')}
+            nextLabel={t('welcome.playing.next')}
+            // What sets the strip's width: stickers, not people.
+            count={cards.reduce(
+                (sum, card) => sum + card.games.length,
+                showPrompt ? 1 : 0,
+            )}
+            className="gap-9"
+        >
+            {showPrompt && viewer !== null && <Prompt viewer={viewer} />}
+            {cards.map((card) => (
+                <Player key={card.user.id} card={card} />
+            ))}
+        </Rail>
     );
 }
 
-function PlayerCard({ card }: { card: PlayingNowCard }) {
-    const { t } = useTranslation();
-    const { user, games } = card;
-    const [index, setIndex] = useState(0);
-    // The live region speaks only after the reader asks for another game.
-    const [cycled, setCycled] = useState(false);
-    // Props can shrink under a live card (an Inertia reload with fewer
-    // games), so the stored index is wrapped before any use.
-    const current = index % games.length;
-    const game = games[current];
-    const profileUrl = profileShow(user.username);
-    const gameUrl = gameShow(game.slug);
-
-    const nextGame = () => {
-        setIndex((previous) => ((previous % games.length) + 1) % games.length);
-        setCycled(true);
-    };
-
+function Player({ card: { user, games } }: { card: PlayingNowCard }) {
     return (
         <li className="shrink-0 snap-start">
-            <div
-                className={cn(
-                    stripCardClass,
-                    'relative border-rule bg-cabinet-raised/70',
-                )}
+            <Link
+                href={profileShow(user.username)}
+                className="mb-2 flex min-h-11 w-fit items-center gap-2.5 font-bold decoration-2 underline-offset-4 hover:underline"
             >
-                {/* Cover and avatar repeat the two text links below, so they
-                    stay out of the tab order and the accessibility tree. */}
-                <div className="relative shrink-0">
-                    <Link
-                        href={gameUrl}
-                        tabIndex={-1}
-                        aria-hidden="true"
-                        className="group block"
-                    >
-                        <GameCover
-                            key={game.slug}
-                            imageId={game.cover_image_id}
-                            name={game.name}
-                            size="xs"
-                            className={cn(
-                                pressableCoverClass,
-                                'starting:opacity-0',
-                            )}
-                        />
-                    </Link>
-                    <Link
-                        href={profileUrl}
-                        tabIndex={-1}
-                        aria-hidden="true"
-                        className="absolute -right-2 -bottom-1.5 rounded-full"
-                    >
-                        <Avatar
-                            url={user.avatar_url}
-                            name={user.name}
-                            className={stripAvatarClass}
-                        />
-                    </Link>
-                </div>
-
-                <div className="min-w-0 flex-1">
-                    <Link
-                        href={profileUrl}
-                        className="block truncate font-score text-xs text-ink-muted transition-colors duration-150 hover:text-ink"
-                    >
-                        @{user.username}
-                    </Link>
-                    <Link
-                        href={gameUrl}
-                        className="mt-0.5 block truncate text-sm leading-snug font-semibold transition-colors duration-150 hover:text-gold"
-                    >
-                        {game.name}
-                    </Link>
-                </div>
-
-                {games.length > 1 && (
-                    <button
-                        type="button"
-                        onClick={nextGame}
-                        aria-label={t('welcome.playing.next_game', {
-                            username: user.username,
-                            current: current + 1,
-                            total: games.length,
-                        })}
-                        className={buttonClass(
-                            'ghost',
-                            'sm',
-                            'h-8 gap-0.5 self-center px-1.5',
-                        )}
-                    >
-                        <span
-                            aria-hidden="true"
-                            className="font-score text-xs tabular-nums"
-                        >
-                            {t('welcome.playing.position', {
-                                current: current + 1,
-                                total: games.length,
-                            })}
-                        </span>
-                        <ChevronRightIcon className="size-3.5" />
-                    </button>
-                )}
-
-                <span aria-live="polite" className="sr-only">
-                    {cycled &&
-                        t('welcome.playing.showing', {
-                            current: current + 1,
-                            total: games.length,
-                            name: game.name,
-                        })}
-                </span>
-            </div>
+                <Avatar url={user.avatar_url} name={user.name} />@
+                {user.username}
+            </Link>
+            <ul className="flex gap-4">
+                {games.map((game) => (
+                    <li key={game.slug} className="w-37 sm:w-41">
+                        <StickerLink game={game} />
+                    </li>
+                ))}
+            </ul>
         </li>
     );
 }
 
-/** The viewer's slot when they play nothing: same shape, one link. */
-function PromptCard({ viewer }: { viewer: User }) {
+/** The viewer's group when they play nothing. */
+function Prompt({ viewer }: { viewer: User }) {
     const { t } = useTranslation();
 
     return (
         <li className="shrink-0 snap-start">
+            <p className="mb-2 flex min-h-11 items-center gap-2.5 font-bold">
+                <Avatar url={viewer.avatar_url} name={viewer.name} />
+                {viewer.username !== null ? `@${viewer.username}` : viewer.name}
+            </p>
             <Link
                 href={search()}
-                className={cn(
-                    stripCardClass,
-                    'group border-dashed border-rule-strong pr-3 transition-colors duration-150 hover:border-ink-faint hover:bg-cabinet-raised/70',
-                )}
+                className="group flex w-37 flex-col focus-visible:outline-offset-8 sm:w-41"
             >
-                <span className="relative shrink-0">
-                    <span
-                        className={cn(
-                            pressableCoverClass,
-                            'grid h-14 w-10 place-items-center rounded-[5px] bg-cabinet-high text-gold ring-1 ring-white/8',
-                        )}
-                    >
-                        <PlusIcon className="size-4" />
-                    </span>
-                    <Avatar
-                        url={viewer.avatar_url}
-                        name={viewer.name}
-                        className={cn(
-                            stripAvatarClass,
-                            'absolute -right-2 -bottom-1.5 ring-cabinet',
-                        )}
-                    />
+                <span className="grid aspect-[278/388] place-items-center rounded-[7px] border-2 border-dashed border-line text-accent transition-colors duration-150 group-hover:border-accent">
+                    <PlusIcon className="size-9" />
                 </span>
-                <span className="min-w-0 flex-1">
-                    {viewer.username !== null && (
-                        <span className="block truncate font-score text-xs text-ink-muted">
-                            @{viewer.username}
-                        </span>
-                    )}
-                    <span className="mt-0.5 block truncate text-sm leading-snug font-semibold transition-colors duration-150 group-hover:text-gold">
-                        {t('welcome.playing.cta_title')}
-                    </span>
+                <span className="mt-3.5 text-[1.02rem] leading-tight font-bold decoration-2 underline-offset-4 group-hover:underline">
+                    {t('welcome.playing.cta_title')}
                 </span>
             </Link>
         </li>

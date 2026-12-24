@@ -20,13 +20,13 @@ export default function Select({
                 {...props}
                 className={cn(
                     fieldClass,
-                    'cursor-pointer appearance-none pr-10',
+                    'cursor-pointer appearance-none truncate pr-10 font-bold',
                     className,
                 )}
             >
                 {children}
             </select>
-            <ChevronDownIcon className="pointer-events-none absolute right-3 bottom-3 size-5 text-ink-muted" />
+            <ChevronDownIcon className="pointer-events-none absolute right-3 bottom-[13px] size-5 text-ink-muted" />
         </span>
     );
 }

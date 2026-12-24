@@ -26,9 +26,6 @@ return [
             'title' => 'A qué juega la gente',
             'previous' => 'Ver anteriores',
             'next' => 'Ver a más gente',
-            'next_game' => 'Ver el siguiente juego de @:username (:current/:total)',
-            'position' => ':current/:total',
-            'showing' => 'Juego :current de :total: :name',
             'cta_title' => '¿A qué juegas?',
         ],
         'finished' => [
@@ -48,6 +45,7 @@ return [
 
     'nav' => [
         'main' => 'Navegación principal',
+        'home' => 'Inicio',
         'search_short' => 'Buscar',
         'library_short' => 'Biblioteca',
         'profile' => 'Perfil',
@@ -123,8 +121,8 @@ return [
         'abandoned_count' => '{1} 1 abandonado|[2,*] :count abandonados',
         'average_rating' => 'Nota media: :score',
         'month_count' => '{1} 1 juego|[2,*] :count juegos',
-        'finished_on' => 'Terminado el :date',
-        'abandoned_on' => 'Abandonado el :date',
+        'finished_on' => 'terminado el :date',
+        'abandoned_on' => 'abandonado el :date',
         'took_days' => '{0} en el mismo día|{1} en 1 día|[2,*] en :count días',
         'empty' => 'No hay juegos terminados en :year con estos filtros.',
         'empty_all' => 'Aún no has terminado ningún juego. Cuando marques uno como terminado con su fecha, aparecerá aquí.',

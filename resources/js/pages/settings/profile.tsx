@@ -4,8 +4,8 @@ import { update } from '@/actions/App/Http/Controllers/Settings/ProfileControlle
 import AppLayout from '@/components/app-layout';
 import FavoriteGamesEditor from '@/components/favorite-games-editor';
 import FlashMessages from '@/components/flash-messages';
-import { AlertIcon } from '@/components/icons';
 import LibraryCsvPanel from '@/components/library-csv-panel';
+import Notice from '@/components/notice';
 import UsernameField from '@/components/username-field';
 import { useTranslation } from '@/lib/i18n';
 import {
@@ -14,7 +14,7 @@ import {
     fieldClass,
     hintClass,
     labelClass,
-    panelClass,
+    pageTitleClass,
 } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import type { GameSummary } from '@/types/games';
@@ -66,12 +66,9 @@ export default function ProfileSettings({
         <AppLayout width="narrow" inlineFlash>
             {flash.libraryImport === undefined && <FlashMessages />}
             <Head title={t('settings.title')} />
-            <h1 className="font-marquee text-4xl">{t('settings.title')}</h1>
+            <h1 className={pageTitleClass}>{t('settings.title')}</h1>
 
-            <form
-                onSubmit={submit}
-                className={cn(panelClass, 'mt-8 space-y-6 p-5 sm:p-6')}
-            >
+            <form onSubmit={submit} className="mt-8 space-y-6">
                 <div>
                     <label htmlFor="name" className={labelClass}>
                         {t('settings.name_label')}
@@ -109,10 +106,9 @@ export default function ProfileSettings({
                         rules={rules.username}
                     />
                     {usernameChanged && (
-                        <p className="mt-3 flex animate-rise items-start gap-2.5 rounded-lg border border-gold/35 bg-gold/8 px-3.5 py-2.5 text-sm text-[#ffe7a0]">
-                            <AlertIcon className="mt-px size-4 shrink-0 text-gold" />
+                        <Notice className="mt-3">
                             {t('settings.username_warning')}
-                        </p>
+                        </Notice>
                     )}
                 </div>
 
@@ -124,20 +120,21 @@ export default function ProfileSettings({
                         id="email"
                         value={profile.email}
                         readOnly
-                        className={cn(fieldClass, 'cursor-default')}
+                        className={cn(
+                            fieldClass,
+                            'cursor-default text-ink-muted',
+                        )}
                     />
                     <p className={hintClass}>{t('settings.email_hint')}</p>
                 </div>
 
-                <div className="border-t border-rule pt-5">
-                    <button
-                        type="submit"
-                        disabled={form.processing || !form.isDirty}
-                        className={buttonClass('primary', 'md', 'w-full')}
-                    >
-                        {t('settings.submit')}
-                    </button>
-                </div>
+                <button
+                    type="submit"
+                    disabled={form.processing || !form.isDirty}
+                    className={buttonClass('primary')}
+                >
+                    {t('settings.submit')}
+                </button>
             </form>
 
             <FavoriteGamesEditor

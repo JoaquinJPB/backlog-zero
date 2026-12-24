@@ -3,45 +3,44 @@ import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 interface CompletedBadgeProps {
-    /** `icon` for list rows; `pill` spells out "100 %" (game page). */
-    variant?: 'icon' | 'pill';
+    /** `inline` sits in a line of small print; `label` is the game page's. */
+    variant?: 'inline' | 'label';
     className?: string;
 }
 
-/** The 100% mark: a filled gold trophy, the only trophy in the app. */
+/** The 100% mark in words: the foil alone doesn't say what it means. */
 export default function CompletedBadge({
-    variant = 'icon',
+    variant = 'inline',
     className,
 }: CompletedBadgeProps) {
     const { t } = useTranslation();
     const label = t('library.completed_badge');
 
-    if (variant === 'pill') {
+    if (variant === 'label') {
         return (
             <span
-                title={label}
                 className={cn(
-                    'inline-flex h-6 items-center gap-1.5 rounded-full border border-gold/45 bg-gold/12 pr-2.5 pl-2 text-gold',
+                    'inline-flex h-[34px] items-center gap-2 rounded-md bg-print px-3 font-bold text-white',
                     className,
                 )}
             >
-                <TrophyIcon filled className="size-3.5" />
-                <span aria-hidden="true" className="font-score text-xs">
-                    {t('library.completed_label')}
-                </span>
-                <span className="sr-only">{label}</span>
+                <TrophyIcon filled className="size-4.5 text-accent" />
+                {label}
             </span>
         );
     }
 
     return (
         <span
-            role="img"
-            aria-label={label}
             title={label}
-            className={cn('inline-flex text-gold', className)}
+            className={cn(
+                'inline-flex items-center gap-1 font-bold whitespace-nowrap text-accent',
+                className,
+            )}
         >
-            <TrophyIcon filled className="size-[18px]" />
+            <TrophyIcon filled className="size-4" />
+            <span aria-hidden="true">{t('library.completed_label')}</span>
+            <span className="sr-only">{label}</span>
         </span>
     );
 }

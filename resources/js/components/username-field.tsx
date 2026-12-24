@@ -29,11 +29,11 @@ export default function UsernameField({
             </label>
             <div
                 className={cn(
-                    'mt-1.5 flex h-11 rounded-md border bg-cabinet transition-colors duration-150 focus-within:border-gold focus-within:ring-3 focus-within:ring-gold/20 hover:border-ink-faint',
-                    invalid ? 'border-red' : 'border-rule-strong',
+                    'mt-2 flex h-[46px] rounded-md border-2 transition-colors duration-150 focus-within:border-accent focus-within:ring-1 focus-within:ring-accent hover:border-ink-muted',
+                    invalid ? 'border-alert' : 'border-line',
                 )}
             >
-                <span className="flex items-center pl-3.5 font-score text-base text-gold select-none">
+                <span className="flex items-center pl-3 font-extrabold text-accent select-none">
                     @
                 </span>
                 <input

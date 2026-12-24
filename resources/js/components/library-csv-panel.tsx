@@ -2,14 +2,9 @@ import { useForm, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { Fragment, useRef } from 'react';
 import { ChevronRightIcon, DownloadIcon, UploadIcon } from '@/components/icons';
+import SectionHeading from '@/components/section-heading';
 import { useTranslation } from '@/lib/i18n';
-import {
-    buttonClass,
-    errorClass,
-    hintClass,
-    labelClass,
-    panelClass,
-} from '@/lib/ui';
+import { buttonClass, errorClass, labelClass } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 import { exportMethod, importMethod } from '@/routes/settings/library';
 import type { LibraryImportResult } from '@/types/library';
@@ -63,29 +58,29 @@ export default function LibraryCsvPanel({
         <section
             id={LIBRARY_CSV_ID}
             aria-labelledby="library-csv-title"
-            className={cn(panelClass, 'mt-6 scroll-mt-24 space-y-5 p-5 sm:p-6')}
+            className="mt-section scroll-mt-6 space-y-6"
         >
-            <div>
-                <h2 id="library-csv-title" className="text-lg font-semibold">
-                    {t('library_import.title')}
-                </h2>
-                <p className={hintClass}>{t('library_import.intro')}</p>
-            </div>
+            <SectionHeading
+                id="library-csv-title"
+                subtitle={t('library_import.intro')}
+            >
+                {t('library_import.title')}
+            </SectionHeading>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-                <p className="text-sm text-ink-muted">
+                <p className="text-[15px] text-ink-muted">
                     {t('library_import.export_hint')}
                 </p>
                 <a
                     href={exportMethod.url()}
                     className={buttonClass('secondary', 'md')}
                 >
-                    <DownloadIcon className="size-[18px]" />
+                    <DownloadIcon className="size-5" />
                     {t('library_import.export_button')}
                 </a>
             </div>
 
-            <form onSubmit={submit} className="border-t border-rule pt-5">
+            <form onSubmit={submit}>
                 <p id="library-csv-label" className={labelClass}>
                     {t('library_import.file_label')}
                 </p>
@@ -105,7 +100,7 @@ export default function LibraryCsvPanel({
                             'secondary',
                             'md',
                             form.errors.file !== undefined
-                                ? 'border-red/70'
+                                ? 'border-alert'
                                 : undefined,
                         )}
                     >
@@ -114,7 +109,7 @@ export default function LibraryCsvPanel({
                     <span
                         id="library-csv-file-name"
                         className={cn(
-                            'min-w-0 truncate text-sm',
+                            'min-w-0 truncate',
                             form.data.file === null
                                 ? 'text-ink-muted'
                                 : 'font-medium text-ink',
@@ -141,10 +136,10 @@ export default function LibraryCsvPanel({
                 )}
 
                 <div id="library-csv-help" className="mt-3 space-y-2">
-                    <p className="text-sm text-ink-muted">
+                    <p className="text-[15px] text-ink-muted">
                         {t('library_import.columns_hint')}
                         {/* One line per screen width, broken only after a comma. */}
-                        <code className="mt-1 block w-fit rounded-sm bg-cabinet px-2 py-1 text-xs leading-relaxed text-ink">
+                        <code className="mt-1 block text-sm leading-relaxed text-ink">
                             {columns.map((column, index) => (
                                 <Fragment key={column}>
                                     {index > 0 && (
@@ -157,13 +152,13 @@ export default function LibraryCsvPanel({
                             ))}
                         </code>
                     </p>
-                    <p className="text-sm text-ink-muted">
+                    <p className="text-[15px] text-ink-muted">
                         {t('library_import.title_hint')}
                     </p>
-                    <p className="text-sm text-ink-muted">
+                    <p className="text-[15px] text-ink-muted">
                         {t('library_import.roundtrip_hint')}
                     </p>
-                    <p className="text-sm text-ink-muted">
+                    <p className="text-[15px] text-ink-muted">
                         {t('library_import.limits_hint', {
                             rows: maxRows.toLocaleString(props.locale),
                             kb: maxKb.toLocaleString(props.locale),
@@ -174,9 +169,9 @@ export default function LibraryCsvPanel({
                 <button
                     type="submit"
                     disabled={form.processing || form.data.file === null}
-                    className={buttonClass('primary', 'md', 'mt-5 w-full')}
+                    className={buttonClass('primary', 'md', 'mt-6')}
                 >
-                    <UploadIcon className="size-[18px]" />
+                    <UploadIcon className="size-5" />
                     {form.processing
                         ? t('library_import.processing')
                         : t('library_import.submit')}
@@ -201,21 +196,18 @@ function ImportResult({ result }: { result: LibraryImportResult }) {
     ] as const;
 
     return (
-        <div
-            role="status"
-            className="animate-flash-in rounded-lg border border-gold/40 bg-gold/8 px-4 py-3.5"
-        >
-            <h3 className="text-sm font-semibold text-gold">
+        <div role="status" className="animate-rise pt-5 rule-t">
+            <h3 className="type-headline text-3xl text-accent">
                 {t('library_import.result_title')}
             </h3>
-            <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-muted">
+            <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-ink-muted">
                 {counts.map(({ key, value }) => (
                     <li key={key}>
                         <span
                             className={cn(
-                                'font-score text-base tabular-nums',
+                                'font-extrabold tabular-nums',
                                 key === 'failed' && value > 0
-                                    ? 'text-red'
+                                    ? 'text-alert'
                                     : 'text-ink',
                             )}
                         >
@@ -227,7 +219,7 @@ function ImportResult({ result }: { result: LibraryImportResult }) {
             </ul>
 
             {result.errors.length > 0 && (
-                <ol className="mt-3 divide-y divide-rule border-t border-rule text-sm">
+                <ol className="mt-3 text-[15px]">
                     {result.errors.map((error) => (
                         <li
                             key={`${error.line}-${error.message}`}
@@ -235,7 +227,7 @@ function ImportResult({ result }: { result: LibraryImportResult }) {
                         >
                             <span className="w-16 shrink-0 text-ink">
                                 {t('library_import.error_line')}{' '}
-                                <span className="font-score tabular-nums">
+                                <span className="font-bold tabular-nums">
                                     {error.line}
                                 </span>
                             </span>
@@ -247,28 +239,28 @@ function ImportResult({ result }: { result: LibraryImportResult }) {
                 </ol>
             )}
             {hidden > 0 && (
-                <p className="mt-2 text-sm text-ink-muted">
+                <p className="mt-2 text-[15px] text-ink-muted">
                     {tc('library_import.more_errors', hidden)}
                 </p>
             )}
 
             {result.matches.length > 0 && (
                 <>
-                    <h4 className="mt-4 text-sm font-semibold text-ink">
+                    <h4 className="mt-4 text-[15px] font-bold text-ink">
                         {t('library_import.matches_title')}
                     </h4>
-                    <ol className="mt-2 divide-y divide-rule border-t border-rule text-sm">
+                    <ol className="mt-2 text-[15px]">
                         {result.matches.map((match) => (
                             <li key={match.line} className="flex gap-3 py-2">
                                 <span className="w-16 shrink-0 text-ink">
                                     {t('library_import.error_line')}{' '}
-                                    <span className="font-score tabular-nums">
+                                    <span className="font-bold tabular-nums">
                                         {match.line}
                                     </span>
                                 </span>
                                 <span className="min-w-0 wrap-anywhere text-ink-muted">
                                     «{match.title}»
-                                    <ChevronRightIcon className="mx-1 inline size-3.5 align-[-0.15em] text-ink-faint" />
+                                    <ChevronRightIcon className="mx-1 inline size-3.5 align-[-0.15em] text-ink-muted" />
                                     <span className="sr-only">
                                         {t('library_import.match_separator')}
                                     </span>
@@ -278,7 +270,7 @@ function ImportResult({ result }: { result: LibraryImportResult }) {
                                     {match.year !== null && (
                                         <>
                                             {' '}
-                                            <span className="font-score tabular-nums">
+                                            <span className="font-bold tabular-nums">
                                                 ({match.year})
                                             </span>
                                         </>
@@ -288,7 +280,7 @@ function ImportResult({ result }: { result: LibraryImportResult }) {
                         ))}
                     </ol>
                     {result.matches.length >= MATCHES_SHOWN && (
-                        <p className="mt-2 text-sm text-ink-muted">
+                        <p className="mt-2 text-[15px] text-ink-muted">
                             {t('library_import.matches_truncated', {
                                 count: MATCHES_SHOWN,
                             })}
