@@ -5,9 +5,15 @@
  */
 @layer components {
     .sticker {
+        /* The white margin: the same on the four sides and between the cover
+           and the lower third. */
+        --sticker-margin: 6px;
+
         display: flex;
         flex-direction: column;
+        gap: var(--sticker-margin);
         height: 100%;
+        padding: var(--sticker-margin);
         overflow: hidden;
         border-radius: 6px;
         background-color: var(--color-panel);
@@ -21,7 +27,6 @@
 
     .sticker-frame {
         display: block;
-        padding: 5px 5px 0;
     }
 
     .sticker-cover {
@@ -41,15 +46,28 @@
     .sticker-text {
         flex: 1;
         min-width: 0;
-        padding: 8px 8px 9px 11px;
+        padding: 1px 8px 2px 2px;
     }
 
-    .sticker[data-size='lg'] .sticker-frame {
-        padding: 8px 8px 0;
+    .sticker-third .score {
+        border-radius: 3px;
     }
 
-    .sticker[data-size='lg'] .sticker-frame:last-child {
-        padding-bottom: 8px;
+    .sticker[data-size='lg'] {
+        --sticker-margin: 8px;
+    }
+
+    @media (width >= 40rem) {
+        .sticker {
+            --sticker-margin: 8px;
+        }
+    }
+
+    /* Where the game page's card grows. */
+    @media (width >= 48rem) {
+        .sticker[data-size='lg'] {
+            --sticker-margin: 12px;
+        }
     }
 
     .sticker[data-size='lg'] .sticker-text {

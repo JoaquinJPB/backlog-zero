@@ -121,7 +121,7 @@ function UpcomingItem({
                 corner={
                     <Countdown
                         days={game.days_until}
-                        className="flex flex-col items-end justify-center pr-2.5 text-right [&>span+span>span]:block"
+                        className="flex flex-col items-end justify-center pr-0.5 text-right [&>span+span>span]:block"
                     />
                 }
             >

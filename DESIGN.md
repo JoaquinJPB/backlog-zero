@@ -186,7 +186,7 @@ Stickers have a short shadow and rise 4px on hover. Pending ones are flat. Rows,
 
 ## Shapes
 
-Small corners: 6px on cards, rows, buttons, fields and panels, 8px on dialogs, 3px on covers. Score blocks have no corners of their own: they are flush with the edge of their card. Only small avatars are round. Dashed outlines always mean something that isn't there yet.
+Small corners: 6px on cards, rows, buttons, fields and panels, 8px on dialogs, 3px on covers. In a card, the score block sits inside the white margin with the cover's 3px corners; in a row it is flush with the row's end. Only small avatars are round. Dashed outlines always mean something that isn't there yet.
 
 ## Components
 
@@ -198,6 +198,7 @@ Small corners: 6px on cards, rows, buttons, fields and panels, 8px on dialogs, 3
 - **Abandoned**: the same card with a grey cover, a pale block with a dash, and its word. It never shows its score in lists or on its card.
 - **Pending** (backlog, wishlist, or not logged on the game page): no white card, only a dashed outline and a faint cover. A clock or a heart takes the block's place, with its word.
 - `corner` replaces the block (a `Countdown`).
+- **One white margin** (`--sticker-margin`, 8px, 6px on phones; 12px and 8px on the game page) goes round the card and between the cover and the lower third, so the score never touches the cover or the edge.
 - **Covers are always shown whole**, everywhere: the frame is 3:4, like nearly every IGDB cover, and an odd one sits inside it on `pale`. Never crop them to save height; make the card narrower.
 
 ### Score

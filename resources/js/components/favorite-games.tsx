@@ -25,7 +25,7 @@ export default function FavoriteGames({ games }: { games: GameSummary[] }) {
                 {games.map((game) => (
                     <li
                         key={game.slug}
-                        className="col-span-2 min-w-0 first:col-span-3 nth-2:col-span-3 sm:col-span-1 sm:first:col-span-1 sm:nth-2:col-span-1 max-sm:[&_.sticker-text]:p-2 max-sm:[&_.sticker-text]:text-sm"
+                        className="col-span-2 min-w-0 first:col-span-3 nth-2:col-span-3 sm:col-span-1 sm:first:col-span-1 sm:nth-2:col-span-1 max-sm:[&_.sticker-text]:text-sm"
                     >
                         <StickerLink game={game} />
                     </li>

@@ -84,7 +84,7 @@ export default function ShowGame({ game, library, players }: ShowGameProps) {
                                 aria-hidden="true"
                                 className="flex h-full flex-col justify-center"
                             >
-                                <span className="text-sm leading-tight font-bold md:type-headline md:text-2xl">
+                                <span className="text-sm leading-tight font-bold md:type-headline md:text-lg lg:text-2xl">
                                     {t(`library.statuses.${entry.status}`)}
                                 </span>
                                 {entry.platform && (
