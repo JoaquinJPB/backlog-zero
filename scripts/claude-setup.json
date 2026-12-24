@@ -73,6 +73,12 @@
             "path": "skills/find-animation-opportunities"
         },
         {
+            "name": "fix-layout-shift",
+            "repo": "emilkowalski/skills",
+            "ref": "main",
+            "path": "skills/fix-layout-shift"
+        },
+        {
             "name": "gestures",
             "repo": "emilkowalski/skills",
             "ref": "main",
@@ -83,6 +89,12 @@
             "repo": "emilkowalski/skills",
             "ref": "main",
             "path": "skills/improve-animations"
+        },
+        {
+            "name": "interrupt-ui",
+            "repo": "emilkowalski/skills",
+            "ref": "main",
+            "path": "skills/interrupt-ui"
         },
         {
             "name": "learn-taste",
@@ -119,6 +131,12 @@
             "repo": "emilkowalski/skills",
             "ref": "main",
             "path": "skills/review-animations"
+        },
+        {
+            "name": "ui-research",
+            "repo": "emilkowalski/skills",
+            "ref": "main",
+            "path": "skills/ui-research"
         }
     ],
     "agents": [
