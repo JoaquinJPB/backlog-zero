@@ -29,14 +29,10 @@ yarn-error.log
 /.agents
 /.amp
 /.claude/*
-# Our own subagents are versioned; installed skills/agents (npm run claude:setup) are not.
+# Our own subagent is versioned; installed skills/agents (npm run claude:setup) are not.
 !/.claude/agents/
 /.claude/agents/*
-!/.claude/agents/api-contract.md
-!/.claude/agents/backend.md
 !/.claude/agents/code-reviewer.md
-!/.claude/agents/frontend.md
-!/.claude/agents/test-writer.md
 /.codex
 /.cursor
 /.factory

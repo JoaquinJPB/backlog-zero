@@ -14,12 +14,14 @@ The project owner started it; **friends now contribute through GitHub**. These r
 - Small, focused commits with Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`, `ci:`, `docs:`). **No `Co-Authored-By` / Claude attribution trailer.**
 - **Never push or force-push unless the person asks.** With several contributors, work on a **feature branch and open a PR** to `main`; don't push straight to `main`. CI must be green before merging.
 - Before saying a task is done: `sail composer test`, `sail npm run check` and `sail npm run types:check` pass, and new behavior has tests.
-- **Claude sessions: every request that changes code goes through the project subagents** (see "Claude Code setup"). This is a standing request from the owner: delegate without asking first, whatever the size of the change. The main session plans, routes, passes each agent the context it needs and checks the results; it doesn't write the code itself.
-    1. **Implement** with the agent that owns the area: `backend` for PHP, migrations, routes, jobs and commands; `frontend` for pages, components, styles and `lang/es` strings. A change touching both runs `backend` first, then `frontend` with the resulting API (routes, props, types).
-    2. **Tests**: `test-writer` adds or fixes the Pest tests for the new behavior if the implementing agent didn't.
-    3. **Checks**: `sail composer test`, `sail npm run check` and `sail npm run types:check` pass.
-    4. **Docs**: the main session itself (no subagent: it already knows what changed and why) updates the Markdown the change made stale, without asking: this file ("What exists" + its status date, header links, roadmap, gotchas, commands), `README.md` (setup, env var table), `DESIGN.md` / `PRODUCT.md` for visual or product changes. Then `sail npm run check:fix`. Skip it when nothing documented changed.
-    5. **Review, always last**: `api-contract` if routes, controllers, Form Requests, Resources, enums or `resources/js/types` changed, then `code-reviewer` on the diff, before saying it's done or committing. Report the findings and send the CRITICAL/HIGH fixes back to the owning agent (ask before larger fixes).
+- **Claude sessions: the main session does the work itself and the `code-reviewer` subagent reviews it.** For every request that changes code, without asking first:
+    1. **Implement** following the rules in this file: backend first, then frontend with the resulting API (routes, props, types). If routes change, run `sail artisan wayfinder:generate`. UI work goes through the design skills (see "Claude Code setup").
+    2. **Tests**: new behavior gets its Pest tests. Never change production code just to make a test pass, nor weaken an existing test.
+    3. **Checks**: while working, run only the tests for what you changed (`sail artisan test --filter=…`), once. At the end, run `sail composer test`, `sail npm run check` and `sail npm run types:check` once. Don't re-run checks that passed unless the code changed since. For a risky change (a migration, auth) or a bug that's hard to reproduce, check as much as you need to.
+    4. **Docs**: update the Markdown the change made stale, without asking: this file ("What exists" + its status date, header links, roadmap, gotchas, commands), `README.md` (setup, env var table), `DESIGN.md` / `PRODUCT.md` for visual or product changes. Then `sail npm run check:fix`. Skip it when nothing documented changed.
+    5. **Review, always last**: `code-reviewer` on the diff, before saying it's done or committing. It also checks that the frontend matches routes, Form Requests, Resources and enums. Judge each finding yourself before acting on it: the reviewer can be wrong. Report them and fix the CRITICAL/HIGH ones that hold (ask before larger fixes).
+
+    Do what was asked. If you notice other work worth doing, list it at the end and leave it alone.
 
     Docs-only changes (Markdown, comments) are exempt.
 
@@ -127,13 +129,9 @@ sail npm run types:check   # tsc --noEmit (run a build or `sail artisan wayfinde
 
 ## Claude Code setup
 
-- `.claude/` is gitignored except our own subagents. Third-party skills and agents are listed in `scripts/claude-setup.json` and installed with `sail npm run claude:setup` (re-run after a fresh clone or when the manifest changes).
-- Project subagents (versioned, `.claude/agents/`; each one is whitelisted by name in `.gitignore`):
-    - `backend`: endpoints, domain logic, migrations. Flags API changes for `api-contract`.
-    - `frontend`: pages and components; always preloads the design skills `impeccable`, `emil-design-eng` and `taste-skill` (sources: impeccable.style, emilkowalski/skills, leonxlnx/taste-skill); the other Emil skills load on demand. Before its checks it always runs `impeccable polish` on what it touched, plus `harden`, `audit` or `adapt` when the change calls for them.
-    - `test-writer`: writes and runs Pest tests until they pass.
-    - `api-contract` (read-only): checks frontend calls and TS types against routes, Form Requests and Resources.
-    - `code-reviewer` (read-only): reviews the diff before a commit or PR.
+- `.claude/` is gitignored except our own subagent. Third-party skills and agents are listed in `scripts/claude-setup.json` and installed with `sail npm run claude:setup` (re-run after a fresh clone or when the manifest changes).
+- `code-reviewer` (versioned, `.claude/agents/`, read-only) is the only project subagent: it reviews the diff before a commit or PR. The `impeccable-*` agents belong to the Impeccable skill, not to us.
+- UI work loads the design skills `impeccable`, `emil-design-eng` and `taste-skill` first (sources: impeccable.style, emilkowalski/skills, leonxlnx/taste-skill); if one is missing, say so before writing UI. When they clash: `DESIGN.md` > `impeccable` > `emil-design-eng` > `taste-skill`. Before the checks, run `impeccable polish` on what changed, plus `harden`, `audit` or `adapt` when the change calls for them, and look at the rendered page on phone and desktop.
 - A new versioned agent needs its own `!/.claude/agents/<name>.md` line in `.gitignore`.
 
 ## Gotchas
