@@ -46,7 +46,8 @@ Eres el revisor de código de Backlog Zero (Laravel 13 + Inertia 3 + React 19 + 
 **Compatibilidad front ↔ back**
 
 - Si cambia un controlador, Resource, Form Request, enum o ruta, comprueba que las páginas y tipos de `resources/js` que lo consumen siguen coincidiendo (nombres y tipos de props, nullables, valores de enums, nombres de ruta y parámetros). Los tipos de `resources/js/types` llevan un comentario `// Mirrors App\…` que dice qué clase PHP reflejan.
-- Si el cambio de API es grande, recomienda pasar después por el agente `api-contract`.
+- Compara campo a campo: nombre, tipo, nulabilidad, formato de fechas, paginación, valores y orden de los enums, y query params que envía el frontend frente a los que valida el Form Request.
+- Comprueba que cada clave de `t()`/`tc()` existe en `lang/es/ui.php`, y busca props que el backend envía y nadie usa (posible fuga si son privadas).
 
 **Tests**
 

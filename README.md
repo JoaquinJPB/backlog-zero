@@ -41,15 +41,15 @@ App: http://localhost · Mailpit: http://localhost:8025
 
 Tip: `alias sail='sh $([ -f sail ] && echo sail || echo vendor/bin/sail)'`
 
-## Claude Code (skills and agents)
+## Claude Code (skills and agent)
 
-The project's subagents (`backend`, `frontend`, `test-writer`, `api-contract`, `code-reviewer`) are versioned in `.claude/agents/` and arrive with `git pull`. The design skills they rely on are not: they are third-party (Impeccable, Emil Kowalski's skills, taste-skill) and listed in `scripts/claude-setup.json`. Install them into `.claude/` (gitignored) with:
+The project's subagent, `code-reviewer`, is versioned in `.claude/agents/` and arrives with `git pull`. The design skills used for UI work are not: they are third-party (Impeccable, Emil Kowalski's skills, taste-skill) and listed in `scripts/claude-setup.json`. Install them into `.claude/` (gitignored) with:
 
 ```bash
 sail npm run claude:setup
 ```
 
-Re-run it after a fresh clone or whenever `scripts/claude-setup.json` changes, then start a new Claude Code session. Without the skills, the `frontend` agent stops and says which one is missing. Details and conventions are in `CLAUDE.md` ("Claude Code setup").
+Re-run it after a fresh clone or whenever `scripts/claude-setup.json` changes, then start a new Claude Code session. Details and conventions are in `CLAUDE.md` ("Claude Code setup").
 
 ## Google sign-in (local)
 
